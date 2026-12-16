@@ -1,1 +1,2296 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import {
+  Search,
+  BookOpen,
+  Layers,
+  Code2,
+  GitBranch,
+  Star,
+  Copy,
+  Check,
+  X,
+  ArrowRight,
+  ChevronRight,
+  Upload,
+  Download,
+  Sparkles,
+  Filter,
+  Compass,
+  Terminal,
+  FileText,
+  Calculator,
+  Cpu,
+  Network,
+  RotateCcw,
+  ExternalLink,
+  SlidersHorizontal
+} from 'lucide-react';
 
+// ============================================================================
+// 1. KaTeX 動態載入與數學公式安全渲染元件
+// ============================================================================
+const useKaTeX = () => {
+  const [loaded, setLoaded] = useState(typeof window !== 'undefined' && !!window.katex);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.katex) {
+      setLoaded(true);
+      return;
+    }
+
+    // 載入 KaTeX CSS
+    if (!document.getElementById('katex-css')) {
+      const link = document.createElement('link');
+      link.id = 'katex-css';
+      link.rel = 'stylesheet';
+      link.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';
+      document.head.appendChild(link);
+    }
+
+    // 載入 KaTeX JS
+    if (!document.getElementById('katex-js')) {
+      const script = document.createElement('script');
+      script.id = 'katex-js';
+      script.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
+      script.async = true;
+      script.onload = () => setLoaded(true);
+      document.head.appendChild(script);
+    } else {
+      const timer = setInterval(() => {
+        if (window.katex) {
+          setLoaded(true);
+          clearInterval(timer);
+        }
+      }, 150);
+      return () => clearInterval(timer);
+    }
+  }, []);
+
+  return loaded;
+};
+
+const MathFormula = ({ latex, display = false, className = '' }) => {
+  const katexReady = useKaTeX();
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!containerRef.current || !latex) return;
+    if (katexReady && window.katex) {
+      try {
+        window.katex.render(latex, containerRef.current, {
+          displayMode: display,
+          throwOnError: false,
+          strict: false
+        });
+      } catch (e) {
+        containerRef.current.textContent = latex;
+      }
+    } else {
+      containerRef.current.textContent = latex;
+    }
+  }, [latex, display, katexReady]);
+
+  if (!latex) return null;
+
+  return display ? (
+    <div
+      ref={containerRef}
+      className={`overflow-x-auto py-2.5 px-3 bg-slate-50/90 border border-slate-200/80 rounded-lg text-slate-900 ${className}`}
+    >
+      {latex}
+    </div>
+  ) : (
+    <span ref={containerRef} className={`inline-block align-middle ${className}`}>
+      {latex}
+    </span>
+  );
+};
+
+// 關鍵字高亮工具元件
+const HighlightText = ({ text, query }) => {
+  if (!query || !query.trim() || !text) return <>{text}</>;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parts = String(text).split(new RegExp(`(${escaped})`, 'gi'));
+  return (
+    <>
+      {parts.map((part, idx) =>
+        part.toLowerCase() === query.trim().toLowerCase() ? (
+          <mark
+            key={idx}
+            className="bg-amber-200/90 text-slate-900 px-0.5 rounded font-medium"
+          >
+            {part}
+          </mark>
+        ) : (
+          <span key={idx}>{part}</span>
+        )
+      )}
+    </>
+  );
+};
+
+// ============================================================================
+// 2. 九大領域與三大區塊架構定義（1,800 詞條總庫藍圖）
+// ============================================================================
+const BLOCKS = [
+  {
+    id: 'A',
+    name: '區塊 A｜純數與理論基礎',
+    subtitle: '定義的源頭 · 連續變化、代數結構與空間拓撲',
+    theme: 'indigo',
+    badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    accentBorder: 'border-indigo-500',
+    totalCount: 800
+  },
+  {
+    id: 'B',
+    name: '區塊 B｜離散與計算橋樑',
+    subtitle: '從連續到演算法 · 組合結構、誤差分析與穩定性',
+    theme: 'emerald',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    accentBorder: 'border-emerald-500',
+    totalCount: 400
+  },
+  {
+    id: 'C',
+    name: '區塊 C｜工具與工程實作',
+    subtitle: '驗證與學術輸出 · 數值模擬、符號計算與出版排版',
+    theme: 'amber',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    accentBorder: 'border-amber-500',
+    totalCount: 600
+  }
+];
+
+const DOMAINS = [
+  {
+    id: 'CALC',
+    block: 'A',
+    zh: '微積分',
+    en: 'Calculus',
+    range: 'CALC-01 ~ CALC-200',
+    totalInEncyclopedia: 200,
+    desc: '極限、微分與積分法則、泰勒級數、傅立葉級數、常微分方程與多變數向量微積分',
+    pillActive: 'bg-indigo-600 text-white border-indigo-600',
+    pillLight: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100',
+    tagColor: 'bg-indigo-100 text-indigo-800'
+  },
+  {
+    id: 'LA',
+    block: 'A',
+    zh: '線性代數',
+    en: 'Linear Algebra',
+    range: 'LA-01 ~ LA-200',
+    totalInEncyclopedia: 200,
+    desc: '向量空間、線性變換、四大基本子空間、正交投影、特徵值譜定理與奇異值分解 (SVD)',
+    pillActive: 'bg-blue-600 text-white border-blue-600',
+    pillLight: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100',
+    tagColor: 'bg-blue-100 text-blue-800'
+  },
+  {
+    id: 'REAL',
+    block: 'A',
+    zh: '高等微積分',
+    en: 'Real Analysis',
+    range: 'REAL-01 ~ REAL-200',
+    totalInEncyclopedia: 200,
+    desc: '實數完備性、ε-δ 嚴格證明、度量空間緊緻性、一致收斂、巴拿赫不動點與勒貝格積分',
+    pillActive: 'bg-violet-600 text-white border-violet-600',
+    pillLight: 'bg-violet-50 text-violet-700 border-violet-200 hover:bg-violet-100',
+    tagColor: 'bg-violet-100 text-violet-800'
+  },
+  {
+    id: 'GEO',
+    block: 'A',
+    zh: '幾何學',
+    en: 'Geometry & Manifolds',
+    range: 'GEO-01 ~ GEO-200',
+    totalInEncyclopedia: 200,
+    desc: '歐氏與非歐幾何、曲線曲率撓率、第一/二基本形式、黎曼流形、外微分與廣義斯托克斯定理',
+    pillActive: 'bg-sky-600 text-white border-sky-600',
+    pillLight: 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100',
+    tagColor: 'bg-sky-100 text-sky-800'
+  },
+  {
+    id: 'DISC',
+    block: 'B',
+    zh: '離散數學',
+    en: 'Discrete Mathematics',
+    range: 'DISC-01 ~ DISC-200',
+    totalInEncyclopedia: 200,
+    desc: '數理邏輯、集合關係、組合計數、生成函數、圖論最短路徑、動態規劃與布林代數',
+    pillActive: 'bg-emerald-600 text-white border-emerald-600',
+    pillLight: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
+    tagColor: 'bg-emerald-100 text-emerald-800'
+  },
+  {
+    id: 'NUM',
+    block: 'B',
+    zh: '數值分析',
+    en: 'Numerical Analysis',
+    range: 'NUM-01 ~ NUM-200',
+    totalInEncyclopedia: 200,
+    desc: '浮點誤差、條件數、Krylov 迭代求解器、多項式插值、高斯求積與 PDE 有限差分/有限元素法',
+    pillActive: 'bg-teal-600 text-white border-teal-600',
+    pillLight: 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100',
+    tagColor: 'bg-teal-100 text-teal-800'
+  },
+  {
+    id: 'PY',
+    block: 'C',
+    zh: 'Python 科學計算生態',
+    en: 'Python Scientific Stack',
+    range: 'PY-01 ~ PY-200',
+    totalInEncyclopedia: 200,
+    desc: 'NumPy 廣播與向量化、SciPy 最佳化與稀疏求解、SymPy 符號推導、NetworkX 圖論與 Matplotlib',
+    pillActive: 'bg-amber-600 text-white border-amber-600',
+    pillLight: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100',
+    tagColor: 'bg-amber-100 text-amber-800'
+  },
+  {
+    id: 'MAT',
+    block: 'C',
+    zh: 'MATLAB 工程模擬',
+    en: 'MATLAB Engineering',
+    range: 'MAT-01 ~ MAT-200',
+    totalInEncyclopedia: 200,
+    desc: '矩陣反斜線求解、ode45 剛性微分方程、狀態空間控制系統、Simulink 建模與出版級繪圖',
+    pillActive: 'bg-orange-600 text-white border-orange-600',
+    pillLight: 'bg-orange-50 text-orange-800 border-orange-200 hover:bg-orange-100',
+    tagColor: 'bg-orange-100 text-orange-800'
+  },
+  {
+    id: 'TEX',
+    block: 'C',
+    zh: 'LaTeX 學術排版',
+    en: 'LaTeX Academic Typesetting',
+    range: 'TEX-01 ~ TEX-200',
+    totalInEncyclopedia: 200,
+    desc: 'TeX 排版引擎、amsmath/mathtools 公式、amsthm 定理、booktabs 三線表、TikZ/PGFPlots 與 biblatex',
+    pillActive: 'bg-rose-600 text-white border-rose-600',
+    pillLight: 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100',
+    tagColor: 'bg-rose-100 text-rose-800'
+  }
+];
+
+const ABSTRACTION_LEVELS = [
+  '直觀與幾何意義',
+  '嚴格定義與證明',
+  '數值近似與演算法',
+  '程式與學術排版'
+];
+
+// ============================================================================
+// 3. 跨領域核心概念橋接矩陣（Concept Bridges）
+// ============================================================================
+const CONCEPT_BRIDGES = [
+  {
+    id: 'svd-eigen',
+    title: '矩陣分解與特徵結構',
+    subtitle: '從幾何主軸旋轉、譜定理到數值 SVD 與工程降維',
+    formula: '\\mathbf{A} = \\mathbf{U}\\boldsymbol{\\Sigma}\\mathbf{V}^T = \\sum_{i=1}^{r} \\sigma_i \\mathbf{u}_i \\mathbf{v}_i^T',
+    nodes: [
+      { termId: 'LA-85', label: '奇異值分解 SVD', domain: 'LA' },
+      { termId: 'LA-78', label: '正交對角化譜定理', domain: 'LA' },
+      { termId: 'NUM-14', label: '條件數與病態系統', domain: 'NUM' },
+      { termId: 'PY-18', label: 'NumPy 線性代數分解', domain: 'PY' },
+      { termId: 'MAT-24', label: 'MATLAB 矩陣分解', domain: 'MAT' },
+      { termId: 'TEX-41', label: 'AMS 矩陣環境群', domain: 'TEX' }
+    ]
+  },
+  {
+    id: 'limit-convergence',
+    title: '極限、逼近與收斂',
+    subtitle: '從泰勒展開、完備空間不動點到牛頓法二階收斂',
+    formula: '\\lim_{n \\to \\infty} \\|x_n - x^*\\| = 0, \\qquad |e_{k+1}| \\le C |e_k|^2',
+    nodes: [
+      { termId: 'CALC-14', label: '泰勒與麥克勞林級數', domain: 'CALC' },
+      { termId: 'REAL-73', label: '巴拿赫壓縮不動點定理', domain: 'REAL' },
+      { termId: 'NUM-35', label: '牛頓-拉弗森求根法', domain: 'NUM' },
+      { termId: 'PY-42', label: 'SciPy 非線性求根', domain: 'PY' },
+      { termId: 'TEX-24', label: 'align 多行等號對齊', domain: 'TEX' }
+    ]
+  },
+  {
+    id: 'space-graph',
+    title: '空間結構與圖論拓撲',
+    subtitle: '從度量空間緊緻性、微分流形到動態規劃與圖論演算法',
+    formula: 'G = (V, E), \\qquad d_H(A, B) = \\max\\Big\\{\\sup_{a\\in A}\\inf_{b\\in B}d(a,b),\\; \\sup_{b\\in B}\\inf_{a\\in A}d(a,b)\\Big\\}',
+    nodes: [
+      { termId: 'REAL-75', label: '豪斯多夫距離與緊緻集', domain: 'REAL' },
+      { termId: 'GEO-112', label: '黎曼度量與測地線', domain: 'GEO' },
+      { termId: 'DISC-113', label: '動態規劃與最短路徑', domain: 'DISC' },
+      { termId: 'PY-95', label: 'NetworkX 圖論分析', domain: 'PY' },
+      { termId: 'TEX-10', label: 'Knuth-Plass DP 斷行法', domain: 'TEX' },
+      { termId: 'TEX-105', label: 'tikz-cd 交換圖表', domain: 'TEX' }
+    ]
+  },
+  {
+    id: 'diff-discretization',
+    title: '微分算子與離散化',
+    subtitle: '從梯度散度、廣義斯托克斯定理到 PDE 有限差分與有限元素',
+    formula: '\\int_M d\\omega = \\int_{\\partial M} \\omega, \\qquad -\\nabla^2 u = f',
+    nodes: [
+      { termId: 'CALC-200', label: 'PDE 三大經典算子', domain: 'CALC' },
+      { termId: 'GEO-138', label: '流形廣義斯托克斯定理', domain: 'GEO' },
+      { termId: 'NUM-145', label: '有限差分與剛性矩陣', domain: 'NUM' },
+      { termId: 'MAT-82', label: 'MATLAB ode45 與 PDE', domain: 'MAT' },
+      { termId: 'TEX-46', label: '物理與微分算子排版', domain: 'TEX' }
+    ]
+  },
+  {
+    id: 'opt-variational',
+    title: '最佳化與變分法',
+    subtitle: '從泛函歐拉-拉格朗日方程、弗雷歇導數到梯度下降求解器',
+    formula: '\\frac{\\partial L}{\\partial y} - \\frac{d}{dx}\\left(\\frac{\\partial L}{\\partial y\'}\\right) = 0, \\qquad \\mathbf{x}_{k+1} = \\mathbf{x}_k - \\eta_k \\nabla f(\\mathbf{x}_k)',
+    nodes: [
+      { termId: 'CALC-198', label: '變分法與尤拉-拉格朗日', domain: 'CALC' },
+      { termId: 'CALC-199', label: '梯度下降與多維最佳化', domain: 'CALC' },
+      { termId: 'REAL-76', label: '弗雷歇全導數算子', domain: 'REAL' },
+      { termId: 'NUM-53', label: '共軛梯度法 (CG)', domain: 'NUM' },
+      { termId: 'MAT-61', label: '狀態空間控制與 LQR', domain: 'MAT' }
+    ]
+  },
+  {
+    id: 'symbolic-publishing',
+    title: '符號推導與出版管線',
+    subtitle: '從 SymPy/MATLAB 符號代數自動轉譯至 TikZ/PGFPlots 與可重現出版',
+    formula: '\\text{Math Theory (A)} \\Longrightarrow \\text{Algorithms (B)} \\Longrightarrow \\text{Py/MATLAB} \\Longrightarrow \\LaTeX',
+    nodes: [
+      { termId: 'PY-52', label: 'SymPy 符號微分與 LaTeX 匯出', domain: 'PY' },
+      { termId: 'TEX-87', label: 'TikZ 程式化向量繪圖', domain: 'TEX' },
+      { termId: 'TEX-92', label: 'PGFPlots 科學數據繪圖', domain: 'TEX' },
+      { termId: 'TEX-157', label: 'PythonTeX 文學化即時執行', domain: 'TEX' },
+      { termId: 'TEX-200', label: '全領域學術出版閉環總結', domain: 'TEX' }
+    ]
+  }
+];
+
+// ============================================================================
+// 4. 旗艦專有名詞資料庫（涵蓋全部 9 大領域，完整五段式結構與雙向橋接）
+// ============================================================================
+const INITIAL_TERMS = [
+  // -------------------- CALC (微積分) --------------------
+  {
+    id: 'CALC-14',
+    domain: 'CALC',
+    zh: '泰勒級數與麥克勞林級數',
+    en: 'Taylor & Maclaurin Series',
+    level: '直觀與幾何意義',
+    bridges: ['limit-convergence'],
+    prerequisites: ['CALC-06 導數', 'CALC-37 高階導數'],
+    applications: ['NUM-35 牛頓法', 'CALC-51 拉格朗日餘項', 'PY-52 符號展開'],
+    intuition: '利用函數在單一點 a 處的函數值與各階導數資訊，建構無窮次多項式來局部甚至全域貼合原曲線。展開中心 a = 0 時特稱為麥克勞林級數。',
+    definition: '若 f 在 a 點鄰域內無窮次可微，則其泰勒級數定義為各階導數除以階乘的冪級數；當拉格朗日餘項趨近於零時，函數即為解析函數並等於其泰勒級數。',
+    formula: 'f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x - a)^n = f(a) + f\'(a)(x-a) + \\frac{f\'\'(a)}{2!}(x-a)^2 + \\cdots',
+    numerical: '所有數值分析的有限差分格式、Runge-Kutta 積分器與牛頓法收斂階數皆由截斷泰勒展開推導。截斷至第 n 項產生的誤差稱為「截斷誤差 O(h^{n+1})」。',
+    python: 'import sympy as sp\nx = sp.Symbol("x")\nf = sp.exp(x) * sp.sin(x)\nprint(sp.series(f, x, 0, 5))',
+    matlab: 'syms x\nf = exp(x) * sin(x);\nT = taylor(f, x, "ExpansionPoint", 0, "Order", 5)',
+    latex: 'f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x - a)^n',
+    relatedIds: ['REAL-73', 'NUM-35', 'PY-52', 'TEX-24']
+  },
+  {
+    id: 'CALC-17',
+    domain: 'CALC',
+    zh: '微積分基本定理',
+    en: 'Fundamental Theorem of Calculus (FTC)',
+    level: '直觀與幾何意義',
+    bridges: ['diff-discretization'],
+    prerequisites: ['CALC-15 不定積分', 'CALC-16 黎曼和'],
+    applications: ['GEO-138 廣義斯托克斯定理', 'NUM-88 高斯求積法'],
+    intuition: '確立了「瞬時變化率（微分）」與「累積總量（定積分）」互為逆運算的本質關聯：區間內部無數微小變化的總和，完全由區間兩端點的淨差值決定。',
+    definition: '第一部分：若 f 連續，則累積面積函數 F(x) = ∫_a^x f(t)dt 可微且 F\'(x) = f(x)。第二部分：若 F\' = f，則 ∫_a^b f(x)dx = F(b) - F(a)。',
+    formula: '\\frac{d}{dx}\\int_{a}^{x} f(t)\\,dt = f(x), \\qquad \\int_{a}^{b} f(x)\\,dx = F(b) - F(a)',
+    numerical: '當被積函數缺乏初等反導數（如高斯誤差函數 exp(-x^2)）時，數值分析必須放棄牛頓-萊布尼茲公式，改用自適應辛普森法或高斯-勒讓德求積。',
+    python: 'import sympy as sp, scipy.integrate as spi\nx = sp.Symbol("x")\nprint(sp.integrate(sp.sin(x), (x, 0, sp.pi)))\nval, err = spi.quad(lambda t: t**2, 0, 1)',
+    matlab: 'syms x\nI_sym = int(sin(x), x, 0, pi);\nI_num = integral(@(t) t.^2, 0, 1);',
+    latex: '\\int_{a}^{b} f(x)\\,dx = F(b) - F(a)',
+    relatedIds: ['GEO-138', 'CALC-200', 'PY-52', 'TEX-31']
+  },
+  {
+    id: 'CALC-198',
+    domain: 'CALC',
+    zh: '變分法入門與尤拉-拉格朗日方程',
+    en: 'Calculus of Variations & Euler-Lagrange Equation',
+    level: '嚴格定義與證明',
+    bridges: ['opt-variational'],
+    prerequisites: ['CALC-19 分部積分法', 'REAL-77 加托導數'],
+    applications: ['GEO-112 測地線方程', 'NUM-145 有限元素法弱形式'],
+    intuition: '普通微積分尋找使函數取極值的「數值點」；變分法則在無窮維函數空間中尋找使「泛函（路徑總能量或總時間積分）」取極值的「整條最優曲線」。',
+    definition: '欲使作用量泛函 J[y] = ∫_a^b L(x, y, y\')dx 取得駐值（一階變分 δJ = 0），光滑極值曲線 y(x) 必須滿足二階偏微分/常微分尤拉-拉格朗日方程。',
+    formula: '\\delta J[y] = 0 \\implies \\frac{\\partial L}{\\partial y} - \\frac{d}{dx}\\left(\\frac{\\partial L}{\\partial y\'}\\right) = 0',
+    numerical: '在工程計算中，可直接將曲線參數化為有限元素分片基函數，把泛函極小化轉化為大型稀疏線性方程組 Ku = f（里茲-伽遼金法）。',
+    python: 'import sympy as sp\nt = sp.Symbol("t")\ny = sp.Function("y")(t)\nL = sp.Rational(1, 2) * sp.diff(y, t)**2 - 9.8 * y\nEL = sp.euler_equations(L, y, t)',
+    matlab: 'syms t y(t) dy\nL = 0.5*dy^2 - 9.8*y;\nEL = functionalDerivative(subs(L, dy, diff(y,t)), y) == 0',
+    latex: '\\frac{\\partial L}{\\partial y} - \\frac{d}{dx}\\left(\\frac{\\partial L}{\\partial y\'}\\right) = 0',
+    relatedIds: ['REAL-76', 'GEO-112', 'NUM-145', 'CALC-199']
+  },
+  {
+    id: 'CALC-199',
+    domain: 'CALC',
+    zh: '梯度下降法與多維數值最佳化連結',
+    en: 'Gradient Descent & Multidimensional Optimization',
+    level: '數值近似與演算法',
+    bridges: ['opt-variational'],
+    prerequisites: ['CALC-23 梯度向量', 'CALC-148 黑塞矩陣'],
+    applications: ['NUM-53 共軛梯度法', 'PY-42 SciPy 最佳化'],
+    intuition: '梯度 ∇f 指向函數值局部上升最陡峭的方向；因此沿著負梯度 -∇f 方向邁出適當步長（學習率），就能像水往低處流一樣逐步逼近地形谷底極小值。',
+    definition: '給定可微目標函數 f: R^n → R 與步長序列 η_k > 0，最速下降迭代格式定義為沿當前點負梯度方向線性更新參數向量。',
+    formula: '\\mathbf{x}_{k+1} = \\mathbf{x}_k - \\eta_k \\nabla f(\\mathbf{x}_k)',
+    numerical: '當目標函數等高線呈狹長橢圓（黑塞矩陣條件數 κ(H) 很大）時，純梯度下降會產生劇烈之字形震盪，需改用動量法、共軛梯度法或擬牛頓法（BFGS）。',
+    python: 'import scipy.optimize as opt\nres = opt.minimize(lambda x: (x[0]-1)**2 + 10*(x[1]-2)**2, x0=[0, 0], method="BFGS")\nprint(res.x)',
+    matlab: 'fun = @(x) (x(1)-1)^2 + 10*(x(2)-2)^2;\nx_opt = fminunc(fun, [0, 0]);',
+    latex: '\\mathbf{x}_{k+1} = \\mathbf{x}_k - \\eta_k \\nabla f(\\mathbf{x}_k)',
+    relatedIds: ['REAL-76', 'NUM-53', 'PY-42', 'MAT-61']
+  },
+  {
+    id: 'CALC-200',
+    domain: 'CALC',
+    zh: '偏微分方程（PDE）三大經典算子總結',
+    en: 'Classical PDE Operators Summary (Wave, Heat, Laplace)',
+    level: '嚴格定義與證明',
+    bridges: ['diff-discretization'],
+    prerequisites: ['CALC-22 偏導數', 'CALC-158 拉普拉斯算子'],
+    applications: ['NUM-145 有限差分離散化', 'MAT-82 PDE 數值求解'],
+    intuition: '多變數偏導數與拉普拉斯算子在自然界中的三大基本原型：波動方程描述無損耗震盪傳播、熱傳導方程描述不可逆平滑擴散、拉普拉斯方程描述穩態平衡場。',
+    definition: '依據二階線性 PDE 主部判別式分類為雙曲型（波動）、拋物型（擴散）與橢圓型（穩態位勢），各自對應截然不同的邊界與初始條件適定性。',
+    formula: '\\frac{\\partial^2 u}{\\partial t^2} = c^2\\nabla^2 u \\;(\\text{波動}), \\quad \\frac{\\partial u}{\\partial t} = \\alpha\\nabla^2 u \\;(\\text{熱傳導}), \\quad \\nabla^2 u = f \\;(\\text{泊松})',
+    numerical: '雙曲型與拋物型顯式時間推進必須滿足 CFL 穩定性條件（如 Δt ≤ Δx^2 / (2α)），而橢圓型則直接離散為大型稀疏對稱正定線性系統。',
+    python: 'import numpy as np\n# 五點差分模板計算二維拉普拉斯算子\nlap_u = (u[:-2,1:-1] + u[2:,1:-1] + u[1:-1,:-2] + u[1:-1,2:] - 4*u[1:-1,1:-1]) / h**2',
+    matlab: '% MATLAB 離散二維拉普拉斯算子 del2\nL = 4 * del2(U, dx, dy);',
+    latex: '\\frac{\\partial^2 u}{\\partial t^2} = c^2 \\nabla^2 u, \\qquad \\frac{\\partial u}{\\partial t} = \\alpha \\nabla^2 u, \\qquad \\nabla^2 u = \\rho',
+    relatedIds: ['GEO-138', 'NUM-145', 'MAT-82', 'TEX-46']
+  },
+
+  // -------------------- LA (線性代數) --------------------
+  {
+    id: 'LA-27',
+    domain: 'LA',
+    zh: '四大基本子空間',
+    en: 'Four Fundamental Subspaces',
+    level: '嚴格定義與證明',
+    bridges: ['svd-eigen'],
+    prerequisites: ['LA-22 子空間', 'LA-25 基底與維度'],
+    applications: ['LA-28 秩-零度定理', 'LA-85 奇異值分解 SVD', 'LA-88 摩爾-彭羅斯偽逆'],
+    intuition: '吉爾伯特·斯特朗（Gilbert Strang）揭示的矩陣幾何全景圖：任何 m×n 矩陣都將定義域 R^n 與值域 R^m 各自正交拆分為兩個互補子空間。',
+    definition: '行空間 Col(A) 與左零空間 ker(A^T) 互為 R^m 中的正交補；列空間 Row(A) 與零空間 ker(A) 互為 R^n 中的正交補，且 dim Col(A) = dim Row(A) = r。',
+    formula: '\\mathbb{R}^n = \\text{Row}(A) \\oplus \\ker(A), \\qquad \\mathbb{R}^m = \\text{Col}(A) \\oplus \\ker(A^T)',
+    numerical: '透過奇異值分解 A = UΣV^T 可同時獲得四大基本子空間的標準正交基底（U 的前 r 行、U 的後 m-r 行、V 的前 r 行、V 的後 n-r 行），數值穩定性遠高於高斯消去法。',
+    python: 'import scipy.linalg as la\nimport numpy as np\nA = np.array([[1., 2., 3.], [2., 4., 6.]])\nnull_A = la.null_space(A)\north_Col = la.orth(A)',
+    matlab: 'A = [1 2 3; 2 4 6];\nZ = null(A);   % 零空間正交基底\nQ = orth(A);   % 行空間正交基底',
+    latex: '\\mathbb{R}^n = \\operatorname{Row}(A) \\oplus \\ker(A), \\qquad \\mathbb{R}^m = \\operatorname{Col}(A) \\oplus \\ker(A^T)',
+    relatedIds: ['LA-85', 'NUM-14', 'PY-18', 'MAT-24']
+  },
+  {
+    id: 'LA-78',
+    domain: 'LA',
+    zh: '譜定理（正交對角化）',
+    en: 'Spectral Theorem (Orthogonal Diagonalization)',
+    level: '嚴格定義與證明',
+    bridges: ['svd-eigen'],
+    prerequisites: ['LA-58 正交矩陣', 'LA-77 埃爾米特矩陣特徵性質'],
+    applications: ['LA-85 奇異值分解 SVD', 'LA-95 主成分分析 PCA'],
+    intuition: '任何實對稱矩陣在幾何上都只是沿著一組彼此垂直的「主軸」進行純粹拉伸或壓縮，因此總能透過剛體空間旋轉（正交矩陣 Q）完全消除所有交叉耦合項。',
+    definition: '若 A 為實對稱矩陣（A^T = A），則存在正交矩陣 Q（Q^T Q = I）與實對角矩陣 Λ，使得 A = QΛQ^T，等價於秩-1 正交投影矩陣的譜分解和。',
+    formula: 'A = Q \\Lambda Q^T = \\sum_{i=1}^{n} \\lambda_i \\mathbf{q}_i \\mathbf{q}_i^T, \\qquad Q^T Q = I_n',
+    numerical: '計算對稱矩陣特徵值應永遠呼叫專用演算法（如 eigh），它先以 Householder 變換化為三對角矩陣再執行對稱 QR 迭代，速度更快且保證特徵向量嚴格正交。',
+    python: 'import numpy as np\nA = np.array([[4., 1.], [1., 3.]])\neigvals, Q = np.linalg.eigh(A)',
+    matlab: 'A = [4 1; 1 3];\n[Q, Lambda] = eig(A, "vector");',
+    latex: 'A = Q \\Lambda Q^T = \\sum_{i=1}^{n} \\lambda_i \\mathbf{q}_i \\mathbf{q}_i^T',
+    relatedIds: ['LA-85', 'NUM-14', 'PY-18', 'TEX-41']
+  },
+  {
+    id: 'LA-85',
+    domain: 'LA',
+    zh: '奇異值分解（SVD）',
+    en: 'Singular Value Decomposition (SVD)',
+    level: '嚴格定義與證明',
+    bridges: ['svd-eigen'],
+    prerequisites: ['LA-78 譜定理', 'LA-80 半正定矩陣'],
+    applications: ['LA-87 埃卡特-楊低秩逼近', 'LA-88 摩爾-彭羅斯偽逆', 'NUM-14 條件數計算'],
+    intuition: '線性代數的皇冠明珠：任何長方形矩陣變換都可以拆解為三個極簡幾何動作——「輸入空間正交旋轉 V^T → 沿主軸非負伸縮 Σ → 輸出空間正交旋轉 U」。',
+    definition: '對任意 m×n 矩陣 A，存在正交矩陣 U ∈ R^{m×m}、V ∈ R^{n×n} 與非負對角矩陣 Σ = diag(σ_1 ≥ ⋯ ≥ σ_r > 0)，使得 A = UΣV^T。',
+    formula: '\\mathbf{A} = \\mathbf{U}\\boldsymbol{\\Sigma}\\mathbf{V}^T = \\sum_{i=1}^{r} \\sigma_i \\mathbf{u}_i \\mathbf{v}_i^T',
+    numerical: '直接計算 A^T A 的特徵值會使條件數平方（κ(A^T A) = κ(A)^2）導致精度嚴重流失；現代數值庫皆採用 Golub-Kahan 雙對角化 QR 迭代直接計算 SVD。',
+    python: 'import numpy as np\nU, S, Vt = np.linalg.svd(A, full_matrices=False)\nA_rank_k = (U[:, :k] * S[:k]) @ Vt[:k, :]',
+    matlab: '[U, S, V] = svd(A, "econ");\nA_rank_k = U(:, 1:k) * S(1:k, 1:k) * V(:, 1:k)\';',
+    latex: '\\mathbf{A} = \\mathbf{U}\\boldsymbol{\\Sigma}\\mathbf{V}^T',
+    relatedIds: ['NUM-14', 'PY-18', 'MAT-24', 'TEX-41']
+  },
+
+  // -------------------- REAL (高等微積分) --------------------
+  {
+    id: 'REAL-15',
+    domain: 'REAL',
+    zh: '緊緻性與海涅-博雷爾定理',
+    en: 'Compactness & Heine-Borel Theorem',
+    level: '嚴格定義與證明',
+    bridges: ['space-graph'],
+    prerequisites: ['REAL-04 實數完備性公理', 'REAL-12 開集與閉集'],
+    applications: ['CALC-29 極值定理', 'REAL-25 一致連續性', 'REAL-65 阿爾澤拉-阿斯科利定理'],
+    intuition: '緊緻性是拓撲空間中「有限性」的完美推廣，確保無窮序列必能抽取出收斂子序列，不會逃逸至無窮遠或掉出集合邊界破洞之外。',
+    definition: '度量空間子集 K 稱為緊緻集，是指其任意開覆蓋皆存在有限子覆蓋（等價於序列緊緻）。海涅-博雷爾定理指出：R^n 中子集緊緻的充要條件是「有界且閉」。',
+    formula: 'K \\subseteq \\bigcup_{\\alpha \\in I} U_\\alpha \\implies \\exists \\alpha_1, \\dots, \\alpha_m \\text{ s.t. } K \\subseteq \\bigcup_{j=1}^{m} U_{\\alpha_j}',
+    numerical: '在無窮維函數空間（如 C[0,1] 或 L^2）中，「有界且閉」不再足以保證緊緻性（單位球非緊緻），必須額外滿足等度連續（Arzelà-Ascoli 定理）才能保證數值逼近序列收斂。',
+    python: '# 驗證閉區間上連續函數必達極值與一致連續\nimport numpy as np\nx = np.linspace(0, 1, 10000)\nf = np.sin(10 * x) * np.exp(-x)\nmax_val, min_val = np.max(f), np.min(f)',
+    matlab: 'x = linspace(0, 1, 10000);\nf = sin(10*x) .* exp(-x);\n[max_val, idx] = max(f);',
+    latex: 'K \\subset \\mathbb{R}^n \\text{ 緊緻} \\iff K \\text{ 有界且閉}',
+    relatedIds: ['REAL-75', 'GEO-112', 'DISC-113', 'TEX-54']
+  },
+  {
+    id: 'REAL-73',
+    domain: 'REAL',
+    zh: '壓縮映射原理（巴拿赫不動點定理）',
+    en: 'Contraction Mapping Principle (Banach Fixed-Point Theorem)',
+    level: '嚴格定義與證明',
+    bridges: ['limit-convergence'],
+    prerequisites: ['REAL-70 完備度量空間'],
+    applications: ['REAL-74 皮卡-林德洛夫 ODE 唯一性', 'NUM-35 迭代收斂分析'],
+    intuition: '想像將一張地圖縮小影印後放回原地圖範圍內，地圖上必然存在唯一一個點，它在影印前後的地理位置完全重合；且無論從哪一點出發反覆影印，都會以指數速度逼近該不動點。',
+    definition: '在非空完備度量空間 (X, d) 上，若存在常數 0 ≤ q < 1 使 d(Tx, Ty) ≤ q d(x, y) 恆成立，則 T 存在唯一不動點 x* = T(x*)，且任意迭代 x_{n+1} = T(x_n) 必收斂至 x*。',
+    formula: 'd(Tx, Ty) \\le q\\,d(x, y)\\;(0 \\le q < 1) \\implies d(x_n, x^*) \\le \\frac{q^n}{1 - q} d(x_1, x_0)',
+    numerical: '不僅證明存在唯一解，更直接給出先驗誤差上界公式，可用於精確預估數值迭代達到目標精度 ε 所需的最少迭代步數。',
+    python: 'import numpy as np\nx = 0.5\nfor _ in range(30):\n    x = np.cos(x)  # cos 為 [0,1] 上壓縮映射\nprint(f"Fixed point: {x:.12f}")',
+    matlab: 'x = 0.5;\nfor k = 1:30\n    x = cos(x);\nend\ndisp(x)',
+    latex: 'd(Tx, Ty) \\le q\\,d(x, y) \\implies \\exists!\\, x^* \\in X:\\; T(x^*) = x^*',
+    relatedIds: ['CALC-14', 'NUM-35', 'PY-42', 'TEX-54']
+  },
+  {
+    id: 'REAL-75',
+    domain: 'REAL',
+    zh: '豪斯多夫距離與緊緻集空間',
+    en: 'Hausdorff Metric & Space of Compact Sets',
+    level: '嚴格定義與證明',
+    bridges: ['space-graph'],
+    prerequisites: ['REAL-15 緊緻性', 'REAL-70 完備度量空間'],
+    applications: ['GEO-112 形狀空間幾何', 'PY-42 計算幾何點雲匹配'],
+    intuition: '如何衡量兩個幾何形狀（例如兩條曲線或兩個三維網格點雲）有多相似？計算形狀 A 中距離 B 最遠的那個點有多遠，再反過來算 B 中距離 A 最遠的點，取兩者最大值。',
+    definition: '度量空間 (X, d) 上所有非空緊緻子集構成的超空間 K(X) 之對稱距離函數，使 (K(X), d_H) 繼承原空間的完備性與緊緻性。',
+    formula: 'd_H(A, B) = \\max\\left\\{\\sup_{a \\in A} \\inf_{b \\in B} d(a, b),\\; \\sup_{b \\in B} \\inf_{a \\in A} d(a, b)\\right\\}',
+    numerical: '在電腦視覺三維網格重建、醫學影像輪廓分割評估以及分形迭代函數系統（IFS）收斂證明中是標準誤差度量指標。',
+    python: 'from scipy.spatial.distance import directed_hausdorff\nimport numpy as np\nA = np.random.rand(50, 2); B = np.random.rand(50, 2)\nd_H = max(directed_hausdorff(A, B)[0], directed_hausdorff(B, A)[0])',
+    matlab: 'D = pdist2(A, B);\nd_H = max(max(min(D, [], 2)), max(min(D, [], 1)));',
+    latex: 'd_H(A, B) = \\max\\left\\{\\sup_{a \\in A}\\inf_{b \\in B} d(a,b),\\; \\sup_{b \\in B}\\inf_{a \\in A} d(a,b)\\right\\}',
+    relatedIds: ['GEO-112', 'DISC-113', 'PY-95', 'TEX-32']
+  },
+  {
+    id: 'REAL-76',
+    domain: 'REAL',
+    zh: '弗雷歇導數與方向導數',
+    en: 'Fréchet Derivative & Directional Derivative',
+    level: '嚴格定義與證明',
+    bridges: ['opt-variational'],
+    prerequisites: ['LA-31 線性變換', 'CALC-140 多元全微分'],
+    applications: ['CALC-198 變分法', 'CALC-199 梯度下降法', 'NUM-35 廣義牛頓法'],
+    intuition: '將單變數導數推廣至任意無窮維賦範向量空間：在點 x 附近用一個「連續有界線性算子」最佳貼合非線性映射 F，使近似誤差比步長 ||h|| 更快趨近於零。',
+    definition: '若存在有界線性算子 DF(x): X → Y 滿足 lim_{||h||→0} ||F(x+h) - F(x) - DF(x)h|| / ||h|| = 0，則稱 F 在 x 處弗雷歇可微。',
+    formula: '\\lim_{\\|\\mathbf{h}\\|_X \\to 0} \\frac{\\|F(\\mathbf{x} + \\mathbf{h}) - F(\\mathbf{x}) - DF(\\mathbf{x})\\mathbf{h}\\|_Y}{\\|\\mathbf{h}\\|_X} = 0',
+    numerical: '在偏微分方程反問題與神經算子（Neural Operators）訓練中，利用伴隨狀態法（Adjoint Method）計算弗雷歇導數可避免直接構造無窮維雅可比矩陣。',
+    python: 'import sympy as sp\nx, y = sp.symbols("x y")\nF = sp.Matrix([x**2 + y, sp.sin(x*y)])\nJ = F.jacobian([x, y])  # 有限維弗雷歇導數矩陣',
+    matlab: 'syms x y\nJ = jacobian([x^2 + y; sin(x*y)], [x, y]);',
+    latex: '\\lim_{\\|\\mathbf{h}\\|_X \\to 0} \\frac{\\|F(\\mathbf{x}+\\mathbf{h}) - F(\\mathbf{x}) - DF(\\mathbf{x})\\mathbf{h}\\|_Y}{\\|\\mathbf{h}\\|_X} = 0',
+    relatedIds: ['CALC-198', 'CALC-199', 'LA-27', 'TEX-32']
+  },
+
+  // -------------------- GEO (幾何學) --------------------
+  {
+    id: 'GEO-112',
+    domain: 'GEO',
+    zh: '黎曼度量與測地線方程',
+    en: 'Riemannian Metric & Geodesic Equation',
+    level: '嚴格定義與證明',
+    bridges: ['space-graph'],
+    prerequisites: ['CALC-198 變分法', 'LA-80 正定矩陣'],
+    applications: ['DISC-113 圖論最短路徑', 'REAL-75 豪斯多夫距離'],
+    intuition: '在彎曲空間（如地球表面或廣義相對論時空）中，每個切空間都配備一把隨位置平滑變化的「內積尺規（度量張量 g_{ij}）」，而沿曲面走出的「局部最短（最直）路徑」就是測地線。',
+    definition: '黎曼流形 (M, g) 上弧長泛函 L[γ] = ∫ √(g_{ij} γ̇^i γ̇^j) dt 的臨界曲線，透過尤拉-拉格朗日變分法導出由克里斯托費爾符號 Γ^k_{ij} 描述的二階常微分方程。',
+    formula: '\\frac{d^2 x^k}{dt^2} + \\Gamma^k_{ij} \\frac{dx^i}{dt}\\frac{dx^j}{dt} = 0',
+    numerical: '在電腦圖學三維三角網格（Triangle Mesh）上，測地線距離可透過 Crane 等人提出的熱方法（Heat Method，求解短時間熱擴散再解泊松方程）高效數值計算。',
+    python: '# 球面上大圓測地線距離 (Haversine / 內積公式)\nimport numpy as np\ndef sphere_geodesic(p1, p2, R=1.0):\n    return R * np.arccos(np.clip(np.dot(p1, p2), -1.0, 1.0))',
+    matlab: 'dist_geo = R * acos(max(min(dot(p1, p2), 1), -1));',
+    latex: '\\frac{d^2 x^k}{dt^2} + \\Gamma^k_{ij} \\frac{dx^i}{dt}\\frac{dx^j}{dt} = 0',
+    relatedIds: ['CALC-198', 'DISC-113', 'REAL-75', 'TEX-105']
+  },
+  {
+    id: 'GEO-138',
+    domain: 'GEO',
+    zh: '流形上的廣義斯托克斯定理',
+    en: 'Generalized Stokes\' Theorem on Manifolds',
+    level: '嚴格定義與證明',
+    bridges: ['diff-discretization'],
+    prerequisites: ['CALC-17 微積分基本定理', 'CALC-25 散度與旋度定理'],
+    applications: ['NUM-145 離散外微分 DEC', 'TEX-23 編號方程式排版'],
+    intuition: '整個微分與積分學的最高統一結晶：無論是一維區間微積分基本定理、二維格林定理還是三維高斯散度定理，本質全都是「流形內部的微分總和等於流形邊界的積分」。',
+    definition: '設 M 為帶有定向的 n 維光滑緊緻帶邊流形，ω 為 M 上的緊支撐光滑 (n-1)-微分形式，dω 為其外微分，則外微分積分恆等於邊界上的原形式積分。',
+    formula: '\\int_{M} d\\omega = \\int_{\\partial M} \\omega',
+    numerical: '離散外微分（Discrete Exterior Calculus, DEC）在計算流體力學與電磁場模擬中嚴格保持此拓撲恆等式，從而從結構上杜絕偽物理能量產生。',
+    python: '# SymPy Differential Geometry 模組驗證外微分 d(d(omega)) == 0\nfrom sympy.diffgeom import Manifold, Patch, CoordSystem, Differential\nM = Manifold("M", 2); P = Patch("P", M); C = CoordSystem("C", P, ["x", "y"])\nx, y = C.coord_functions(); dx, dy = C.base_oneforms()',
+    matlab: '% 離散網格邊界通量守恆驗證\nflux_boundary = sum(F_normal .* edge_lengths);',
+    latex: '\\int_{\\Omega} d\\omega = \\int_{\\partial\\Omega} \\omega',
+    relatedIds: ['CALC-17', 'CALC-200', 'NUM-145', 'TEX-23']
+  },
+
+  // -------------------- DISC (離散數學) --------------------
+  {
+    id: 'DISC-113',
+    domain: 'DISC',
+    zh: '動態規劃與最短路徑演算法（Dijkstra / Bellman-Ford）',
+    en: 'Dynamic Programming & Shortest Path Algorithms',
+    level: '數值近似與演算法',
+    bridges: ['space-graph'],
+    prerequisites: ['DISC-05 數學歸納法', 'DISC-88 加權圖與鄰接矩陣'],
+    applications: ['GEO-112 離散測地線', 'PY-95 NetworkX 最短路徑', 'TEX-10 Knuth-Plass 斷行法'],
+    intuition: '遵循「最優子結構（Optimal Substructure）」原理：從起點到終點的最短路徑，其任何中間子路徑也必然是對應端點間的最短路徑，透過逐步鬆弛（Relaxation）擴展已知最短距離邊界。',
+    definition: '對於非負權重有向圖 G=(V, E, w)，Dijkstra 演算法利用優先佇列貪婪選取當前距離最小節點並更新鄰居距離，時間複雜度為 O((|V|+|E|)log|V|)。',
+    formula: 'd[v] = \\min\\Big(d[v],\\; d[u] + w(u, v)\\Big), \\qquad \\forall (u, v) \\in E',
+    numerical: '這套動態規劃最短路徑模型直接被 Donald Knuth 應用於 TeX 引擎的段落全段動態規劃斷行演算法（TEX-10），在 O(N) 時間內求出視覺最均勻斷行。',
+    python: 'import networkx as nx\nG = nx.DiGraph()\nG.add_weighted_edges_from([(0,1,4), (0,2,1), (2,1,2), (1,3,1)])\npath = nx.dijkstra_path(G, source=0, target=3)',
+    matlab: 'G = digraph([1 1 3 2], [2 3 2 4], [4 1 2 1]);\n[path, d] = shortestpath(G, 1, 4);',
+    latex: 'd[v] \\leftarrow \\min\\bigl(d[v],\\, d[u] + w(u,v)\\bigr)',
+    relatedIds: ['GEO-112', 'PY-95', 'TEX-10', 'TEX-103']
+  },
+  {
+    id: 'DISC-177',
+    domain: 'DISC',
+    zh: '布林代數與卡諾圖邏輯化簡',
+    en: 'Boolean Algebra & Karnaugh Map Minimization',
+    level: '嚴格定義與證明',
+    bridges: ['symbolic-publishing'],
+    prerequisites: ['DISC-01 命題邏輯與真值表'],
+    applications: ['TEX-107 circuitikz 邏輯閘', 'TEX-110 karnaugh-map 繪製'],
+    intuition: '將邏輯真假運算轉化為二元集合 {0, 1} 上的代數結構（與 AND、或 OR、非 NOT），利用德摩根定律與相鄰最小項合併消除冗餘邏輯閘以降低硬體電路延遲。',
+    definition: '配備兩個二元運算 (∨, ∧) 與補運算 (¬) 並滿足交換律、結合律、分配律與互補律的有界分配格結構。',
+    formula: '\\neg(A \\land B) = (\\neg A) \\lor (\\neg B), \\qquad (A \\land B) \\lor (A \\land \\neg B) = A',
+    numerical: '當變數超過 6 個時，二維幾何卡諾圖不再適用，工程上改用 Quine-McCluskey 列表法或 Espresso 啟發式邏輯綜合演算法。',
+    python: 'import sympy as sp\nA, B, C = sp.symbols("A B C")\nexpr = (A & B & C) | (A & B & ~C) | (~A & B & C)\nprint(sp.simplify_logic(expr, form="dnf"))',
+    matlab: '% Symbolic Math Toolbox 布林邏輯化簡\nsyms A B C\nsimplify((A & B & C) | (A & B & ~C))',
+    latex: '\\overline{A \\cdot B} = \\overline{A} + \\overline{B}',
+    relatedIds: ['TEX-107', 'TEX-110', 'PY-52']
+  },
+
+  // -------------------- NUM (數值分析) --------------------
+  {
+    id: 'NUM-14',
+    domain: 'NUM',
+    zh: '矩陣條件數與病態線性系統',
+    en: 'Condition Number & Ill-Conditioned Systems',
+    level: '數值近似與演算法',
+    bridges: ['svd-eigen'],
+    prerequisites: ['LA-68 誘導矩陣範數', 'LA-85 奇異值分解 SVD'],
+    applications: ['NUM-53 共軛梯度法預處理', 'LA-88 截斷偽逆正則化'],
+    intuition: '衡量線性方程組 Ax = b 對輸入數據微小雜訊（或浮點舍入誤差）的敏感放大倍率：若條件數 κ(A) = 10^8，輸入僅有 10^{-16} 雙精度浮點誤差，解就會損失 8 位有效數字！',
+    definition: '可逆矩陣 A 的條件數定義為 κ(A) = ||A|| · ||A^{-1}||；在歐氏 2-範數下，精確等於最大奇異值與最小奇異值之比值 σ_max / σ_min。',
+    formula: '\\kappa_2(A) = \\|A\\|_2 \\|A^{-1}\\|_2 = \\frac{\\sigma_{\\max}(A)}{\\sigma_{\\min}(A)} \\ge 1',
+    numerical: '永遠不要為了檢查是否奇異而計算行列式 det(A)（例如 0.1 I_{100} 的行列式為 10^{-100} 卻是完美良態矩陣！），應一律檢視條件數 cond(A)。',
+    python: 'import numpy as np\nH = np.array([[1/(i+j+1) for j in range(8)] for i in range(8)])  # 希爾伯特病態矩陣\nprint("Condition number:", np.linalg.cond(H))',
+    matlab: 'H = hilb(8);\nkappa = cond(H);',
+    latex: '\\kappa_2(A) = \\|A\\|_2 \\|A^{-1}\\|_2 = \\frac{\\sigma_{\\max}(A)}{\\sigma_{\\min}(A)}',
+    relatedIds: ['LA-85', 'NUM-53', 'PY-18', 'MAT-24']
+  },
+  {
+    id: 'NUM-35',
+    domain: 'NUM',
+    zh: '牛頓-拉弗森求根法（Newton-Raphson Method）',
+    en: 'Newton-Raphson Root-Finding Method',
+    level: '數值近似與演算法',
+    bridges: ['limit-convergence'],
+    prerequisites: ['CALC-14 泰勒展開', 'CALC-143 雅可比矩陣', 'REAL-73 巴拿赫不動點'],
+    applications: ['PY-42 SciPy 非線性求解', 'MAT-82 隱式 ODE 求解器'],
+    intuition: '在當前猜測點處用切線（高維則用切超平面）局部取代彎曲的非線性函數，直接求出切線與零軸的交點作為下一次更精確的近似根。',
+    definition: '從初值 x_0 出發，依迭代公式 x_{k+1} = x_k - f(x_k)/f\'(x_k) 更新；在單根處具備極快的二階收斂速度（每迭代一步有效十進位數字翻倍）。',
+    formula: 'x_{k+1} = x_k - \\frac{f(x_k)}{f\'(x_k)}, \\qquad \\text{高維：}\\mathbf{x}_{k+1} = \\mathbf{x}_k - [J_{\\mathbf{f}}(\\mathbf{x}_k)]^{-1}\\mathbf{f}(\\mathbf{x}_k)',
+    numerical: '高維計算中切勿顯式求逆矩陣 J^{-1}，而應透過 LU 分解求解線性方程組 J(x_k) Δx_k = -f(x_k) 再更新 x_{k+1} = x_k + Δx_k。',
+    python: 'from scipy import optimize\nroot = optimize.newton(lambda x: x**3 - 2*x - 5, x0=2.0, fprime=lambda x: 3*x**2 - 2)',
+    matlab: 'root = fzero(@(x) x^3 - 2*x - 5, 2.0);',
+    latex: 'x_{k+1} = x_k - \\frac{f(x_k)}{f\'(x_k)}',
+    relatedIds: ['CALC-14', 'REAL-73', 'PY-42', 'TEX-103']
+  },
+  {
+    id: 'NUM-53',
+    domain: 'NUM',
+    zh: '共軛梯度法（Conjugate Gradient, CG）',
+    en: 'Conjugate Gradient Method (Krylov Subspace)',
+    level: '數值近似與演算法',
+    bridges: ['opt-variational'],
+    prerequisites: ['LA-80 對稱正定矩陣', 'CALC-199 梯度下降法'],
+    applications: ['NUM-145 大型稀疏 PDE 求解', 'TEX-103 演算法偽代碼排版'],
+    intuition: '克服傳統最速下降法在狹長山谷反覆走回頭路的缺陷，要求每一步搜尋方向都與先前所有方向關於矩陣 A 正交（A-共軛），在精確算術下最多 n 步必達精確解。',
+    definition: '針對大型稀疏對稱正定線性系統 Ax = b（等價於極小化二次能量泛函 φ(x) = 1/2 x^T Ax - b^T x），在克雷洛夫子空間 K_k(A, r_0) 中尋求最佳近似解。',
+    formula: '\\alpha_k = \\frac{\\mathbf{r}_k^T \\mathbf{r}_k}{\\mathbf{p}_k^T A \\mathbf{p}_k}, \\quad \\mathbf{x}_{k+1} = \\mathbf{x}_k + \\alpha_k \\mathbf{p}_k, \\quad \\mathbf{r}_{k+1} = \\mathbf{r}_k - \\alpha_k A\\mathbf{p}_k',
+    numerical: '收斂速度取決於條件數平方根 √κ(A)，因此工程上通常結合不完全 Cholesky 分解或代數多重網格（AMG）作為預處理器（PCG）以大幅加速收斂。',
+    python: 'from scipy.sparse.linalg import cg\nimport scipy.sparse as sp\nA = sp.diags([-1, 2, -1], [-1, 0, 1], shape=(1000, 1000), format="csr")\nx, info = cg(A, b, rtol=1e-10)',
+    matlab: 'A = gallery("tridiag", 1000, -1, 2, -1);\nx = pcg(A, b, 1e-10, 500);',
+    latex: '\\alpha_k = \\frac{\\mathbf{r}_k^T \\mathbf{r}_k}{\\mathbf{p}_k^T A \\mathbf{p}_k}, \\qquad \\mathbf{x}_{k+1} = \\mathbf{x}_k + \\alpha_k \\mathbf{p}_k',
+    relatedIds: ['CALC-199', 'NUM-14', 'NUM-145', 'TEX-103']
+  },
+  {
+    id: 'NUM-145',
+    domain: 'NUM',
+    zh: '有限差分法與有限元素法弱形式離散化',
+    en: 'Finite Difference (FDM) & Finite Element (FEM) Discretization',
+    level: '數值近似與演算法',
+    bridges: ['diff-discretization'],
+    prerequisites: ['CALC-19 分部積分', 'CALC-200 PDE 三大算子', 'LA-15 稀疏矩陣'],
+    applications: ['NUM-53 共軛梯度法', 'MAT-82 工程場模擬'],
+    intuition: '電腦無法直接處理無窮維連續函數：有限差分法（FDM）用網格點商差取代導數；有限元素法（FEM）則將複雜幾何區域剖分為三角/四面體網格，用分片多項式基底組裝剛性矩陣。',
+    definition: '透過與測試函數 v ∈ H_0^1(Ω) 內積並執行分部積分，將二階強形式 PDE -∇·(a∇u) = f 轉化為降低導數階數要求的變分弱形式。',
+    formula: '\\int_{\\Omega} a\\nabla u \\cdot \\nabla v\\,dx = \\int_{\\Omega} f v\\,dx \\implies K\\mathbf{u} = \\mathbf{f}',
+    numerical: 'FEM 特別擅長處理不規則複雜工程外形（如渦輪葉片熱應力與流場模擬）並天然處理 Neumann 邊界條件，組裝出的剛性矩陣 K 為對稱正定稀疏矩陣。',
+    python: 'import scipy.sparse as sp\nfrom scipy.sparse.linalg import spsolve\n# 一維泊松方程 -u\'\'=f 有限差分三對角矩陣\nK = sp.diags([-1, 2, -1], [-1, 0, 1], shape=(N, N), format="csr") / h**2\nu = spsolve(K, f)',
+    matlab: 'e = ones(N, 1);\nK = spdiags([-e 2*e -e], -1:1, N, N) / h^2;\nu = K \\ f;',
+    latex: '\\int_{\\Omega} a\\nabla u \\cdot \\nabla v\\,dx = \\int_{\\Omega} f v\\,dx',
+    relatedIds: ['CALC-200', 'GEO-138', 'NUM-53', 'MAT-82']
+  },
+
+  // -------------------- PY (Python 科學計算生態) --------------------
+  {
+    id: 'PY-18',
+    domain: 'PY',
+    zh: 'NumPy 廣播機制與向量化線性代數',
+    en: 'NumPy Broadcasting & Vectorized Linear Algebra',
+    level: '程式與學術排版',
+    bridges: ['svd-eigen'],
+    prerequisites: ['LA-06 矩陣乘法', 'LA-85 奇異值分解'],
+    applications: ['PY-42 SciPy 科學計算', 'PY-52 SymPy 符號推導'],
+    intuition: '徹底擺脫 Python 原生慢速 for 迴圈的核心哲學：將整批張量運算下推至底層 C / BLAS / LAPACK 執行，並透過虛擬維度擴展（Broadcasting）讓不同形狀陣列自動對齊相乘。',
+    definition: 'NumPy ndarray 以連續記憶體緩衝區搭配 strides 步幅描述多維資料，使用 @ 運算子執行標準矩陣乘法，並透過 np.linalg 提供完整 LAPACK 介面。',
+    formula: 'C_{ij} = \\sum_{k} A_{ik} B_{kj} \\iff \\texttt{C = A @ B}',
+    numerical: '在編寫距離矩陣或注意力分數矩陣時，優先使用向量化廣播（如 X[:, None, :] - Y[None, :, :]）或 np.einsum 愛因斯坦求和約定，性能可提升 100 倍以上。',
+    python: 'import numpy as np\nX = np.random.randn(100, 3)\n# 零迴圈計算 100x100 歐氏距離矩陣\ndist_mat = np.linalg.norm(X[:, None, :] - X[None, :, :], axis=-1)',
+    matlab: '% MATLAB R2016b+ 原生支援隱式擴展 (Implicit Expansion)\nX = randn(100, 3);\ndist_mat = vecnorm(permute(X, [1 3 2]) - permute(X, [3 1 2]), 2, 3);',
+    latex: 'D_{ij} = \\|\\mathbf{x}_i - \\mathbf{x}_j\\|_2',
+    relatedIds: ['LA-85', 'NUM-14', 'MAT-24', 'PY-52']
+  },
+  {
+    id: 'PY-42',
+    domain: 'PY',
+    zh: 'SciPy 數值最佳化與非線性求解器',
+    en: 'SciPy Numerical Optimization & Solvers (scipy.optimize)',
+    level: '程式與學術排版',
+    bridges: ['limit-convergence', 'opt-variational'],
+    prerequisites: ['CALC-199 梯度下降法', 'NUM-35 牛頓求根法'],
+    applications: ['PY-95 NetworkX', 'TEX-93 PGFPlots 外部數據繪圖'],
+    intuition: 'Python 科學計算生態的工業級演算法工具箱，將數十種經典數值分析演算法（BFGS、L-BFGS-B、SLSQP、Trust-Region、Brent 求根）封裝為統一簡潔的呼叫介面。',
+    definition: '提供無約束與帶等式/不等式約束的非線性規劃（scipy.optimize.minimize）、非線性最小平方法（least_squares）與混合求根演算法（root / brentq）。',
+    formula: '\\min_{\\mathbf{x} \\in \\mathbb{R}^n} f(\\mathbf{x}) \\quad \\text{subject to } g_i(\\mathbf{x}) \\le 0,\\; h_j(\\mathbf{x}) = 0',
+    numerical: '提供解析梯度 jac 與黑塞矩陣 hess 可大幅減少有限差分函數評估次數並避免步長舍入誤差，使收斂精度從 10^{-8} 提升至 10^{-15}。',
+    python: 'from scipy.optimize import minimize\ncons = {"type": "eq", "fun": lambda x: x[0] + x[1] - 1}\nres = minimize(lambda x: x[0]**2 + 2*x[1]**2, [0.5, 0.5], constraints=cons)',
+    matlab: 'x = fmincon(@(x) x(1)^2 + 2*x(2)^2, [0.5; 0.5], [], [], [1 1], 1);',
+    latex: '\\min_{\\mathbf{x}} f(\\mathbf{x}) \\quad \\text{s.t. } h(\\mathbf{x}) = 0',
+    relatedIds: ['CALC-199', 'NUM-35', 'REAL-73', 'MAT-61']
+  },
+  {
+    id: 'PY-52',
+    domain: 'PY',
+    zh: 'SymPy 符號推導與 LaTeX 自動轉譯',
+    en: 'SymPy Symbolic Algebra & LaTeX Code Generation',
+    level: '程式與學術排版',
+    bridges: ['symbolic-publishing'],
+    prerequisites: ['CALC-14 泰勒級數', 'CALC-15 不定積分'],
+    applications: ['TEX-157 PythonTeX 即時執行', 'TEX-184 CAS 轉譯語法'],
+    intuition: '純 Python 編寫的完整電腦代數系統（CAS），不進行浮點數近似而是保留精確有理數、根號與符號表達式樹，能執行微積分、矩陣特徵多項式化簡並直接吐出零錯誤 LaTeX 語法。',
+    definition: '透過 Symbol、Expr 抽象語法樹進行符號替換、極限、微積分與微分方程解析求解，並透過 sympy.latex() 或 lambdify() 轉譯為高速數值函數。',
+    formula: '\\int x^2 e^{-x}\\,dx = -(x^2 + 2x + 2)e^{-x} + C',
+    numerical: '結合 sp.lambdify((x, y), expr, "numpy") 可將複雜符號雅可比矩陣直接編譯為支援向量化陣列輸入的高速 NumPy 函數，兼具推導零誤差與執行高效率。',
+    python: 'import sympy as sp\nx = sp.Symbol("x", real=True)\nexpr = sp.integrate(x**2 * sp.exp(-x), x)\nprint(sp.latex(expr))',
+    matlab: 'syms x real\nexpr = int(x^2 * exp(-x), x);\ndisp(latex(expr))',
+    latex: '\\int x^2 \\mathrm{e}^{-x}\\,\\mathrm{d}x = -(x^2 + 2x + 2)\\mathrm{e}^{-x} + C',
+    relatedIds: ['CALC-14', 'TEX-157', 'TEX-184', 'TEX-200']
+  },
+  {
+    id: 'PY-95',
+    domain: 'PY',
+    zh: 'NetworkX 複雜網路與圖論演算法庫',
+    en: 'NetworkX Graph Theory & Complex Networks',
+    level: '程式與學術排版',
+    bridges: ['space-graph'],
+    prerequisites: ['DISC-113 最短路徑演算法', 'LA-99 圖拉普拉斯矩陣'],
+    applications: ['TEX-87 TikZ 網路拓撲繪圖', 'REAL-75 幾何圖空間'],
+    intuition: '以 Python 字典結構靈活表達任意節點與邊屬性（無向圖、有向圖、多重圖），內建數百種經典圖論演算法（最短路徑、最大流、中心性指標、譜聚類與最小生成樹）。',
+    definition: '提供 Graph / DiGraph 資料結構與鄰接矩陣（nx.to_scipy_sparse_array）、拉普拉斯矩陣（nx.laplacian_matrix）無縫雙向轉換介面。',
+    formula: 'L = D - A, \\qquad \\lambda_2(L) > 0 \\iff G \\text{ 為連通圖（代數連通度）}',
+    numerical: '對於百萬節點級超大規模圖論計算，可透過 nx.to_scipy_sparse_array(G) 轉出 CSR 稀疏矩陣後交由 SciPy ARPACK 特徵值求解器計算 Fiedler 向量。',
+    python: 'import networkx as nx\nG = nx.karate_club_graph()\nalg_conn = nx.algebraic_connectivity(G)\nprint(f"Fiedler value: {alg_conn:.4f}")',
+    matlab: 'G = graph(A);\nL = laplacian(G);\nlambda2 = eigs(L, 2, "smallestabs");',
+    latex: 'L = D - A, \\qquad \\lambda_2(L) > 0',
+    relatedIds: ['DISC-113', 'GEO-112', 'TEX-87', 'REAL-75']
+  },
+
+  // -------------------- MAT (MATLAB 工程模擬) --------------------
+  {
+    id: 'MAT-24',
+    domain: 'MAT',
+    zh: 'MATLAB 矩陣反斜線求解器（mldivide `\\`）與矩陣分解',
+    en: 'MATLAB Matrix Left Division (`\\`) Polyalgorithm',
+    level: '程式與學術排版',
+    bridges: ['svd-eigen'],
+    prerequisites: ['LA-60 最小平方法', 'LA-82 PLU 分解', 'LA-85 SVD'],
+    applications: ['NUM-14 條件數診斷', 'TEX-198 matlab2tikz 繪圖'],
+    intuition: 'MATLAB 最具代表性的智慧多態算子 A \\ b：會自動偵測矩陣 A 的結構屬性（對角、三角、對稱正定、稀疏或超定長方陣），動態分派最快速穩定的 LAPACK / SuiteSparse 分解路徑。',
+    definition: '方陣滿秩時自動採用 Cholesky 或部分選主元 PLU 分解求解精確解；長方形超定系統（m > n）自動採用列主元 QR 分解求解最小平方解。',
+    formula: '\\mathbf{x} = A \\backslash \\mathbf{b} \\iff \\begin{cases} A\\mathbf{x} = \\mathbf{b}, & m = n \\\\ \\arg\\min_{\\mathbf{x}} \\|A\\mathbf{x} - \\mathbf{b}\\|_2, & m > n \\end{cases}',
+    numerical: '永遠不要在 MATLAB 中寫 inv(A)*b（速度慢 2–3 倍且數值誤差大），一律使用 A \\ b 並留意秩虧矩陣發出的接近奇異警告。',
+    python: 'import numpy as np\n# NumPy 對應介面：方陣用 solve，超定用 lstsq\nx_sq = np.linalg.solve(A, b)\nx_ls, *_ = np.linalg.lstsq(A_rect, b, rcond=None)',
+    matlab: 'x_sq = A \\ b;\nx_ls = A_rect \\ b;',
+    latex: '\\mathbf{x} = A \\backslash \\mathbf{b}',
+    relatedIds: ['LA-85', 'NUM-14', 'PY-18', 'TEX-198']
+  },
+  {
+    id: 'MAT-61',
+    domain: 'MAT',
+    zh: '狀態空間控制系統與 LQR 線性二次調節器',
+    en: 'State-Space Control & Linear Quadratic Regulator (LQR)',
+    level: '程式與學術排版',
+    bridges: ['opt-variational'],
+    prerequisites: ['CALC-198 變分法', 'LA-75 凱萊-哈密頓定理'],
+    applications: ['MAT-82 ode45 閉迴路模擬', 'TEX-27 子方程式群組'],
+    intuition: '將高階微分方程轉化為一階狀態向量微分方程組，並透過極小化「狀態偏差能量 + 控制輸入能量」二次泛函，自動求出最佳狀態回授增益矩陣 K。',
+    definition: '針對線性時不變系統 ẋ = Ax + Bu，求解連續代數黎卡提方程（CARE）獲得正定矩陣 P，進而確定全域漸近穩定之最優回授律 u = -Kx。',
+    formula: '\\dot{\\mathbf{x}} = A\\mathbf{x} + B\\mathbf{u}, \\qquad J = \\int_0^\\infty (\\mathbf{x}^T Q\\mathbf{x} + \\mathbf{u}^T R\\mathbf{u})\\,dt, \\qquad K = R^{-1}B^T P',
+    numerical: '求解代數黎卡提方程採用基於哈密頓矩陣 Schur 向量分解的數值穩定演算法，廣泛應用於航太姿態控制與倒單擺平衡系統。',
+    python: 'import scipy.linalg as la\nP = la.solve_continuous_are(A, B, Q, R)\nK = np.linalg.solve(R, B.T @ P)',
+    matlab: '[K, S, P] = lqr(A, B, Q, R);',
+    latex: '\\dot{\\mathbf{x}} = A\\mathbf{x} + B\\mathbf{u}, \\qquad \\mathbf{u}^* = -K\\mathbf{x}',
+    relatedIds: ['CALC-198', 'CALC-199', 'PY-42', 'TEX-27']
+  },
+  {
+    id: 'MAT-82',
+    domain: 'MAT',
+    zh: 'MATLAB `ode45` 與剛性微分方程求解器 `ode15s`',
+    en: 'MATLAB `ode45` (Dormand-Prince) & Stiff Solver `ode15s`',
+    level: '數值近似與演算法',
+    bridges: ['diff-discretization'],
+    prerequisites: ['REAL-74 皮卡-林德洛夫定理', 'CALC-200 PDE 算子'],
+    applications: ['TEX-198 matlab2tikz 波形匯出'],
+    intuition: 'ode45 是工程領域最經典的自適應步長 4(5) 階顯式 Runge-Kutta 求解器；當系統同時包含極快衰減瞬態與極慢演變（剛性 Stiff 系統）時，需切換至隱式多步法 ode15s 以避免步長被迫縮至極小。',
+    definition: '透過同時計算四階與五階嵌入公式估算局部截斷誤差，動態調整時間步長 Δt 以滿足相對誤差容限 RelTol 與絕對誤差容限 AbsTol。',
+    formula: '\\frac{d\\mathbf{y}}{dt} = \\mathbf{f}(t, \\mathbf{y}), \\qquad \\mathbf{y}(t_0) = \\mathbf{y}_0',
+    numerical: '在求解化學反應動力學或熱傳導空間半離散 ODE 系統時，若發現 ode45 停滯不前，應立即改用 ode15s 並傳入稀疏雅可比模式 JPattern 加速。',
+    python: 'from scipy.integrate import solve_ivp\nsol = solve_ivp(lambda t, y: [y[1], -np.sin(y[0])], [0, 10], [1.0, 0.0], method="RK45", rtol=1e-8)',
+    matlab: 'opts = odeset("RelTol", 1e-8, "AbsTol", 1e-10);\n[t, y] = ode45(@(t,y) [y(2); -sin(y(1))], [0 10], [1; 0], opts);',
+    latex: '\\frac{\\mathrm{d}\\mathbf{y}}{\\mathrm{d}t} = \\mathbf{f}(t, \\mathbf{y}), \\qquad \\mathbf{y}(t_0) = \\mathbf{y}_0',
+    relatedIds: ['CALC-200', 'NUM-35', 'NUM-145', 'TEX-198']
+  },
+
+  // -------------------- TEX (LaTeX 學術排版) --------------------
+  {
+    id: 'TEX-01',
+    domain: 'TEX',
+    zh: 'TeX 與 LaTeX 巨集系統架構',
+    en: 'TeX Engine & LaTeX Macro System',
+    level: '程式與學術排版',
+    bridges: ['symbolic-publishing'],
+    prerequisites: ['TEX-02 現代排版引擎', 'TEX-03 導言區架構'],
+    applications: ['TEX-200 全領域學術出版閉環總結'],
+    intuition: '由電腦科學大師 Donald Knuth（高德納）打造的圖靈完備底層排版引擎，搭配 Leslie Lamport 設計的結構化巨集系統，徹底落實「內容語意與視覺版面分離」的學術出版哲學。',
+    definition: '作者僅宣告章節、定理、方程式等語意結構，版面幾何交由類別（.cls）與樣式巨集（.sty）自動計算並輸出無失真向量 PDF。',
+    formula: '\\LaTeX \\equiv \\text{Content Structure} \\perp \\text{Visual Presentation}',
+    numerical: '純文字原始碼架構使其原生支援 Git 版本控制、diff 差異比對以及透過 Python/MATLAB 程式化自動生成整章實驗報表。',
+    python: '# 透過 Python 自動生成 LaTeX 表格片段\nwith open("table_rows.tex", "w") as f:\n    f.write(f"SVD & {err:.2e} \\\\\\\\ \\n")',
+    matlab: 'fid = fopen("table_rows.tex", "w");\nfprintf(fid, "SVD & %.2e \\\\\\\\ \\n", err);',
+    latex: '\\documentclass[11pt,a4paper]{article}\n\\usepackage{mathtools, amssymb, amsthm}\n\\begin{document}\n\\LaTeX\n\\end{document}',
+    relatedIds: ['TEX-10', 'TEX-200', 'PY-52']
+  },
+  {
+    id: 'TEX-10',
+    domain: 'TEX',
+    zh: '段落斷行演算法（Knuth-Plass 動態規劃斷行法）',
+    en: 'Knuth-Plass Line-Breaking Algorithm',
+    level: '數值近似與演算法',
+    bridges: ['space-graph'],
+    prerequisites: ['DISC-113 動態規劃最短路徑', 'TEX-09 盒子與膠水模型'],
+    applications: ['TEX-13 microtype 微排版引擎'],
+    intuition: '傳統文書軟體採用「逐行塞滿即換行」的貪婪演算法，常導致某一行字距過寬形成難看的「河流白縫」；TeX 則將整段文字視為有向無環圖，一次性求出整段視覺灰階最均勻的全域最優斷行路徑。',
+    definition: '基於盒子（Box）與彈性膠水（Glue）模型，評估所有合法斷行點的三次方不良度（Badness）與視覺相容性罰分（Demerits），在 O(N) 時間內求解全域最短路徑。',
+    formula: '\\text{Demerits} = (1 + B)^2 + P^2, \\qquad B \\approx 100 \\left(\\frac{\\text{調整量}}{\\text{可用彈性}}\\right)^3',
+    numerical: '直接將離散數學動態規劃演算法（DISC-113）落地於活字印刷美學的經典跨領域傑作。',
+    python: '# 概念類比：動態規劃計算最小總罰分斷行路徑\ndp = [float("inf")] * (n + 1); dp[0] = 0',
+    matlab: '% 配合 microtype 套件進一步擴展字體彈性解空間\n% \\usepackage{microtype}',
+    latex: '\\usepackage{microtype} % 啟用字符凸出與字體擴展優化 Knuth-Plass 解空間',
+    relatedIds: ['DISC-113', 'TEX-01', 'GEO-112']
+  },
+  {
+    id: 'TEX-24',
+    domain: 'TEX',
+    zh: '多行等號對齊環境（`align`, `align*`, `aligned`）',
+    en: 'Multi-Line Equation Alignment with `align`',
+    level: '程式與學術排版',
+    bridges: ['limit-convergence'],
+    prerequisites: ['TEX-22 amsmath 核心套件'],
+    applications: ['TEX-27 subequations 子方程式', 'TEX-40 mathtools 工具箱'],
+    intuition: '多步代數推導與方程組對齊的絕對主力環境：以 & 指定垂直對齊錨點（永遠置於關係運算子前如 &=, &\\le 以保留正確數學間距），以 \\\\ 換行。',
+    definition: 'amsmath 提供的標準多行對齊環境，嚴禁使用已過時且等號兩側間距過寬的 eqnarray；單行抑制編號使用 \\notag 或 \\nonumber。',
+    formula: '\\begin{aligned} \\|A\\mathbf{x} - \\mathbf{b}\\|_2^2 &= \\mathbf{x}^T A^T A \\mathbf{x} - 2\\mathbf{b}^T A \\mathbf{x} + \\mathbf{b}^T\\mathbf{b} \\\\ &\\ge 0 \\end{aligned}',
+    numerical: '搭配導言區設定 \\allowdisplaybreaks[2] 可允許長篇不等式放縮證明在頁面底部自然換頁而不留下大片空白。',
+    python: '# SymPy 生成多行推導步驟後以 &= 連接\nsteps = ["x^2 + 2x + 1", "(x + 1)^2"]\ntex_align = " \\\\\\\\ &= ".join(steps)',
+    matlab: '% 在 MATLAB Live Script 或報告中可直接輸出對齊公式',
+    latex: '\\begin{align}\n  \\|A\\mathbf{x} - \\mathbf{b}\\|_2^2 &= \\mathbf{x}^T A^T A\\mathbf{x} - 2\\mathbf{b}^T A\\mathbf{x} + \\mathbf{b}^T\\mathbf{b} \\\\\n  &\\ge 0 \\label{eq:ls_nonneg}\n\\end{align}',
+    relatedIds: ['CALC-14', 'TEX-41', 'TEX-54']
+  },
+  {
+    id: 'TEX-41',
+    domain: 'TEX',
+    zh: '標準矩陣排版環境群（`pmatrix`, `bmatrix`, `vmatrix`）',
+    en: 'Standard Matrix Environments (`amsmath` / `mathtools`)',
+    level: '程式與學術排版',
+    bridges: ['svd-eigen'],
+    prerequisites: ['LA-01 增廣矩陣', 'TEX-22 amsmath 核心套件'],
+    applications: ['TEX-114 nicematrix 帶外部標籤矩陣'],
+    intuition: '為不同代數語意提供一致且自動伸縮括號的矩陣環境家族：圓括號 pmatrix、方括號 bmatrix、行列式單豎線 vmatrix 與範數雙豎線 Vmatrix。',
+    definition: '以 & 分隔同列元素、\\\\ 換列；mathtools 提供的帶星號版本（如 bmatrix*）支援傳入 [r] 選項使含負號矩陣元素自動右對齊。',
+    formula: '\\det(A) = \\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc',
+    numerical: '對於大型分塊矩陣或需在外部標註行列索引的稀疏矩陣，可升級使用 nicematrix 套件的 bNiceMatrix 環境。',
+    python: 'import sympy as sp\nM = sp.Matrix([[1, -2], [3, 4]])\nprint(sp.latex(M))',
+    matlab: 'M = [1 -2; 3 4];\ndisp(latex(sym(M)))',
+    latex: '\\mathbf{A} = \\begin{bmatrix*}[r]\n  1 & -2 \\\\\n  -3 & 4\n\\end{bmatrix*}',
+    relatedIds: ['LA-85', 'LA-78', 'TEX-24', 'PY-52']
+  },
+  {
+    id: 'TEX-46',
+    domain: 'TEX',
+    zh: '物理與微分算子標準排版（正體微分 `d` 與向量場）',
+    en: 'Differential Operators, Vectors & Dirac Bra-Ket Typography',
+    level: '程式與學術排版',
+    bridges: ['diff-discretization'],
+    prerequisites: ['CALC-23 梯度散度旋度', 'TEX-49 自定義巨集'],
+    applications: ['GEO-138 外微分形式', 'CALC-200 PDE 算子'],
+    intuition: '遵循 ISO 80000-2 國際標準：微積分微分符號 d、自然對數底數 e 與虛數單位 i 以正體羅馬字排版，以區別於普通斜體變數，並自動維持積分被積函數後的細空格。',
+    definition: '透過自定義巨集 \\newcommand{\\diff}{\\mathop{}\\!\\mathrm{d}} 確保無論出現在積分號末尾或分式分子分母中，微分元前後間距皆完美符合出版美學。',
+    formula: '\\iiint_{\\Omega} \\nabla \\cdot \\mathbf{F}\\,\\mathrm{d}V = \\oiint_{\\partial\\Omega} \\mathbf{F} \\cdot \\mathrm{d}\\mathbf{S}',
+    numerical: '語意化巨集設計使整篇論文的符號慣例高度統一，投稿不同期刊時只需修改導言區一行巨集定義即可全局切換。',
+    python: '# 搭配 custom preamble macro 維持全篇正體微分元一致',
+    matlab: '% 配合 physics 或 derivative 套件實現 \\odv 與 \\pdv',
+    latex: '\\newcommand{\\diff}{\\mathop{}\\!\\mathrm{d}}\n\\int_{-\\infty}^{\\infty} \\mathrm{e}^{-x^2} \\diff x = \\sqrt{\\pi}',
+    relatedIds: ['CALC-17', 'CALC-200', 'GEO-138']
+  },
+  {
+    id: 'TEX-54',
+    domain: 'TEX',
+    zh: '`amsthm` 定理、引理、定義與推論環境',
+    en: '`amsthm` Theorem-Like Environments & Shared Counters',
+    level: '程式與學術排版',
+    bridges: ['limit-convergence'],
+    prerequisites: ['REAL-73 巴拿赫不動點定理', 'TEX-79 cleveref 交叉引用'],
+    applications: ['TEX-57 tcolorbox 彩色定理盒'],
+    intuition: '數學與理論科學論文核心演繹結構的標準框架：透過共享計數器讓 Theorem、Lemma、Proposition 與 Definition 共用同一連續遞增序號（如 Definition 2.1, Lemma 2.2, Theorem 2.3），方便讀者依編號快速翻找位置。',
+    definition: '使用 \\theoremstyle 區分 plain（斜體強調結論）、definition（正體定義與例題）與 remark（緊湊註記），並以 proof 環境與 \\qedhere 自動安置證畢方塊。',
+    formula: '\\text{Definition 2.1} \\longrightarrow \\text{Lemma 2.2} \\longrightarrow \\text{Theorem 2.3 } (\\square)',
+    numerical: '搭配 cleveref 套件的 \\Cref{thm:banach} 可在句首自動生成大寫前綴「Theorem 2.3」，徹底消滅格式不一致問題。',
+    python: '# 結構化演繹文檔最佳實踐',
+    matlab: '% 搭配 \\newtheorem{theorem}{Theorem}[section] 按節編號',
+    latex: '\\newtheorem{theorem}{Theorem}[section]\n\\newtheorem{lemma}[theorem]{Lemma}\n\\theoremstyle{definition}\n\\newtheorem{definition}[theorem]{Definition}',
+    relatedIds: ['REAL-15', 'REAL-73', 'TEX-24']
+  },
+  {
+    id: 'TEX-87',
+    domain: 'TEX',
+    zh: 'TikZ 與 PGF 程式化向量繪圖架構',
+    en: 'Programmatic Vector Graphics with TikZ / PGF',
+    level: '程式與學術排版',
+    bridges: ['symbolic-publishing'],
+    prerequisites: ['TEX-88 TikZ 座標系統', 'TEX-90 節點與幾何錨點'],
+    applications: ['TEX-92 PGFPlots 科學繪圖', 'TEX-105 tikz-cd 交換圖表'],
+    intuition: '在 LaTeX 原始碼內部直接以程式碼描述幾何圖形、神經網路拓撲與控制系統方塊圖，最大優勢在於圖中所有數學標籤字體、線寬與色彩與正文公式 100% 完美融合且無限放大永遠銳利。',
+    definition: '建構於底層 PGF 引擎之上的宣告式向量繪圖語言，支援笛卡兒/極座標、calc 座標數學運算以及 \\foreach 迴圈自動化繪圖。',
+    formula: '\\text{tikzset} + \\text{path}(\\draw, \\fill, \\node) \\Longrightarrow \\text{Native Vector PDF}',
+    numerical: '當論文包含數十張高密度計算繪圖時，啟用 \\usetikzlibrary{external} 可依據雜湊值自動快取編譯結果，將增量編譯時間降至毫秒級。',
+    python: '# 搭配 tikzplotlib 可將 Matplotlib 圖表轉為原生 TikZ',
+    matlab: '% 搭配 matlab2tikz 可將 MATLAB 圖形轉為原生 TikZ/PGFPlots',
+    latex: '\\begin{tikzpicture}\n  \\draw[-Stealth, thick] (0,0) -- (3,0) node[right] {$x$};\n  \\draw[-Stealth, thick] (0,0) -- (0,2.5) node[above] {$y$};\n  \\draw[blue, very thick, domain=0:2.5] plot (\\x, {0.3*\\x*\\x});\n\\end{tikzpicture}',
+    relatedIds: ['TEX-92', 'TEX-105', 'PY-95', 'TEX-200']
+  },
+  {
+    id: 'TEX-92',
+    domain: 'TEX',
+    zh: 'PGFPlots 出版級科學數據繪圖引擎',
+    en: 'Publication Scientific Plotting with PGFPlots',
+    level: '程式與學術排版',
+    bridges: ['symbolic-publishing'],
+    prerequisites: ['TEX-87 TikZ 向量繪圖', 'NUM-14 收斂階數分析'],
+    applications: ['TEX-95 groupplots 多子圖群組', 'TEX-197 tikzplotlib / matlab2tikz'],
+    intuition: '專為科學實驗與數值模擬打造的繪圖引擎，自動計算線性/對數座標刻度（loglogaxis）、誤差棒與色條（colorbar），並直接讀取 Python/MATLAB 輸出的外部 CSV 數據檔。',
+    definition: '在 axis 或 loglogaxis 環境中透過 \\addplot table 綁定外部純文字數據，實現「模擬程式輸出 CSV → LaTeX 編譯時自動更新最新向量圖」的零手動介入工作流。',
+    formula: '\\log \\|e_h\\|_2 = p \\log h + C \\quad (\\text{對數座標斜率即收斂階數 } p)',
+    numerical: '徹底消除外部軟體匯出插圖字體過小、粗細不均與版面比例失調的期刊審稿常見問題。',
+    python: 'import pandas as pd\npd.DataFrame({"h": h_vals, "err": errs}).to_csv("conv.csv", index=False)',
+    matlab: 'writetable(table(h_vals(:), errs(:), "VariableNames", {"h","err"}), "conv.csv");',
+    latex: '\\begin{tikzpicture}\n  \\begin{loglogaxis}[xlabel={$h$}, ylabel={誤差 $\\|e\\|_2$}, grid=major]\n    \\addplot+[mark=o, thick] table[x=h, y=err, col sep=comma] {conv.csv};\n  \\end{loglogaxis}\n\\end{tikzpicture}',
+    relatedIds: ['TEX-87', 'TEX-157', 'PY-52', 'TEX-200']
+  },
+  {
+    id: 'TEX-103',
+    domain: 'TEX',
+    zh: '`algorithm` 與 `algpseudocode` 演算法偽代碼排版',
+    en: 'Pseudocode Typesetting with `algorithm` & `algpseudocode`',
+    level: '程式與學術排版',
+    bridges: ['limit-convergence'],
+    prerequisites: ['DISC-113 動態規劃演算法', 'NUM-35 牛頓法', 'NUM-53 共軛梯度法'],
+    applications: ['TEX-79 cleveref 演算法交叉引用'],
+    intuition: '電腦科學、數值分析與機器學習論文呈現演算法步驟的國際標準雙套件：algorithm 提供浮動體外框與標題編號，algpseudocode 自動處理縮排與控制流關鍵字粗體。',
+    definition: '支援 \\Require（輸入）、\\Ensure（輸出）、\\State、\\If / \\Else / \\EndIf、\\While / \\EndWhile 與自動行號標註，使偽代碼結構一目了然。',
+    formula: '\\text{Input: } (A, \\mathbf{b}, \\varepsilon) \\xrightarrow{\\text{Iterative Solver}} \\text{Output: } \\mathbf{x}^*',
+    numerical: '與 IEEEtran、acmart、NeurIPS 等頂尖會議期刊模板高度相容。',
+    python: '# 將演算法偽代碼直接對應為 NumPy / SciPy 可執行實作',
+    matlab: '% 將演算法偽代碼對應為 MATLAB 向量化腳本',
+    latex: '\\begin{algorithm}[htbp]\n  \\caption{共軛梯度法 (CG)}\\label{alg:cg}\n  \\begin{algorithmic}[1]\n    \\Require 對稱正定矩陣 $A$, 向量 $\\mathbf{b}$\n    \\While{$\\|\\mathbf{r}_k\\|_2 > \\varepsilon$}\n      \\State $\\alpha_k \\gets (\\mathbf{r}_k^T \\mathbf{r}_k) / (\\mathbf{p}_k^T A \\mathbf{p}_k)$\n    \\EndWhile\n  \\end{algorithmic}\n\\end{algorithm}',
+    relatedIds: ['NUM-53', 'NUM-35', 'DISC-113']
+  },
+  {
+    id: 'TEX-105',
+    domain: 'TEX',
+    zh: '`tikz-cd` 交換圖表（Commutative Diagrams）排版',
+    en: 'Commutative Diagrams with `tikz-cd`',
+    level: '程式與學術排版',
+    bridges: ['space-graph'],
+    prerequisites: ['GEO-138 流形外微分', 'LA-31 線性變換'],
+    applications: ['TEX-87 TikZ 向量繪圖'],
+    intuition: '純數學（代數拓撲、範疇論、微分幾何與線性代數）繪製交換圖表的現代絕對標準套件：以類矩陣網格擺放數學物件，並用 r/l/d/u 方向字元自動繪製精準對齊的映射箭頭。',
+    definition: '支援單射鉤箭頭（hook）、滿射雙頭箭頭（two heads）、虛線存在性箭頭（dashed）以及單引號翻轉標籤側邊，全面取代過時的 xy-pic。',
+    formula: 'h \\circ f = k \\circ g \\quad (\\text{路徑無關交換性})',
+    numerical: '透過編譯後輸出為獨立向量 PDF，確保高倍縮放檢視時箭頭端點與數學符號零鋸齒。',
+    python: '# 數學結構同態映射視覺化',
+    matlab: '% 載入 \\usepackage{tikz-cd}',
+    latex: '\\begin{tikzcd}\n  V \\arrow[r, "T"] \\arrow[d, "\\phi_B"\'] & W \\arrow[d, "\\phi_C"] \\\\\n  \\mathbb{R}^n \\arrow[r, "A"\'] & \\mathbb{R}^m\n\\end{tikzcd}',
+    relatedIds: ['GEO-112', 'GEO-138', 'TEX-87']
+  },
+  {
+    id: 'TEX-157',
+    domain: 'TEX',
+    zh: '`pythontex` 文件內嵌即時 Python / SymPy 執行',
+    en: 'Live Code Execution & Literary Publishing with `pythontex`',
+    level: '程式與學術排版',
+    bridges: ['symbolic-publishing'],
+    prerequisites: ['PY-52 SymPy 符號計算', 'TEX-08 latexmk 自動化建置'],
+    applications: ['TEX-200 全領域學術出版閉環總結'],
+    intuition: '實現真正「文學化科學程式設計」的雙向橋接套件：直接在 .tex 論文原始碼中嵌入 Python 或 SymPy 程式區塊，編譯時自動計算數值與推導公式並插回文章對應位置。',
+    definition: '支援 pycode、sympycode 與 pylabcode 環境，內建內容雜湊快取機制（僅當程式碼變動時才重新執行），徹底消滅人工複製貼上數據與公式的錯誤。',
+    formula: '\\texttt{.tex + pycode} \\xrightarrow{\\text{PythonTeX}} \\text{Verified Results + Native } \\LaTeX',
+    numerical: '注意：若需投稿不允許執行外部程式的 arXiv，可先在本地編譯並將生成的數值結果展開固定後再打包上傳。',
+    python: '# 在 .tex 檔案內部直接撰寫：\n# \\begin{sympycode}\n# res = sp.integrate(sp.exp(-x**2), (x, -sp.oo, sp.oo))\n# \\end{sympycode}',
+    matlab: '% 同類生態工具：Quarto (.qmd) 與 Jupyter nbconvert',
+    latex: '\\usepackage{pythontex}\n\\begin{sympycode}\nimport sympy as sp\nx = sp.Symbol("x")\nans = sp.latex(sp.diff(sp.sin(x**2), x))\n\\end{sympycode}\n導數結果為 $\\sympy{ans}$。',
+    relatedIds: ['PY-52', 'TEX-92', 'TEX-200']
+  },
+  {
+    id: 'TEX-200',
+    domain: 'TEX',
+    zh: '數學與計算科學全領域閉環工作流總結',
+    en: 'End-to-End Mathematical & Computational Publishing Workflow',
+    level: '程式與學術排版',
+    bridges: ['symbolic-publishing'],
+    prerequisites: ['CALC-200 PDE 算子', 'LA-85 SVD', 'REAL-73 巴拿赫不動點', 'GEO-138 斯托克斯定理', 'DISC-113 DP', 'NUM-145 FEM', 'PY-52 SymPy', 'MAT-82 ode45'],
+    applications: ['全庫 1,800 詞條貫通應用'],
+    intuition: '貫穿本「數學與計算科學專有名詞總庫（9 大領域、1,800 詞條）」的終極工程閉環：從純數理論定義出發，經由離散數值演算法轉譯，透過 Python/MATLAB 模擬驗證，最終凝鍊為可重現的 LaTeX 出版物。',
+    definition: '四階段知識工程管線：理論定義（區塊 A）→ 演算法轉譯（區塊 B）→ 程式與符號驗證（區塊 C1）→ 學術符號標準化與出版輸出（區塊 C2）。',
+    formula: '\\text{Theory (A)} \\Longrightarrow \\text{Discretization (B)} \\Longrightarrow \\text{Py / MATLAB (C1)} \\Longrightarrow \\LaTeX\\text{ (C2)}',
+    numerical: '結合 Git 版本控制、Docker 容器化 TeX Live 與自動化腳本管線，確保科學研究成果在數十年後仍具備 100% 計算與排版可重現性。',
+    python: '# 完整科研管線：NumPy/SciPy 模擬 -> 匯出 CSV/PDF -> 觸發 latexmk\nimport subprocess\nsubprocess.run(["latexmk", "-pdf", "-interaction=nonstopmode", "main.tex"])',
+    matlab: '% MATLAB 模擬輸出數據與 TikZ 圖形後自動建置論文\nmatlab2tikz("fig_results.tex");\nsystem("latexmk -pdf main.tex");',
+    latex: '% !TEX program = lualatex\n\\documentclass[11pt,a4paper]{article}\n\\usepackage{mathtools, amssymb, amsthm, booktabs, siunitx, pgfplots, biblatex}\n\\begin{document}\n% 理論推導、演算法偽代碼、實驗三線表與向量圖完美融合\n\\end{document}',
+    relatedIds: ['TEX-01', 'TEX-87', 'TEX-92', 'TEX-157', 'PY-52']
+  }
+];
+
+// ============================================================================
+// 5. Markdown 批次解析器（支援直接貼上本總庫生成之 Markdown 詞條卡片）
+// ============================================================================
+function parseMarkdownTerms(mdText) {
+  const entries = [];
+  // 匹配標題格式：#### TEX-101｜標題（English） 或 ##### CALC-06｜導數（Derivative）
+  const cardRegex = /^#{3,6}\s+([A-Z]+-\d+)[｜|]([^（(\n]+)(?:[（(]([^）)\n]+)[）)])?\s*$/gm;
+  const matches = [...mdText.matchAll(cardRegex)];
+
+  for (let i = 0; i < matches.length; i++) {
+    const match = matches[i];
+    const startIdx = match.index + match[0].length;
+    const endIdx = i + 1 < matches.length ? matches[i + 1].index : mdText.length;
+    const body = mdText.slice(startIdx, endIdx);
+
+    const id = match[1].trim();
+    const domainPrefix = id.split('-')[0];
+    const validDomain = DOMAINS.some((d) => d.id === domainPrefix) ? domainPrefix : 'CALC';
+    const zh = match[2].trim();
+    const en = (match[3] || id).trim();
+
+    const coreMatch = body.match(/\*\*核心說明\*\*[：:]\s*([^\n]+)/);
+    const formulaMatch = body.match(/\*\*標準(?:公式|語法與範例)\*\*[：:]\s*([^\n]+)/);
+    const linkMatch = body.match(/\*\*跨科與(?:工程|程式)連結\*\*[：:]\s*([^\n]+)/);
+
+    const cleanFormula = formulaMatch
+      ? formulaMatch[1].replace(/^\$+|\$+$/g, '').replace(/^`|`$/g, '').trim()
+      : `${id}`;
+
+    entries.push({
+      id,
+      domain: validDomain,
+      zh,
+      en,
+      level: ['PY', 'MAT', 'TEX'].includes(validDomain)
+        ? '程式與學術排版'
+        : ['DISC', 'NUM'].includes(validDomain)
+        ? '數值近似與演算法'
+        : '嚴格定義與證明',
+      bridges: [],
+      prerequisites: [`${validDomain} 基礎前置概念`],
+      applications: ['跨領域知識庫擴充詞條'],
+      intuition: coreMatch ? coreMatch[1].replace(/\[⬆ 返回表格\]\(#top\)/g, '').trim() : '已從 Markdown 總庫批次匯入之核心專有名詞。',
+      definition: coreMatch ? coreMatch[1].replace(/\[⬆ 返回表格\]\(#top\)/g, '').trim() : zh,
+      formula: cleanFormula,
+      numerical: linkMatch ? linkMatch[1].replace(/\[⬆ 返回表格\]\(#top\)/g, '').trim() : '可結合 Python / MATLAB / LaTeX 進行跨領域驗證。',
+      python: `# ${id} (${en}) Python 參考實作\nimport numpy as np, sympy as sp`,
+      matlab: `% ${id} (${en}) MATLAB 參考實作`,
+      latex: cleanFormula,
+      relatedIds: []
+    });
+  }
+
+  return entries;
+}
+
+// ============================================================================
+// 6. 主應用程式元件
+// ============================================================================
+export default function App() {
+  const [terms, setTerms] = useState(() => {
+    try {
+      const saved = localStorage.getItem('math_comp_glossary_custom_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const map = new Map(INITIAL_TERMS.map((t) => [t.id, t]));
+          parsed.forEach((t) => map.set(t.id, t));
+          return Array.from(map.values());
+        }
+      }
+    } catch (_) {}
+    return INITIAL_TERMS;
+  });
+
+  const [starredIds, setStarredIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('math_comp_glossary_starred_v1');
+      return saved ? new Set(JSON.parse(saved)) : new Set(['CALC-198', 'LA-85', 'REAL-73', 'GEO-138', 'TEX-200']);
+    } catch (_) {
+      return new Set(['CALC-198', 'LA-85', 'REAL-73', 'GEO-138', 'TEX-200']);
+    }
+  });
+
+  // 篩選與導覽狀態
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedBlock, setSelectedBlock] = useState('ALL');
+  const [selectedDomain, setSelectedDomain] = useState('ALL');
+  const [selectedLevel, setSelectedLevel] = useState('ALL');
+  const [selectedBridge, setSelectedBridge] = useState('ALL');
+  const [onlyStarred, setOnlyStarred] = useState(false);
+
+  // 互動檢視狀態
+  const [activeTermId, setActiveTermId] = useState(null);
+  const [jumpTrail, setJumpTrail] = useState([]);
+  const [showBridgeMatrix, setShowBridgeMatrix] = useState(true);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [importFeedback, setImportFeedback] = useState(null);
+  const [copiedKey, setCopiedKey] = useState('');
+  const [codeTab, setCodeTab] = useState('ALL'); // 'ALL' | 'PY' | 'MAT' | 'TEX'
+
+  const searchInputRef = useRef(null);
+
+  // 鍵盤快捷鍵 (`/` 或 `Ctrl+K` / `Cmd+K` 聚焦搜尋，`Esc` 關閉面板)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') ||
+          ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (e.key === 'Escape') {
+        if (showImportModal) setShowImportModal(false);
+        else if (activeTermId) setActiveTermId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeTermId, showImportModal]);
+
+  // 持久化收藏夾
+  useEffect(() => {
+    try {
+      localStorage.setItem('math_comp_glossary_starred_v1', JSON.stringify([...starredIds]));
+    } catch (_) {}
+  }, [starredIds]);
+
+  const termMap = useMemo(() => new Map(terms.map((t) => [t.id, t])), [terms]);
+  const domainMap = useMemo(() => new Map(DOMAINS.map((d) => [d.id, d])), []);
+
+  const activeTerm = activeTermId ? termMap.get(activeTermId) || null : null;
+
+  // 開啟詞條並記錄跨領域跳轉軌跡
+  const openTerm = (id, isBridgeJump = false) => {
+    const target = termMap.get(id);
+    if (!target) return;
+    setActiveTermId(id);
+    setJumpTrail((prev) => {
+      if (!isBridgeJump && prev.length === 0) return [id];
+      const existingIdx = prev.indexOf(id);
+      if (existingIdx !== -1) return prev.slice(0, existingIdx + 1);
+      return [...prev.slice(-6), id];
+    });
+  };
+
+  const toggleStar = (id, e) => {
+    if (e) e.stopPropagation();
+    setStarredIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const copyToClipboard = (text, key) => {
+    if (!text) return;
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(''), 1800);
+    });
+  };
+
+  // 多維度過濾計算
+  const filteredTerms = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return terms.filter((t) => {
+      const domObj = domainMap.get(t.domain);
+      if (selectedBlock !== 'ALL' && domObj?.block !== selectedBlock) return false;
+      if (selectedDomain !== 'ALL' && t.domain !== selectedDomain) return false;
+      if (selectedLevel !== 'ALL' && t.level !== selectedLevel) return false;
+      if (selectedBridge !== 'ALL' && !(t.bridges || []).includes(selectedBridge)) return false;
+      if (onlyStarred && !starredIds.has(t.id)) return false;
+
+      if (!q) return true;
+      const searchable = [
+        t.id,
+        t.zh,
+        t.en,
+        t.domain,
+        domObj?.zh,
+        t.level,
+        t.intuition,
+        t.definition,
+        t.numerical,
+        t.formula,
+        t.python,
+        t.matlab,
+        t.latex,
+        ...(t.prerequisites || []),
+        ...(t.applications || [])
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+
+      return searchable.includes(q);
+    });
+  }, [
+    terms,
+    searchQuery,
+    selectedBlock,
+    selectedDomain,
+    selectedLevel,
+    selectedBridge,
+    onlyStarred,
+    starredIds,
+    domainMap
+  ]);
+
+  // 統計各領域目前收錄數
+  const domainCounts = useMemo(() => {
+    const counts = {};
+    DOMAINS.forEach((d) => (counts[d.id] = 0));
+    terms.forEach((t) => {
+      counts[t.domain] = (counts[t.domain] || 0) + 1;
+    });
+    return counts;
+  }, [terms]);
+
+  const resetAllFilters = () => {
+    setSearchQuery('');
+    setSelectedBlock('ALL');
+    setSelectedDomain('ALL');
+    setSelectedLevel('ALL');
+    setSelectedBridge('ALL');
+    setOnlyStarred(false);
+  };
+
+  const handleBatchImport = () => {
+    if (!importText.trim()) return;
+    let newEntries = [];
+    try {
+      const trimmed = importText.trim();
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        const parsed = JSON.parse(trimmed);
+        newEntries = Array.isArray(parsed) ? parsed : [parsed];
+      } else {
+        newEntries = parseMarkdownTerms(trimmed);
+      }
+    } catch (err) {
+      setImportFeedback({ type: 'error', msg: '格式解析失敗，請確認 JSON 語法或標準 Markdown 詞條格式（如 #### TEX-101｜標題（英文））。' });
+      return;
+    }
+
+    if (newEntries.length === 0) {
+      setImportFeedback({
+        type: 'error',
+        msg: '未偵測到有效詞條標題，請確認包含如「#### CALC-26｜單側極限（One-Sided Limits）」格式。'
+      });
+      return;
+    }
+
+    const map = new Map(terms.map((t) => [t.id, t]));
+    newEntries.forEach((item) => {
+      if (item.id && item.zh) map.set(item.id, item);
+    });
+    const merged = Array.from(map.values());
+    setTerms(merged);
+    try {
+      localStorage.setItem('math_comp_glossary_custom_v1', JSON.stringify(merged));
+    } catch (_) {}
+
+    setImportFeedback({
+      type: 'success',
+      msg: `成功匯入並更新 ${newEntries.length} 個專有名詞！目前互動資料庫共收錄 ${merged.length} 個即時可檢索詞條。`
+    });
+    setImportText('');
+  };
+
+  const handleExportJSON = () => {
+    const blob = new Blob([JSON.stringify(terms, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'math-computing-glossary-hub.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const hasActiveFilters =
+    searchQuery.trim() !== '' ||
+    selectedBlock !== 'ALL' ||
+    selectedDomain !== 'ALL' ||
+    selectedLevel !== 'ALL' ||
+    selectedBridge !== 'ALL' ||
+    onlyStarred;
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-indigo-100 selection:text-indigo-900">
+      {/* ==================================================================== */}
+      {/* 頂部導覽與全域搜尋工作列                                              */}
+      {/* ==================================================================== */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+            {/* 品牌與總庫定位 */}
+            <div className="flex items-start sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-emerald-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                  <Compass className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+                      數學與計算科學專有名詞總庫
+                    </h1>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-900 text-white">
+                      9 領域 × 200 詞 · 1,800 詞條架構
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5 hidden sm:block">
+                    Math &amp; Computing Glossary Hub · 理論定義（數學）→ 演算法轉譯（離散/數值）→ 程式驗證（Py/MATLAB）→ 符號排版（LaTeX）
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* 即時關鍵字搜尋框 + 工具操作列 */}
+            <div className="flex items-center gap-2 flex-1 lg:max-w-2xl">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="搜尋編號 (CALC-198, LA-85, TEX-24)、中英文名詞、公式或 Python/MATLAB 語法..."
+                  className="w-full pl-10 pr-16 py-2 text-sm bg-slate-100/80 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"
+                />
+                {searchQuery ? (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                    title="清除搜尋"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <kbd className="hidden sm:inline-flex items-center gap-0.5 absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[11px] font-mono text-slate-400 bg-white border border-slate-200 rounded">
+                    /
+                  </kbd>
+                )}
+              </div>
+
+              {/* 個人收藏篩選 */}
+              <button
+                onClick={() => setOnlyStarred((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border transition shrink-0 ${
+                  onlyStarred
+                    ? 'bg-amber-50 border-amber-300 text-amber-800 shadow-2xs'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+                title="篩選個人重點收藏夾"
+              >
+                <Star className={`w-3.5 h-3.5 ${onlyStarred ? 'fill-amber-400 text-amber-500' : ''}`} />
+                <span className="hidden md:inline">收藏</span>
+                <span className="font-mono text-[11px] px-1 rounded bg-slate-100 text-slate-700">
+                  {starredIds.size}
+                </span>
+              </button>
+
+              {/* 批次匯入按鈕 */}
+              <button
+                onClick={() => {
+                  setImportFeedback(null);
+                  setShowImportModal(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-2xs shrink-0"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">匯入詞條</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {/* ================================================================== */}
+        {/* 模組一：三大互聯區塊與九大領域總覽導覽網格                           */}
+        {/* ================================================================== */}
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-indigo-600" />
+              <h2 className="text-sm font-bold text-slate-900">
+                一、三大互聯區塊與九大領域知識架構（1,800 詞條總庫藍圖）
+              </h2>
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                onClick={() => {
+                  setSelectedBlock('ALL');
+                  setSelectedDomain('ALL');
+                }}
+                className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition ${
+                  selectedBlock === 'ALL' && selectedDomain === 'ALL'
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                全部區塊 (9 領域)
+              </button>
+              {BLOCKS.map((blk) => (
+                <button
+                  key={blk.id}
+                  onClick={() => {
+                    setSelectedBlock((prev) => (prev === blk.id ? 'ALL' : blk.id));
+                    setSelectedDomain('ALL');
+                  }}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition ${
+                    selectedBlock === blk.id
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  區塊 {blk.id} ({blk.totalCount} 詞)
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {BLOCKS.map((blk) => {
+              const blockDomains = DOMAINS.filter((d) => d.block === blk.id);
+              const isBlockDimmed = selectedBlock !== 'ALL' && selectedBlock !== blk.id;
+              return (
+                <div
+                  key={blk.id}
+                  className={`bg-white rounded-2xl border border-slate-200/90 border-t-4 ${blk.accentBorder} p-4 shadow-2xs transition ${
+                    isBlockDimmed ? 'opacity-50' : 'opacity-100'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-2.5">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">{blk.name}</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">{blk.subtitle}</p>
+                    </div>
+                    <span className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md border shrink-0 ${blk.badgeClass}`}>
+                      {blk.totalCount} 詞條
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 mt-3">
+                    {blockDomains.map((dom) => {
+                      const active = selectedDomain === dom.id;
+                      return (
+                        <button
+                          key={dom.id}
+                          onClick={() => {
+                            setSelectedDomain((prev) => (prev === dom.id ? 'ALL' : dom.id));
+                            setSelectedBlock('ALL');
+                          }}
+                          className={`w-full text-left p-2.5 rounded-xl border transition group ${
+                            active
+                              ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                              : 'bg-slate-50/70 hover:bg-white border-slate-200/80 hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`text-[11px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                                  active ? 'bg-white/20 text-white' : dom.tagColor
+                                }`}
+                              >
+                                {dom.id}
+                              </span>
+                              <span className="text-xs font-bold">{dom.zh}</span>
+                              <span className={`text-[11px] ${active ? 'text-slate-300' : 'text-slate-400'}`}>
+                                {dom.en}
+                              </span>
+                            </div>
+                            <span
+                              className={`text-[11px] font-mono ${
+                                active ? 'text-amber-300' : 'text-slate-500'
+                              }`}
+                            >
+                              {domainCounts[dom.id] || 0} / 200
+                            </span>
+                          </div>
+                          <p
+                            className={`text-[11px] mt-1 line-clamp-1 ${
+                              active ? 'text-slate-300' : 'text-slate-500'
+                            }`}
+                          >
+                            {dom.desc}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ================================================================== */}
+        {/* 模組二：跨領域核心概念橋接矩陣（Concept Bridges）                    */}
+        {/* ================================================================== */}
+        <section className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div
+            onClick={() => setShowBridgeMatrix((v) => !v)}
+            className="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between cursor-pointer select-none"
+          >
+            <div className="flex items-center gap-2.5">
+              <GitBranch className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div>
+                <h2 className="text-sm font-bold flex items-center gap-2">
+                  二、跨領域核心概念橋接矩陣（Concept Bridges）
+                  <span className="hidden md:inline-flex items-center text-[11px] font-normal px-2 py-0.5 rounded-full bg-white/10 text-indigo-200">
+                    點擊任意節點直接跨科跳轉並記錄探索軌跡
+                  </span>
+                </h2>
+              </div>
+            </div>
+            <span className="text-xs text-slate-300 hover:text-white">
+              {showBridgeMatrix ? '收合矩陣 ▲' : '展開矩陣 ▼'}
+            </span>
+          </div>
+
+          {showBridgeMatrix && (
+            <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 bg-slate-50/50">
+              {CONCEPT_BRIDGES.map((bridge) => {
+                const isBridgeSelected = selectedBridge === bridge.id;
+                return (
+                  <div
+                    key={bridge.id}
+                    className={`rounded-xl border p-3.5 bg-white transition flex flex-col justify-between ${
+                      isBridgeSelected
+                        ? 'border-indigo-500 ring-2 ring-indigo-500/20 shadow-sm'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-bold text-slate-900">{bridge.title}</h3>
+                          <p className="text-[11px] text-slate-500 mt-0.5">{bridge.subtitle}</p>
+                        </div>
+                        <button
+                          onClick={() =>
+                            setSelectedBridge((prev) => (prev === bridge.id ? 'ALL' : bridge.id))
+                          }
+                          className={`text-[11px] px-2 py-0.5 rounded-md border font-medium shrink-0 transition ${
+                            isBridgeSelected
+                              ? 'bg-indigo-600 text-white border-indigo-600'
+                              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50 hover:text-indigo-700'
+                          }`}
+                        >
+                          {isBridgeSelected ? '篩選中' : '篩選主題'}
+                        </button>
+                      </div>
+
+                      <div className="my-2.5 text-xs">
+                        <MathFormula latex={bridge.formula} display className="text-xs py-1.5 px-2.5" />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+                      {bridge.nodes.map((node, idx) => {
+                        const dom = domainMap.get(node.domain);
+                        const exists = termMap.has(node.termId);
+                        return (
+                          <React.Fragment key={node.termId}>
+                            <button
+                              onClick={() => exists && openTerm(node.termId, true)}
+                              disabled={!exists}
+                              className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-lg border font-medium transition ${
+                                exists
+                                  ? 'bg-white hover:bg-indigo-50 border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-800 shadow-2xs'
+                                  : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                              }`}
+                              title={`跳轉至 ${node.termId}｜${node.label}`}
+                            >
+                              <span className={`px-1 rounded text-[10px] font-mono font-bold ${dom?.tagColor || 'bg-slate-200'}`}>
+                                {node.termId}
+                              </span>
+                              <span>{node.label}</span>
+                            </button>
+                            {idx < bridge.nodes.length - 1 && (
+                              <ArrowRight className="w-3 h-3 text-slate-300 shrink-0" />
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* ================================================================== */}
+        {/* 跨領域概念跳轉麵包屑軌跡（Bridge Jump Trail）                       */}
+        {/* ================================================================== */}
+        {jumpTrail.length > 0 && (
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-indigo-50/80 border border-indigo-200/80 rounded-xl text-xs">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-bold text-indigo-900 inline-flex items-center gap-1 mr-1">
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                跨領域探索軌跡：
+              </span>
+              {jumpTrail.map((tid, idx) => {
+                const t = termMap.get(tid);
+                if (!t) return null;
+                const isCurrent = activeTermId === tid;
+                return (
+                  <React.Fragment key={`${tid}-${idx}`}>
+                    <button
+                      onClick={() => openTerm(tid, true)}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium transition ${
+                        isCurrent
+                          ? 'bg-indigo-600 text-white shadow-2xs'
+                          : 'bg-white text-indigo-800 border border-indigo-200 hover:bg-indigo-100'
+                      }`}
+                    >
+                      <span className="font-mono text-[10px]">{t.id}</span>
+                      <span>{t.zh}</span>
+                    </button>
+                    {idx < jumpTrail.length - 1 && (
+                      <ChevronRight className="w-3.5 h-3.5 text-indigo-400" />
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+            <button
+              onClick={() => setJumpTrail([])}
+              className="text-indigo-600 hover:text-indigo-900 font-medium shrink-0"
+            >
+              清除軌跡
+            </button>
+          </div>
+        )}
+
+        {/* ================================================================== */}
+        {/* 多維度標籤與抽象層級過濾器控制列                                    */}
+        {/* ================================================================== */}
+        <section className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-bold text-slate-700 inline-flex items-center gap-1">
+                <Filter className="w-3.5 h-3.5 text-slate-500" />
+                學科領域：
+              </span>
+              <button
+                onClick={() => setSelectedDomain('ALL')}
+                className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
+                  selectedDomain === 'ALL'
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                全部 ({terms.length})
+              </button>
+              {DOMAINS.map((dom) => (
+                <button
+                  key={dom.id}
+                  onClick={() => setSelectedDomain((prev) => (prev === dom.id ? 'ALL' : dom.id))}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
+                    selectedDomain === dom.id ? dom.pillActive : dom.pillLight
+                  }`}
+                >
+                  {dom.id} · {dom.zh} ({domainCounts[dom.id] || 0})
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-100">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-xs font-bold text-slate-700 inline-flex items-center gap-1 mr-1">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
+                抽象層級：
+              </span>
+              <button
+                onClick={() => setSelectedLevel('ALL')}
+                className={`px-2.5 py-1 text-xs rounded-lg border transition ${
+                  selectedLevel === 'ALL'
+                    ? 'bg-slate-800 text-white border-slate-800 font-medium'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                全部層級
+              </button>
+              {ABSTRACTION_LEVELS.map((lvl) => (
+                <button
+                  key={lvl}
+                  onClick={() => setSelectedLevel((prev) => (prev === lvl ? 'ALL' : lvl))}
+                  className={`px-2.5 py-1 text-xs rounded-lg border transition ${
+                    selectedLevel === lvl
+                      ? 'bg-indigo-600 text-white border-indigo-600 font-medium'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {lvl}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-500">
+                顯示 <strong className="text-slate-900">{filteredTerms.length}</strong> / {terms.length} 個旗艦精選詞條
+              </span>
+              {hasActiveFilters && (
+                <button
+                  onClick={resetAllFilters}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  重設篩選
+                </button>
+              )}
+              <button
+                onClick={handleExportJSON}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
+                title="匯出完整 JSON 資料庫"
+              >
+                <Download className="w-3 h-3" />
+                匯出 JSON
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================== */}
+        {/* 模組三：專有名詞卡片檢索網格                                        */}
+        {/* ================================================================== */}
+        <section>
+          {filteredTerms.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+              <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                <Search className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-bold text-slate-800">找不到符合篩選條件的專有名詞</h3>
+              <p className="text-xs text-slate-500 max-w-md mx-auto">
+                您可以嘗試清除關鍵字或重設學科/抽象層級過濾器，或點擊右上角「匯入詞條」將先前生成的 1,800 詞條 Markdown 卡片批次匯入。
+              </p>
+              <button
+                onClick={resetAllFilters}
+                className="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition"
+              >
+                重設所有篩選條件
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {filteredTerms.map((term) => {
+                const dom = domainMap.get(term.domain);
+                const isStarred = starredIds.has(term.id);
+                return (
+                  <article
+                    key={term.id}
+                    onClick={() => openTerm(term.id, false)}
+                    className="group bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-400 p-4 shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+                  >
+                    <div>
+                      {/* 頂部識別碼與收藏 */}
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md ${dom?.tagColor || 'bg-slate-100 text-slate-800'}`}>
+                            <HighlightText text={term.id} query={searchQuery} />
+                          </span>
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                            {dom?.zh}
+                          </span>
+                          <span className="text-[11px] px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-500">
+                            {term.level}
+                          </span>
+                        </div>
+                        <button
+                          onClick={(e) => toggleStar(term.id, e)}
+                          className="p-1.5 rounded-lg hover:bg-amber-50 text-slate-400 hover:text-amber-500 transition"
+                          title={isStarred ? '取消收藏' : '加入收藏'}
+                        >
+                          <Star
+                            className={`w-4 h-4 ${
+                              isStarred ? 'fill-amber-400 text-amber-500' : ''
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* 中英文標題 */}
+                      <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-700 transition">
+                        <HighlightText text={term.zh} query={searchQuery} />
+                      </h3>
+                      <p className="text-xs font-medium text-slate-500 mt-0.5">
+                        <HighlightText text={term.en} query={searchQuery} />
+                      </p>
+
+                      {/* 直觀與核心說明摘要 */}
+                      <p className="text-xs text-slate-600 leading-relaxed mt-2.5 line-clamp-3">
+                        <HighlightText text={term.intuition} query={searchQuery} />
+                      </p>
+
+                      {/* 標準公式渲染預覽 */}
+                      <div className="mt-3 text-xs">
+                        <MathFormula latex={term.formula} display className="text-xs py-2 px-2.5" />
+                      </div>
+                    </div>
+
+                    {/* 底部跨科連結預覽與詳情按鈕 */}
+                    <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {(term.relatedIds || []).slice(0, 3).map((relId) => (
+                          <span
+                            key={relId}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (termMap.has(relId)) openTerm(relId, true);
+                            }}
+                            className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-800 transition"
+                          >
+                            ↔ {relId}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="text-xs font-semibold text-indigo-600 group-hover:translate-x-0.5 transition inline-flex items-center gap-0.5 shrink-0">
+                        五段詳解
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* ==================================================================== */}
+      {/* 模組四：標準五段式詞條詳情側邊抽屜 / 檢視面板                          */}
+      {/* ==================================================================== */}
+      {activeTerm && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex justify-end"
+          onClick={() => setActiveTermId(null)}
+        >
+          <div
+            className="w-full max-w-3xl bg-white h-full overflow-y-auto shadow-2xl border-l border-slate-200 flex flex-col justify-between"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              {/* 抽屜頂部標題列 */}
+              <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-200 px-5 sm:px-6 py-4 flex items-start justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-md ${
+                        domainMap.get(activeTerm.domain)?.tagColor || 'bg-indigo-100 text-indigo-800'
+                      }`}
+                    >
+                      {activeTerm.id}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-600">
+                      {domainMap.get(activeTerm.domain)?.zh}（{domainMap.get(activeTerm.domain)?.en}）
+                    </span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                      {activeTerm.level}
+                    </span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1.5">
+                    {activeTerm.zh}
+                  </h2>
+                  <p className="text-sm font-medium text-slate-500">{activeTerm.en}</p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={(e) => toggleStar(activeTerm.id, e)}
+                    className={`p-2 rounded-xl border transition ${
+                      starredIds.has(activeTerm.id)
+                        ? 'bg-amber-50 border-amber-300 text-amber-600'
+                        : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+                    }`}
+                    title="收藏此詞條"
+                  >
+                    <Star
+                      className={`w-4 h-4 ${
+                        starredIds.has(activeTerm.id) ? 'fill-amber-400 text-amber-500' : ''
+                      }`}
+                    />
+                  </button>
+                  <button
+                    onClick={() => setActiveTermId(null)}
+                    className="p-2 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition"
+                    title="關閉 (Esc)"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* 五段式標準結構內容 */}
+              <div className="p-5 sm:p-6 space-y-6">
+                {/* 1. Metadata 屬性欄 */}
+                <section className="bg-slate-50 rounded-xl border border-slate-200/80 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <span className="font-bold text-slate-700 block mb-1">1. 前置概念（Prerequisites）</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(activeTerm.prerequisites || []).map((p, i) => (
+                        <span key={i} className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                          {p}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="font-bold text-slate-700 block mb-1">後續應用（Subsequent Applications）</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(activeTerm.applications || []).map((a, i) => (
+                        <span key={i} className="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200/70 text-indigo-800">
+                          {a}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* 2. 直觀與幾何意義 */}
+                <section className="space-y-2">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 text-xs font-mono font-bold flex items-center justify-center">
+                      2
+                    </span>
+                    直觀與幾何意義（Intuition &amp; Geometric Meaning）
+                  </h3>
+                  <p className="text-sm text-slate-700 leading-relaxed bg-indigo-50/40 border border-indigo-100 rounded-xl p-4">
+                    {activeTerm.intuition}
+                  </p>
+                </section>
+
+                {/* 3. 嚴格定義與核心定理 */}
+                <section className="space-y-2.5">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-md bg-blue-100 text-blue-700 text-xs font-mono font-bold flex items-center justify-center">
+                      3
+                    </span>
+                    嚴格定義與核心定理（Formal Definition &amp; Theorem）
+                  </h3>
+                  <p className="text-sm text-slate-700 leading-relaxed">{activeTerm.definition}</p>
+                  <MathFormula latex={activeTerm.formula} display className="text-base py-3.5 px-4" />
+                </section>
+
+                {/* 4. 數值計算與演算法考量 */}
+                <section className="space-y-2">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-mono font-bold flex items-center justify-center">
+                      4
+                    </span>
+                    數值計算與演算法考量（Numerical &amp; Algorithmic Considerations）
+                  </h3>
+                  <div className="text-sm text-slate-700 leading-relaxed bg-emerald-50/50 border border-emerald-200/70 rounded-xl p-4">
+                    {activeTerm.numerical}
+                  </div>
+                </section>
+
+                {/* 5. 實作與排版速查區（Python / MATLAB / LaTeX） */}
+                <section className="space-y-3">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-md bg-amber-100 text-amber-800 text-xs font-mono font-bold flex items-center justify-center">
+                        5
+                      </span>
+                      實作與排版速查區（Python / MATLAB / LaTeX）
+                    </h3>
+                    <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+                      {[
+                        { id: 'ALL', label: '三欄全覽' },
+                        { id: 'PY', label: 'Python' },
+                        { id: 'MAT', label: 'MATLAB' },
+                        { id: 'TEX', label: 'LaTeX' }
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          onClick={() => setCodeTab(tab.id)}
+                          className={`px-2 py-0.5 rounded-md font-medium transition ${
+                            codeTab === tab.id
+                              ? 'bg-white text-slate-900 shadow-2xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {/* Python 區塊 */}
+                    {(codeTab === 'ALL' || codeTab === 'PY') && activeTerm.python && (
+                      <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-900 text-slate-100">
+                        <div className="px-3.5 py-2 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between text-xs">
+                          <span className="font-mono font-semibold text-amber-300 flex items-center gap-1.5">
+                            <Terminal className="w-3.5 h-3.5" />
+                            Python (NumPy / SciPy / SymPy)
+                          </span>
+                          <button
+                            onClick={() => copyToClipboard(activeTerm.python, 'py')}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition"
+                          >
+                            {copiedKey === 'py' ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-400" />
+                                <span>已複製</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>複製</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <pre className="p-3.5 text-xs font-mono overflow-x-auto leading-relaxed">
+                          <code>{activeTerm.python}</code>
+                        </pre>
+                      </div>
+                    )}
+
+                    {/* MATLAB 區塊 */}
+                    {(codeTab === 'ALL' || codeTab === 'MAT') && activeTerm.matlab && (
+                      <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-900 text-slate-100">
+                        <div className="px-3.5 py-2 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between text-xs">
+                          <span className="font-mono font-semibold text-orange-300 flex items-center gap-1.5">
+                            <Cpu className="w-3.5 h-3.5" />
+                            MATLAB Engineering Script
+                          </span>
+                          <button
+                            onClick={() => copyToClipboard(activeTerm.matlab, 'mat')}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition"
+                          >
+                            {copiedKey === 'mat' ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-400" />
+                                <span>已複製</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>複製</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <pre className="p-3.5 text-xs font-mono overflow-x-auto leading-relaxed">
+                          <code>{activeTerm.matlab}</code>
+                        </pre>
+                      </div>
+                    )}
+
+                    {/* LaTeX 區塊 */}
+                    {(codeTab === 'ALL' || codeTab === 'TEX') && activeTerm.latex && (
+                      <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-900 text-slate-100">
+                        <div className="px-3.5 py-2 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between text-xs">
+                          <span className="font-mono font-semibold text-rose-300 flex items-center gap-1.5">
+                            <FileText className="w-3.5 h-3.5" />
+                            LaTeX Academic Typesetting
+                          </span>
+                          <button
+                            onClick={() => copyToClipboard(activeTerm.latex, 'tex')}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition"
+                          >
+                            {copiedKey === 'tex' ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-400" />
+                                <span>已複製</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>複製</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <pre className="p-3.5 text-xs font-mono overflow-x-auto leading-relaxed">
+                          <code>{activeTerm.latex}</code>
+                        </pre>
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                {/* 6. 跨領域概念橋接跳轉按鈕（Related Cross-Domain Terms） */}
+                {(activeTerm.relatedIds || []).length > 0 && (
+                  <section className="pt-4 border-t border-slate-200 space-y-2.5">
+                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                      <Network className="w-4 h-4 text-indigo-600" />
+                      跨領域概念橋接跳轉（點擊立即穿梭至關聯學科）
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {activeTerm.relatedIds.map((relId) => {
+                        const relTerm = termMap.get(relId);
+                        if (!relTerm) return null;
+                        const relDom = domainMap.get(relTerm.domain);
+                        return (
+                          <button
+                            key={relId}
+                            onClick={() => openTerm(relId, true)}
+                            className="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/70 hover:bg-indigo-50/60 text-left transition group"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${relDom?.tagColor}`}>
+                                  {relTerm.id}
+                                </span>
+                                <span className="text-[11px] text-slate-500">{relDom?.zh}</span>
+                              </div>
+                              <div className="text-xs font-bold text-slate-900 group-hover:text-indigo-800 truncate mt-1">
+                                {relTerm.zh}
+                              </div>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* 模組五：批次匯入 Markdown / JSON 詞條解析視窗                         */}
+      {/* ==================================================================== */}
+      {showImportModal && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowImportModal(false)}
+        >
+          <div
+            className="w-full max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Upload className="w-4 h-4 text-indigo-400" />
+                <h3 className="text-sm font-bold">批次匯入專有名詞（支援本總庫 Markdown 卡片或 JSON）</h3>
+              </div>
+              <button
+                onClick={() => setShowImportModal(false)}
+                className="p-1 text-slate-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <p className="text-xs text-slate-600 leading-relaxed">
+                可直接貼上您在對話中生成的任意領域 Markdown 詞條卡片（例如 <code className="bg-slate-100 px-1 py-0.5 rounded">#### TEX-101｜listings 程式碼區塊與語法高亮（Code Listings）</code>），系統會自動解析編號、所屬學科、核心說明、LaTeX 公式與跨科連結並加入即時搜尋資料庫（儲存於瀏覽器本機）。
+              </p>
+
+              <textarea
+                rows={8}
+                value={importText}
+                onChange={(e) => setImportText(e.target.value)}
+                placeholder={`貼上 Markdown 詞條片段範例：\n#### CALC-05｜夾擠定理（Squeeze Theorem）\n* **核心說明**：當某個複雜函數在某點附近總是夾在兩個極限相同的函數之間時，該複雜函數在該點的極限也必然等於這個共同的極限值。\n* **標準公式**：$g(x) \\le f(x) \\le h(x)$\n* **跨科與程式連結**：常用於推導三角函數關鍵極限。`}
+                className="w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              />
+
+              {importFeedback && (
+                <div
+                  className={`p-3 rounded-xl text-xs font-medium ${
+                    importFeedback.type === 'success'
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      : 'bg-rose-50 text-rose-800 border border-rose-200'
+                  }`}
+                >
+                  {importFeedback.msg}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  onClick={() => setShowImportModal(false)}
+                  className="px-4 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+                >
+                  關閉
+                </button>
+                <button
+                  onClick={handleBatchImport}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-2xs"
+                >
+                  解析並加入總庫
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
