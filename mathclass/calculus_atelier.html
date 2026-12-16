@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微積分實驗室 · Calculus Atelier</title>
+  <style>
+    /* =========================================================================
+       典藏學術出版風格設計系統 (Museum-Archive Academic Publication Theme)
+       零外部依賴：純內嵌 CSS 與系統優雅襯線 / 等寬字體堆疊
+       ========================================================================= */
+    :root {
+      --paper: #F7F4ED;
+      --card: #FCFBF7;
+      --ink: #1C1B18;
+      --muted: #656056;
+      --hairline: #D8D1C3;
+      --vermilion: #C84B31;
+      --vermilion-dark: #A93B24;
+      --prussian: #1E4D7B;
+      --emerald: #266B4E;
+      --ochre: #B6862C;
+      --crimson: #A62639;
+      --font-serif: 'Georgia', 'Noto Serif TC', 'PMingLiU', 'Times New Roman', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Menlo', 'SF Mono', 'Consolas', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 細緻學術風格捲軸 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #EFECE4; }
+    ::-webkit-scrollbar-thumb { background: #C8C0B2; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9F9687; }
+
+    /* ==================== 頂部出版刊頭與導覽 ==================== */
+    header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--hairline);
+      padding: 12px 20px 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-seal {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .brand-title .dot { color: var(--vermilion); margin: 0 5px; }
+    .brand-title .en { font-weight: 400; font-size: 14px; color: var(--muted); }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      letter-spacing: 0.02em;
+    }
+
+    .utility-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 底線式模組分頁 */
+    .nav-tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      overflow-x: auto;
+      border-top: 1px solid rgba(216, 209, 195, 0.6);
+      padding-top: 2px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 13px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--vermilion);
+    }
+
+    /* 通用按鈕 */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-accent {
+      background: var(--vermilion);
+      border-color: var(--vermilion);
+      color: #FFFFFF;
+    }
+    .btn-accent:hover {
+      background: var(--vermilion-dark);
+      border-color: var(--vermilion-dark);
+    }
+    .btn-ink {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* ==================== 雙欄工作區 ==================== */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    aside {
+      width: 340px;
+      min-width: 320px;
+      max-width: 360px;
+      background: var(--card);
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 96px);
+    }
+
+    .aside-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 右側高解析畫布舞台 */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 96px);
+      background: var(--paper);
+      min-width: 0;
+    }
+
+    .telemetry-bar {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .canvas-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(101, 96, 86, 0.18) 1px, transparent 1px);
+      background-size: 24px 24px;
+      touch-action: none;
+    }
+
+    #mainCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .readout-strip {
+      border-top: 1px solid var(--hairline);
+      background: var(--card);
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 8px;
+    }
+
+    .metric-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 5px;
+      padding: 6px 10px;
+    }
+    .metric-label {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* 面板卡片與表單元素 */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 11px 12px;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .seg-group {
+      display: flex;
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 5px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 4px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .seg-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .field { margin-bottom: 9px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    .field-label { color: var(--muted); }
+    .field-val { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: var(--hairline);
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--vermilion);
+      border: 2px solid var(--paper);
+      box-shadow: 0 1px 2px rgba(28, 27, 24, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--vermilion); }
+
+    .formula-box {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--prussian);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .err-box {
+      background: rgba(166, 38, 57, 0.08);
+      border: 1px solid rgba(166, 38, 57, 0.35);
+      color: var(--crimson);
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .flex-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+
+    /* 牛頓法收斂表 */
+    table.mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      margin-top: 6px;
+    }
+    table.mini-table th, table.mini-table td {
+      border: 1px solid var(--hairline);
+      padding: 3px 5px;
+      text-align: right;
+    }
+    table.mini-table th {
+      background: var(--paper);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* 彈窗與吐司 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(28, 27, 24, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 500px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(28, 27, 24, 0.2);
+    }
+    .modal-head {
+      padding: 12px 18px;
+      background: var(--card);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    #toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      main { flex-direction: column; overflow: visible; }
+      aside { width: 100%; max-width: none; height: auto; border-right: none; border-bottom: 1px solid var(--hairline); }
+      .stage { height: 680px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 頂部出版刊頭與導覽 ==================== -->
+  <header>
+    <div class="masthead">
+      <div class="brand">
+        <div class="brand-seal">∫</div>
+        <div>
+          <div class="brand-title">
+            微積分實驗室<span class="dot">·</span><span class="en">Calculus Atelier</span>
+          </div>
+          <div class="brand-sub">單變數、無窮級數與多變數向量微積分互動典藏工作台</div>
+        </div>
+      </div>
+
+      <div class="utility-bar">
+        <button class="btn" id="btnReset">重設 (Reset)</button>
+        <button class="btn" id="btnJson">分享 JSON</button>
+        <button class="btn btn-accent" id="btnExport">匯出 PNG / SVG</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="moduleTabs">
+      <button class="nav-tab active" data-mod="deriv">1. 導數、切線與均值定理</button>
+      <button class="nav-tab" data-mod="integ">2. 黎曼和與微積分基本定理</button>
+      <button class="nav-tab" data-mod="series">3. 泰勒展開與傅立葉級數</button>
+      <button class="nav-tab" data-mod="multi">4. 多變數偏導數與曲面</button>
+      <button class="nav-tab" data-mod="vector">5. 向量微積分與格林定理</button>
+    </nav>
+  </header>
+
+  <!-- ==================== 雙欄主工作區 ==================== -->
+  <main>
+    <!-- 左欄：參數控制與定理面板 (340px) -->
+    <aside>
+      <div class="aside-scroll">
+
+        <!-- ==================== 模組 1：導數、切線與均值定理 ==================== -->
+        <section id="panel-deriv" class="mod-panel" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="card">
+            <div class="card-title"><span>子實驗模式</span></div>
+            <div class="seg-group" id="derivSubGroup">
+              <button class="seg-btn active" data-sub="secant">割線→切線</button>
+              <button class="seg-btn" data-sub="mvt">均值定理</button>
+              <button class="seg-btn" data-sub="newton">牛頓切線法</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>目標函數 f(x)</span></div>
+            <input type="text" id="derivExpr" value="x^3 - 3*x" />
+            <div id="derivErr" class="err-box hidden"></div>
+            <div class="grid-3" style="margin-top:8px;">
+              <button class="btn btn-sm deriv-preset" data-e="sin(x)">sin(x)</button>
+              <button class="btn btn-sm deriv-preset" data-e="x^3 - 3*x">x³ - 3x</button>
+              <button class="btn btn-sm deriv-preset" data-e="exp(-x^2/2)">e^(-x²/2)</button>
+              <button class="btn btn-sm deriv-preset" data-e="ln(x^2 + 1)">ln(x²+1)</button>
+              <button class="btn btn-sm deriv-preset" data-e="(x^2 - 1)/(x^2 + 1)">(x²-1)/(x²+1)</button>
+              <button class="btn btn-sm deriv-preset" data-e="x*cos(x)">x·cos(x)</button>
+            </div>
+          </div>
+
+          <!-- 1a: 割線逼近切線 -->
+          <div id="derivSecantCard" class="card">
+            <div class="card-title"><span>割線逼近與導函數顯示</span></div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">切點 x₀ (可於畫布拖曳)</span><span class="field-val" id="dX0Val">0.80</span></div>
+              <input type="range" id="dX0" min="-3.5" max="3.5" step="0.05" value="0.8" />
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">增量 h (h → 0)</span><span class="field-val" id="dHVal">1.20</span></div>
+              <input type="range" id="dH" min="0.01" max="2.5" step="0.01" value="1.2" />
+            </div>
+            <div class="flex-row" style="margin-bottom:8px;">
+              <button class="btn btn-sm btn-accent" id="btnPlayH" style="flex:1;">▶ 動畫逼近 h → 0</button>
+            </div>
+            <div class="flex-row" style="font-size:11px;">
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkShowFp" checked /><span>f'(x)</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkShowFpp" /><span>f''(x)</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkShowCrit" checked /><span>極值/反曲點</span></label>
+            </div>
+          </div>
+
+          <!-- 1b: 均值定理 -->
+          <div id="derivMvtCard" class="card hidden">
+            <div class="card-title"><span>均值定理區間 [a, b]</span></div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">左端點 a</span><span class="field-val" id="mvtAVal">-1.50</span></div>
+              <input type="range" id="mvtA" min="-3.5" max="3.0" step="0.05" value="-1.5" />
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">右端點 b</span><span class="field-val" id="mvtBVal">2.00</span></div>
+              <input type="range" id="mvtB" min="-3.0" max="3.5" step="0.05" value="2.0" />
+            </div>
+            <div id="mvtInfoBox" class="formula-box"></div>
+          </div>
+
+          <!-- 1c: 牛頓切線法 -->
+          <div id="derivNewtonCard" class="card hidden">
+            <div class="card-title"><span>牛頓切線法 (Newton's Method)</span></div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">初始猜測 x₀ (可拖曳)</span><span class="field-val" id="newtX0Val">2.40</span></div>
+              <input type="range" id="newtX0" min="-3.5" max="3.5" step="0.05" value="2.4" />
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">迭代步數 k</span><span class="field-val" id="newtStepsVal">5</span></div>
+              <input type="range" id="newtSteps" min="1" max="8" step="1" value="5" />
+            </div>
+            <div id="newtonTableWrap" style="max-height:170px;overflow:auto;"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 2：黎曼和與微積分基本定理 ==================== -->
+        <section id="panel-integ" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="card">
+            <div class="card-title"><span>被積函數 f(x)</span></div>
+            <input type="text" id="integExpr" value="sin(x) + 0.35*x" />
+            <div id="integErr" class="err-box hidden"></div>
+            <div class="grid-3" style="margin-top:8px;">
+              <button class="btn btn-sm integ-preset" data-e="sin(x) + 0.35*x">sin(x)+0.35x</button>
+              <button class="btn btn-sm integ-preset" data-e="x^2 - 2">x² - 2</button>
+              <button class="btn btn-sm integ-preset" data-e="exp(-x^2/2)">e^(-x²/2)</button>
+              <button class="btn btn-sm integ-preset" data-e="sin(2*x)">sin(2x)</button>
+              <button class="btn btn-sm integ-preset" data-e="1/(1 + x^2)">1/(1+x²)</button>
+              <button class="btn btn-sm integ-preset" data-e="x^3/4 - x">x³/4 - x</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>數值積分法與分割設定</span></div>
+            <div class="field">
+              <label class="field-label" style="display:block;margin-bottom:4px;">求積方法 (Quadrature)</label>
+              <select id="integMethod">
+                <option value="left">左端點黎曼和 (Left Riemann)</option>
+                <option value="right">右端點黎曼和 (Right Riemann)</option>
+                <option value="mid" selected>中點法則 (Midpoint)</option>
+                <option value="darboux">達布上下和 (Upper &amp; Lower Darboux)</option>
+                <option value="trap">梯形法則 (Trapezoidal)</option>
+                <option value="simpson">辛普森拋物線法 (Simpson's Rule)</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">分割區間數 n</span><span class="field-val" id="integNVal">10</span></div>
+              <input type="range" id="integN" min="2" max="150" step="1" value="10" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <div class="field-head"><span class="field-label">下限 a</span><span class="field-val" id="integAVal">-1.50</span></div>
+                <input type="range" id="integA" min="-3.5" max="3.0" step="0.05" value="-1.5" />
+              </div>
+              <div class="field">
+                <div class="field-head"><span class="field-label">上限 b</span><span class="field-val" id="integBVal">2.50</span></div>
+                <input type="range" id="integB" min="-3.0" max="3.5" step="0.05" value="2.5" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>微積分基本定理 (FTC)</span></div>
+            <label class="flex-row" style="font-size:12px;cursor:pointer;margin-bottom:8px;">
+              <input type="checkbox" id="chkShowFtc" checked />
+              <span>顯示累積函數 F(x) = ∫_a^x f(t) dt</span>
+            </label>
+            <div class="field">
+              <div class="field-head"><span class="field-label">動態上限 x (驗證 F'(x)=f(x))</span><span class="field-val" id="ftcXVal">1.20</span></div>
+              <input type="range" id="ftcX" min="-3.5" max="3.5" step="0.05" value="1.2" />
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 3：泰勒展開與傅立葉級數 ==================== -->
+        <section id="panel-series" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="card">
+            <div class="card-title"><span>級數類型</span></div>
+            <div class="seg-group" id="seriesSubGroup">
+              <button class="seg-btn active" data-sub="taylor">泰勒多項式 (Taylor)</button>
+              <button class="seg-btn" data-sub="fourier">傅立葉級數 (Fourier)</button>
+            </div>
+          </div>
+
+          <!-- 3a: Taylor -->
+          <div id="seriesTaylorCard" class="card">
+            <div class="card-title"><span>泰勒展開設定</span></div>
+            <div class="field">
+              <select id="tayPreset">
+                <option value="sin">sin(x) (收斂半徑 R = ∞)</option>
+                <option value="cos">cos(x) (收斂半徑 R = ∞)</option>
+                <option value="exp">eˣ (收斂半徑 R = ∞)</option>
+                <option value="ln">ln(1 + x) (收斂半徑 R = 1+a)</option>
+                <option value="geo">1 / (1 - x) (收斂半徑 R = |1-a|)</option>
+                <option value="atan">arctan(x) (a=0 時 R = 1)</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">展開中心 a</span><span class="field-val" id="tayAVal">0.00</span></div>
+              <input type="range" id="tayA" min="-1.5" max="1.5" step="0.1" value="0" />
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">多項式階數 N</span><span class="field-val" id="tayNVal">5</span></div>
+              <input type="range" id="tayN" min="0" max="15" step="1" value="5" />
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">誤差探針 x (可於畫布拖曳)</span><span class="field-val" id="tayProbeVal">1.50</span></div>
+              <input type="range" id="tayProbe" min="-3.5" max="3.5" step="0.05" value="1.5" />
+            </div>
+            <div id="tayPolyBox" class="formula-box"></div>
+          </div>
+
+          <!-- 3b: Fourier -->
+          <div id="seriesFourierCard" class="card hidden">
+            <div class="card-title"><span>傅立葉級數與吉布斯現象</span></div>
+            <div class="field">
+              <select id="fourPreset">
+                <option value="square">方波 (Square Wave)</option>
+                <option value="sawtooth">鋸齒波 (Sawtooth Wave)</option>
+                <option value="triangle">三角波 (Triangle Wave)</option>
+                <option value="rectified">全波整流 (Rectified Sine |sin x|)</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">諧波項數 N (1 ~ 40)</span><span class="field-val" id="fourNVal">7</span></div>
+              <input type="range" id="fourN" min="1" max="40" step="1" value="7" />
+            </div>
+            <button class="btn btn-sm btn-accent" id="btnPlayFourier" style="width:100%;">▶ 動畫疊加諧波 N = 1 → 40</button>
+            <div class="formula-box" style="margin-top:8px;">
+              右上方附帶即時諧波振幅頻譜圖 |cₙ|；在方波與鋸齒波跳躍處可觀察約 9% 的吉布斯過衝現象。
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 4：多變數偏導數、梯度與曲面 ==================== -->
+        <section id="panel-multi" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="card">
+            <div class="card-title"><span>視角切換</span></div>
+            <div class="seg-group" id="multiViewGroup">
+              <button class="seg-btn active" data-v="2d">2D 等高線與梯度場</button>
+              <button class="seg-btn" data-v="3d">3D 互動曲面與切平面</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>雙變數曲面 f(x, y)</span></div>
+            <select id="multiPreset">
+              <option value="paraboloid">橢圓拋物面 x² + y²</option>
+              <option value="saddle" selected>雙曲馬鞍面 x² - y²</option>
+              <option value="gaussian">高斯雙峰 (Gaussian Peaks)</option>
+              <option value="wave">正餘弦波面 sin(x)·cos(y)</option>
+              <option value="monkey">猴鞍面 x³ - 3xy²</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>測試點 (x₀, y₀) 與方向導數</span></div>
+            <div class="grid-2">
+              <div class="field">
+                <div class="field-head"><span class="field-label">x₀</span><span class="field-val" id="mX0Val">0.90</span></div>
+                <input type="range" id="mX0" min="-2.2" max="2.2" step="0.05" value="0.9" />
+              </div>
+              <div class="field">
+                <div class="field-head"><span class="field-label">y₀</span><span class="field-val" id="mY0Val">0.70</span></div>
+                <input type="range" id="mY0" min="-2.2" max="2.2" step="0.05" value="0.7" />
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">單位方向向量 u(θ) 角度</span><span class="field-val" id="mThetaVal">35°</span></div>
+              <input type="range" id="mTheta" min="0" max="360" step="1" value="35" />
+            </div>
+            <div class="grid-2" style="margin-top:8px;">
+              <button class="btn btn-sm btn-accent" id="btnGradDesc">▼ 梯度下降</button>
+              <button class="btn btn-sm btn-ink" id="btnGradAsc">▲ 梯度上升</button>
+            </div>
+            <button class="btn btn-sm" id="btnClearGrad" style="width:100%;margin-top:6px;">清除優化軌跡</button>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 5：向量微積分與格林定理 ==================== -->
+        <section id="panel-vector" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="card">
+            <div class="card-title"><span>2D 向量場 F(x, y) = (P, Q)</span></div>
+            <select id="vecPreset">
+              <option value="vortex" selected>渦旋場 Vortex (-y, x)</option>
+              <option value="source">源點輻射 Source (x, y)</option>
+              <option value="grad">保守梯度場 (2x, 2y)</option>
+              <option value="swirl">螺旋匯點 (-y - 0.4x, x - 0.4y)</option>
+              <option value="shear">剪力場 Shear (y, 0)</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>流線粒子與純量場底色</span></div>
+            <div class="flex-row" style="margin-bottom:8px;">
+              <button class="btn btn-sm btn-accent" id="btnVecPlay" style="flex:1;">⏸ 暫停流線粒子</button>
+            </div>
+            <div class="seg-group" id="vecBgGroup">
+              <button class="seg-btn active" data-bg="none">無底色</button>
+              <button class="seg-btn" data-bg="curl">旋度 Curl</button>
+              <button class="seg-btn" data-bg="div">散度 Div</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>封閉迴路 C (可於畫布拖曳圓心與邊緣)</span></div>
+            <div class="grid-2">
+              <div class="field">
+                <div class="field-head"><span class="field-label">圓心 cx</span><span class="field-val" id="vCxVal">0.40</span></div>
+                <input type="range" id="vCx" min="-2.5" max="2.5" step="0.05" value="0.4" />
+              </div>
+              <div class="field">
+                <div class="field-head"><span class="field-label">圓心 cy</span><span class="field-val" id="vCyVal">0.30</span></div>
+                <input type="range" id="vCy" min="-2.0" max="2.0" step="0.05" value="0.3" />
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">半徑 R</span><span class="field-val" id="vRVal">1.30</span></div>
+              <input type="range" id="vR" min="0.4" max="2.4" step="0.05" value="1.3" />
+            </div>
+            <div class="formula-box">
+              格林定理：∮ F·dr = ∬ (∂Q/∂x - ∂P/∂y) dA<br/>
+              2D 散度定理：∮ F·n ds = ∬ (∂P/∂x + ∂Q/∂y) dA
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- 右欄：高解析互動畫布與即時數據列 -->
+    <section class="stage">
+      <div class="telemetry-bar">
+        <div id="telLeft" style="color:var(--ink);font-weight:600;">DERIVATIVES · SECANT TO TANGENT</div>
+        <div id="telRight">游標座標: (0.00, 0.00)</div>
+      </div>
+
+      <div class="canvas-container" id="canvasWrap">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+
+      <div class="readout-strip" id="readoutStrip"></div>
+    </section>
+  </main>
+
+  <!-- ==================== JSON 分享 / 還原彈窗 ==================== -->
+  <div id="jsonModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>分享或還原微積分實驗室狀態 (JSON)</span>
+        <button class="btn btn-sm" id="btnCloseJson">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted);">複製下方 JSON 即可保存當前設定；或貼上 JSON 並點擊「套用」。</p>
+        <textarea id="jsonTextarea" rows="10"></textarea>
+        <div id="jsonErr" class="err-box hidden"></div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCopyJson">複製 JSON</button>
+          <button class="btn btn-accent" id="btnApplyJson">套用狀態</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 匯出 PNG / SVG 彈窗 ==================== -->
+  <div id="exportModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:380px;">
+      <div class="modal-head">
+        <span>匯出高解析 PNG / SVG</span>
+        <button class="btn btn-sm" id="btnCloseExport">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="expBg" value="paper" checked /><span>米白紙底</span>
+          </label>
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="expBg" value="transparent" /><span>透明背景</span>
+          </label>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-accent" id="btnDownloadPng">下載 PNG</button>
+          <button class="btn btn-ink" id="btnDownloadSvg">下載 SVG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /**
+     * 微積分實驗室 · Calculus Atelier
+     * 零依賴 Vanilla JS 單頁應用：安全數學解析器 + 五大微積分視覺化引擎
+     */
+    (function () {
+      'use strict';
+
+      const COLORS = {
+        paper: '#F7F4ED',
+        card: '#FCFBF7',
+        ink: '#1C1B18',
+        muted: '#656056',
+        hairline: '#D8D1C3',
+        vermilion: '#C84B31',
+        prussian: '#1E4D7B',
+        emerald: '#266B4E',
+        ochre: '#B6862C',
+        crimson: '#A62639',
+      };
+
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const readoutStrip = document.getElementById('readoutStrip');
+
+      // =========================================================================
+      // 1. 安全自訂數學表達式解析器 (Recursive Descent Parser，無 eval)
+      // =========================================================================
+      function compileExpr(exprStr) {
+        const s = exprStr.trim();
+        if (!s) throw new Error('表達式不可為空');
+        const tokens = [];
+        let i = 0;
+        while (i < s.length) {
+          const ch = s[i];
+          if (/\s/.test(ch)) { i++; continue; }
+          if (/[0-9.]/.test(ch)) {
+            let num = '';
+            while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+            const val = parseFloat(num);
+            if (Number.isNaN(val)) throw new Error(`無效數字: ${num}`);
+            tokens.push({ t: 'num', v: val });
+            continue;
+          }
+          if (/[a-zA-Z]/.test(ch)) {
+            let id = '';
+            while (i < s.length && /[a-zA-Z0-9_]/.test(s[i])) id += s[i++];
+            tokens.push({ t: 'id', v: id.toLowerCase() });
+            continue;
+          }
+          if ('+-*/^()'.includes(ch)) {
+            tokens.push({ t: 'op', v: ch });
+            i++;
+            continue;
+          }
+          throw new Error(`不支援字元 "${ch}"`);
+        }
+
+        let pos = 0;
+        const peek = () => tokens[pos];
+        const next = () => tokens[pos++];
+
+        function pExpr() {
+          let node = pTerm();
+          while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+            const op = next().v;
+            node = { t: 'bin', op, l: node, r: pTerm() };
+          }
+          return node;
+        }
+        function pTerm() {
+          let node = pPow();
+          while (peek()) {
+            if (peek().t === 'op' && (peek().v === '*' || peek().v === '/')) {
+              const op = next().v;
+              node = { t: 'bin', op, l: node, r: pPow() };
+            } else if (peek().t === 'id' || (peek().t === 'op' && peek().v === '(')) {
+              node = { t: 'bin', op: '*', l: node, r: pPow() };
+            } else break;
+          }
+          return node;
+        }
+        function pPow() {
+          let node = pUnary();
+          if (peek() && peek().t === 'op' && peek().v === '^') {
+            next();
+            node = { t: 'bin', op: '^', l: node, r: pPow() };
+          }
+          return node;
+        }
+        function pUnary() {
+          if (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+            const op = next().v;
+            const arg = pUnary();
+            return op === '-' ? { t: 'neg', a: arg } : arg;
+          }
+          return pAtom();
+        }
+        const FUNCS = {
+          sin: Math.sin, cos: Math.cos, tan: Math.tan,
+          exp: Math.exp, ln: Math.log, log: Math.log10,
+          sqrt: Math.sqrt, abs: Math.abs, atan: Math.atan,
+        };
+        function pAtom() {
+          const tk = peek();
+          if (!tk) throw new Error('語法不完整');
+          if (tk.t === 'num') { next(); return { t: 'num', v: tk.v }; }
+          if (tk.t === 'id') {
+            next();
+            if (tk.v === 'x') return { t: 'x' };
+            if (tk.v === 'pi') return { t: 'num', v: Math.PI };
+            if (tk.v === 'e') return { t: 'num', v: Math.E };
+            if (FUNCS[tk.v]) {
+              if (!peek() || peek().v !== '(') throw new Error(`函數 ${tk.v} 缺少左括號`);
+              next();
+              const arg = pExpr();
+              if (!peek() || peek().v !== ')') throw new Error(`函數 ${tk.v} 缺少右括號`);
+              next();
+              return { t: 'fn', fn: FUNCS[tk.v], a: arg };
+            }
+            throw new Error(`未知識別字 "${tk.v}"`);
+          }
+          if (tk.t === 'op' && tk.v === '(') {
+            next();
+            const inner = pExpr();
+            if (!peek() || peek().v !== ')') throw new Error('缺少右括號 )');
+            next();
+            return inner;
+          }
+          throw new Error(`非預期符號 "${tk.v}"`);
+        }
+
+        const ast = pExpr();
+        if (pos < tokens.length) throw new Error(`多餘符號 "${tokens[pos].v}"`);
+
+        function build(n) {
+          if (n.t === 'num') { const v = n.v; return () => v; }
+          if (n.t === 'x') return (x) => x;
+          if (n.t === 'neg') { const f = build(n.a); return (x) => -f(x); }
+          if (n.t === 'fn') { const f = build(n.a), fn = n.fn; return (x) => fn(f(x)); }
+          const fl = build(n.l), fr = build(n.r);
+          if (n.op === '+') return (x) => fl(x) + fr(x);
+          if (n.op === '-') return (x) => fl(x) - fr(x);
+          if (n.op === '*') return (x) => fl(x) * fr(x);
+          if (n.op === '/') return (x) => fl(x) / fr(x);
+          return (x) => Math.pow(fl(x), fr(x));
+        }
+        return build(ast);
+      }
+
+      // 數值微積分輔助
+      const numDeriv = (f, x, h = 1e-4) => (f(x + h) - f(x - h)) / (2 * h);
+      const numDeriv2 = (f, x, h = 1e-3) => (f(x + h) - 2 * f(x) + f(x - h)) / (h * h);
+
+      // 自適應辛普森高精度積分
+      function adaptiveSimpson(f, a, b, eps = 1e-7, depth = 12) {
+        if (Math.abs(b - a) < 1e-12) return 0;
+        const sign = a > b ? -1 : 1;
+        const lo = Math.min(a, b), hi = Math.max(a, b);
+        function simp(l, r) {
+          const m = 0.5 * (l + r);
+          const fl = f(l), fm = f(m), fr = f(r);
+          if (!Number.isFinite(fl) || !Number.isFinite(fm) || !Number.isFinite(fr)) return 0;
+          return ((r - l) / 6) * (fl + 4 * fm + fr);
+        }
+        function rec(l, r, whole, tol, d) {
+          const m = 0.5 * (l + r);
+          const left = simp(l, m), right = simp(m, r);
+          const delta = left + right - whole;
+          if (d <= 0 || Math.abs(delta) <= 15 * tol) return left + right + delta / 15;
+          return rec(l, m, left, tol / 2, d - 1) + rec(m, r, right, tol / 2, d - 1);
+        }
+        return sign * rec(lo, hi, simp(lo, hi), eps, depth);
+      }
+
+      // =========================================================================
+      // 2. 全域狀態
+      // =========================================================================
+      function createDefaultState() {
+        return {
+          module: 'deriv',
+          deriv: {
+            sub: 'secant', // 'secant' | 'mvt' | 'newton'
+            expr: 'x^3 - 3*x',
+            x0: 0.8, h: 1.2, playingH: false,
+            showFp: true, showFpp: false, showCrit: true,
+            mvtA: -1.5, mvtB: 2.0,
+            newtX0: 2.4, newtSteps: 5,
+          },
+          integ: {
+            expr: 'sin(x) + 0.35*x',
+            method: 'mid',
+            n: 10, a: -1.5, b: 2.5,
+            showFtc: true, ftcX: 1.2,
+          },
+          series: {
+            sub: 'taylor', // 'taylor' | 'fourier'
+            tayPreset: 'sin', tayA: 0, tayN: 5, tayProbe: 1.5,
+            fourPreset: 'square', fourN: 7, playingFour: false,
+          },
+          multi: {
+            view: '2d', // '2d' | '3d'
+            preset: 'saddle',
+            x0: 0.9, y0: 0.7, thetaDeg: 35,
+            rotYaw: 0.65, rotPitch: 0.52,
+            gradPath: [], gradDir: 0, // -1 descent, +1 ascent
+          },
+          vector: {
+            preset: 'vortex',
+            playing: true,
+            bgMode: 'none', // 'none' | 'curl' | 'div'
+            cx: 0.4, cy: 0.3, R: 1.3,
+          },
+        };
+      }
+
+      let state = createDefaultState();
+      let compiledDerivFn = compileExpr(state.deriv.expr);
+      let compiledIntegFn = compileExpr(state.integ.expr);
+
+      // 向量場流線粒子池
+      const particles = Array.from({ length: 140 }, () => ({
+        x: (Math.random() - 0.5) * 8,
+        y: (Math.random() - 0.5) * 6,
+        life: Math.random() * 100,
+      }));
+
+      // Toast 工具
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function setReadouts(items) {
+        readoutStrip.innerHTML = items.map((it) => `
+          <div class="metric-card">
+            <div class="metric-label">${it.label}</div>
+            <div class="metric-val" style="color:${it.color || COLORS.ink};">${it.val}</div>
+            ${it.sub ? `<div class="metric-sub">${it.sub}</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // =========================================================================
+      // 3. 高 DPI 畫布與座標系輔助
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function getCoord(scalePx = 76) {
+        const w = canvasWrap.clientWidth || 720;
+        const h = canvasWrap.clientHeight || 500;
+        const cx = w / 2, cy = h / 2;
+        return {
+          w, h, cx, cy, scale: scalePx,
+          toPx: (x, y) => ({ x: cx + x * scalePx, y: cy - y * scalePx }),
+          toWorld: (px, py) => ({ x: (px - cx) / scalePx, y: (cy - py) / scalePx }),
+        };
+      }
+
+      function clearAndDrawGrid(coord, bg = COLORS.paper) {
+        if (bg === 'transparent') ctx.clearRect(0, 0, coord.w, coord.h);
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, coord.w, coord.h); }
+
+        const { w, h, cx, cy, scale } = coord;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(216, 209, 195, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const nx = Math.ceil(w / (2 * scale)) + 1;
+        const ny = Math.ceil(h / (2 * scale)) + 1;
+        for (let i = -nx; i <= nx; i++) {
+          const x = cx + i * scale;
+          ctx.moveTo(x, 0); ctx.lineTo(x, h);
+        }
+        for (let j = -ny; j <= ny; j++) {
+          const y = cy - j * scale;
+          ctx.moveTo(0, y); ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(101, 96, 86, 0.55)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+        ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = '10px "JetBrains Mono", Menlo, monospace';
+        for (let i = -nx; i <= nx; i++) if (i !== 0) ctx.fillText(String(i), cx + i * scale - 4, cy + 13);
+        for (let j = -ny; j <= ny; j++) if (j !== 0) ctx.fillText(String(j), cx + 6, cy - j * scale + 3);
+        ctx.restore();
+      }
+
+      function plotFunction(coord, fn, color, width = 2.2, dash = []) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        let started = false;
+        for (let px = 0; px <= coord.w; px += 2) {
+          const wx = coord.toWorld(px, 0).x;
+          const wy = fn(wx);
+          if (!Number.isFinite(wy) || Math.abs(wy) > 30) { started = false; continue; }
+          const pt = coord.toPx(wx, wy);
+          if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawHandle(coord, x, y, label, color = COLORS.vermilion, r = 6.5) {
+        const p = coord.toPx(x, y);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(p.x, p.y, r + 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(200, 75, 49, 0.16)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill();
+        ctx.strokeStyle = '#FCFBF7'; ctx.lineWidth = 1.8; ctx.stroke();
+        if (label) {
+          ctx.fillStyle = COLORS.ink;
+          ctx.font = '600 11px "JetBrains Mono", Menlo, monospace';
+          ctx.fillText(label, p.x + r + 5, p.y - r);
+        }
+        ctx.restore();
+      }
+
+      function drawArrowPx(x1, y1, x2, y2, color, width = 2) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const hl = 8;
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hl * Math.cos(ang - 0.42), y2 - hl * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - hl * Math.cos(ang + 0.42), y2 - hl * Math.sin(ang + 0.42));
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. 模組 1：導數、切線與均值定理
+      // =========================================================================
+      function renderDeriv(bg = COLORS.paper) {
+        const coord = getCoord(76);
+        clearAndDrawGrid(coord, bg);
+        const d = state.deriv;
+        const f = compiledDerivFn;
+
+        // 繪製主曲線 f(x)
+        plotFunction(coord, f, COLORS.prussian, 2.4);
+
+        if (d.sub === 'secant') {
+          if (d.showFp) plotFunction(coord, (x) => numDeriv(f, x), COLORS.emerald, 1.5, [6, 4]);
+          if (d.showFpp) plotFunction(coord, (x) => numDeriv2(f, x), COLORS.ochre, 1.4, [3, 3]);
+
+          // 自動尋找極值 (f'=0) 與反曲點 (f''=0)
+          if (d.showCrit) {
+            const minX = coord.toWorld(0, 0).x, maxX = coord.toWorld(coord.w, 0).x;
+            const step = (maxX - minX) / 220;
+            for (let x = minX; x < maxX; x += step) {
+              const fp1 = numDeriv(f, x), fp2 = numDeriv(f, x + step);
+              if (Number.isFinite(fp1) && Number.isFinite(fp2) && fp1 * fp2 <= 0) {
+                const xc = x + step * Math.abs(fp1) / (Math.abs(fp1) + Math.abs(fp2) + 1e-12);
+                const yc = f(xc);
+                if (Number.isFinite(yc) && Math.abs(yc) < 12) {
+                  const p = coord.toPx(xc, yc);
+                  ctx.fillStyle = COLORS.emerald;
+                  ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+                }
+              }
+              const fpp1 = numDeriv2(f, x), fpp2 = numDeriv2(f, x + step);
+              if (Number.isFinite(fpp1) && Number.isFinite(fpp2) && fpp1 * fpp2 < 0) {
+                const xi = x + step * Math.abs(fpp1) / (Math.abs(fpp1) + Math.abs(fpp2) + 1e-12);
+                const yi = f(xi);
+                if (Number.isFinite(yi) && Math.abs(yi) < 12) {
+                  const p = coord.toPx(xi, yi);
+                  ctx.fillStyle = COLORS.ochre;
+                  ctx.fillRect(p.x - 4, p.y - 4, 8, 8);
+                }
+              }
+            }
+          }
+
+          const x0 = d.x0, y0 = f(x0);
+          const x1 = x0 + d.h, y1 = f(x1);
+          const fp0 = numDeriv(f, x0);
+          const fpp0 = numDeriv2(f, x0);
+          const secSlope = (y1 - y0) / d.h;
+          const kappa = Math.abs(fpp0) / Math.pow(1 + fp0 * fp0, 1.5);
+
+          // 割線 (赭石金)
+          plotFunction(coord, (x) => y0 + secSlope * (x - x0), COLORS.ochre, 1.8, [5, 3]);
+          // 切線 (愛馬仕橘紅)
+          plotFunction(coord, (x) => y0 + fp0 * (x - x0), COLORS.vermilion, 2.2);
+
+          drawHandle(coord, x1, y1, `x₀+h`, COLORS.ochre, 5);
+          drawHandle(coord, x0, y0, `x₀`, COLORS.vermilion, 6.5);
+
+          document.getElementById('telLeft').textContent = `DERIVATIVES · SECANT → TANGENT (h = ${d.h.toFixed(2)})`;
+          setReadouts([
+            { label: '切點值 f(x₀) / 導數 f\'(x₀)', val: `${y0.toFixed(3)} / ${fp0.toFixed(4)}`, sub: `割線斜率: ${secSlope.toFixed(4)}`, color: COLORS.vermilion },
+            { label: '二階導數 f\'\'(x₀) / 曲率 κ', val: `${fpp0.toFixed(4)} / ${kappa.toFixed(4)}`, color: COLORS.ochre },
+            { label: '切線方程式 y = f(x₀)+f\'(x₀)(x-x₀)', val: `y = ${fp0.toFixed(2)}x ${y0 - fp0 * x0 >= 0 ? '+' : ''}${(y0 - fp0 * x0).toFixed(2)}`, color: COLORS.prussian },
+          ]);
+        } else if (d.sub === 'mvt') {
+          const a = Math.min(d.mvtA, d.mvtB - 0.1), b = Math.max(d.mvtB, a + 0.1);
+          const fa = f(a), fb = f(b);
+          const avgSlope = (fb - fa) / (b - a);
+
+          // 繪製弦線
+          const pa = coord.toPx(a, fa), pb = coord.toPx(b, fb);
+          ctx.save();
+          ctx.strokeStyle = COLORS.ochre; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+          ctx.restore();
+
+          // 掃描尋找所有 c ∈ (a, b) 滿足 f'(c) = avgSlope
+          const cs = [];
+          const N = 240, step = (b - a) / N;
+          for (let i = 0; i < N; i++) {
+            const l = a + i * step, r = l + step;
+            const g1 = numDeriv(f, l) - avgSlope, g2 = numDeriv(f, r) - avgSlope;
+            if (Number.isFinite(g1) && Number.isFinite(g2) && g1 * g2 <= 0) {
+              let lo = l, hi = r;
+              for (let k = 0; k < 24; k++) {
+                const mid = 0.5 * (lo + hi);
+                if ((numDeriv(f, lo) - avgSlope) * (numDeriv(f, mid) - avgSlope) <= 0) hi = mid;
+                else lo = mid;
+              }
+              const cVal = 0.5 * (lo + hi);
+              if (!cs.some((v) => Math.abs(v - cVal) < 0.03)) cs.push(cVal);
+            }
+          }
+
+          cs.forEach((cVal, idx) => {
+            const yc = f(cVal);
+            plotFunction(coord, (x) => yc + avgSlope * (x - cVal), COLORS.vermilion, 1.8);
+            drawHandle(coord, cVal, yc, `c${idx + 1}`, COLORS.vermilion, 5.5);
+          });
+
+          drawHandle(coord, a, fa, 'a', COLORS.prussian, 6);
+          drawHandle(coord, b, fb, 'b', COLORS.prussian, 6);
+
+          document.getElementById('mvtInfoBox').innerHTML = `
+            平均斜率 (f(b)-f(a))/(b-a) = <strong>${avgSlope.toFixed(4)}</strong><br/>
+            找到 ${cs.length} 個均值點 c ∈ (${a.toFixed(2)}, ${b.toFixed(2)})：<br/>
+            ${cs.map((c, i) => `c${i + 1} = ${c.toFixed(4)}`).join(' · ') || '無'}
+          `;
+          document.getElementById('telLeft').textContent = `MEAN VALUE THEOREM · [${a.toFixed(2)}, ${b.toFixed(2)}]`;
+          setReadouts([
+            { label: '區間 [a, b] 平均變化率', val: avgSlope.toFixed(4), color: COLORS.ochre },
+            { label: '均值定理存在點 c', val: cs.map((c) => c.toFixed(3)).join(', ') || '無', sub: '滿足 f\'(c) = 平均斜率', color: COLORS.vermilion },
+          ]);
+        } else {
+          // 牛頓切線法
+          let x = d.newtX0;
+          const rows = [];
+          for (let k = 0; k < d.newtSteps; k++) {
+            const fx = f(x), fpx = numDeriv(f, x);
+            const xNext = Math.abs(fpx) > 1e-8 ? x - fx / fpx : x;
+            rows.push({ k, x, fx, fpx, xNext });
+            // 繪製垂直虛線與切線
+            const p0 = coord.toPx(x, 0), p1 = coord.toPx(x, fx), p2 = coord.toPx(xNext, 0);
+            ctx.save();
+            ctx.strokeStyle = COLORS.muted; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.strokeStyle = COLORS.vermilion; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+            ctx.restore();
+            x = xNext;
+            if (!Number.isFinite(x) || Math.abs(x) > 50) break;
+          }
+          drawHandle(coord, d.newtX0, 0, 'x₀', COLORS.vermilion, 6.5);
+          if (Number.isFinite(x)) drawHandle(coord, x, 0, `x_${d.newtSteps}`, COLORS.emerald, 5.5);
+
+          document.getElementById('newtonTableWrap').innerHTML = `
+            <table class="mini-table">
+              <thead><tr><th>k</th><th>xₖ</th><th>f(xₖ)</th><th>xₖ₊₁</th></tr></thead>
+              <tbody>${rows.map((r) => `<tr><td>${r.k}</td><td>${r.x.toFixed(4)}</td><td>${r.fx.toExponential(1)}</td><td>${r.xNext.toFixed(4)}</td></tr>`).join('')}</tbody>
+            </table>
+          `;
+          document.getElementById('telLeft').textContent = `NEWTON'S METHOD · ${d.newtSteps} ITERATIONS`;
+          setReadouts([
+            { label: '初始猜測 x₀', val: d.newtX0.toFixed(3), color: COLORS.vermilion },
+            { label: `第 ${d.newtSteps} 步估計根`, val: Number.isFinite(x) ? x.toFixed(6) : '發散', sub: `|f(x)| = ${Number.isFinite(x) ? Math.abs(f(x)).toExponential(2) : '∞'}`, color: COLORS.emerald },
+          ]);
+        }
+      }
+
+      // =========================================================================
+      // 5. 模組 2：黎曼和、定積分與微積分基本定理
+      // =========================================================================
+      function renderInteg(bg = COLORS.paper) {
+        const coord = getCoord(76);
+        clearAndDrawGrid(coord, bg);
+        const it = state.integ;
+        const f = compiledIntegFn;
+        const a = Math.min(it.a, it.b - 0.1), b = Math.max(it.b, a + 0.1);
+        const n = it.n, dx = (b - a) / n;
+
+        let approx = 0, darbouxLow = 0, darbouxUp = 0;
+
+        // 繪製積分區塊
+        for (let i = 0; i < n; i++) {
+          const xL = a + i * dx, xR = xL + dx, xM = 0.5 * (xL + xR);
+          const pL0 = coord.toPx(xL, 0), pR0 = coord.toPx(xR, 0);
+
+          if (it.method === 'left' || it.method === 'right' || it.method === 'mid') {
+            const sx = it.method === 'left' ? xL : (it.method === 'right' ? xR : xM);
+            const hVal = f(sx);
+            approx += hVal * dx;
+            const py = coord.toPx(sx, hVal).y;
+            ctx.fillStyle = hVal >= 0 ? 'rgba(38, 107, 78, 0.24)' : 'rgba(166, 38, 57, 0.24)';
+            ctx.strokeStyle = hVal >= 0 ? COLORS.emerald : COLORS.crimson;
+            ctx.lineWidth = n > 60 ? 0.4 : 1;
+            ctx.fillRect(pL0.x, Math.min(pL0.y, py), pR0.x - pL0.x, Math.abs(pL0.y - py));
+            ctx.strokeRect(pL0.x, Math.min(pL0.y, py), pR0.x - pL0.x, Math.abs(pL0.y - py));
+          } else if (it.method === 'darboux') {
+            let mn = Infinity, mx = -Infinity;
+            for (let k = 0; k <= 8; k++) {
+              const v = f(xL + (dx * k) / 8);
+              if (v < mn) mn = v;
+              if (v > mx) mx = v;
+            }
+            darbouxLow += mn * dx;
+            darbouxUp += mx * dx;
+            const pyUp = coord.toPx(xL, mx).y, pyLo = coord.toPx(xL, mn).y;
+            ctx.fillStyle = 'rgba(182, 134, 44, 0.18)';
+            ctx.fillRect(pL0.x, Math.min(pL0.y, pyUp), pR0.x - pL0.x, Math.abs(pL0.y - pyUp));
+            ctx.fillStyle = 'rgba(38, 107, 78, 0.28)';
+            ctx.fillRect(pL0.x, Math.min(pL0.y, pyLo), pR0.x - pL0.x, Math.abs(pL0.y - pyLo));
+            ctx.strokeStyle = COLORS.hairline; ctx.lineWidth = 0.7;
+            ctx.strokeRect(pL0.x, Math.min(pL0.y, pyUp), pR0.x - pL0.x, Math.abs(pL0.y - pyUp));
+          } else if (it.method === 'trap') {
+            const yL = f(xL), yR = f(xR);
+            approx += 0.5 * (yL + yR) * dx;
+            const pL = coord.toPx(xL, yL), pR = coord.toPx(xR, yR);
+            const pos = (yL + yR) >= 0;
+            ctx.fillStyle = pos ? 'rgba(38, 107, 78, 0.24)' : 'rgba(166, 38, 57, 0.24)';
+            ctx.strokeStyle = pos ? COLORS.emerald : COLORS.crimson;
+            ctx.lineWidth = n > 60 ? 0.5 : 1;
+            ctx.beginPath();
+            ctx.moveTo(pL0.x, pL0.y); ctx.lineTo(pL.x, pL.y);
+            ctx.lineTo(pR.x, pR.y); ctx.lineTo(pR0.x, pR0.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else if (it.method === 'simpson') {
+            // 每個子區間以三點 (xL, xM, xR) 拉格朗日二次拋物線繪製真實弧線
+            const yL = f(xL), yM = f(xM), yR = f(xR);
+            approx += (dx / 6) * (yL + 4 * yM + yR);
+            const pos = (yL + 4 * yM + yR) >= 0;
+            ctx.fillStyle = pos ? 'rgba(38, 107, 78, 0.25)' : 'rgba(166, 38, 57, 0.25)';
+            ctx.strokeStyle = pos ? COLORS.emerald : COLORS.crimson;
+            ctx.lineWidth = n > 50 ? 0.5 : 1.1;
+            ctx.beginPath();
+            ctx.moveTo(pL0.x, pL0.y);
+            for (let s = 0; s <= 10; s++) {
+              const t = s / 10; // t in [0, 1]
+              const qx = xL + t * dx;
+              // Lagrange basis on 0, 0.5, 1
+              const l0 = (t - 0.5) * (t - 1) / 0.5;
+              const l1 = t * (t - 1) / (-0.25);
+              const l2 = t * (t - 0.5) / 0.5;
+              const qy = yL * l0 + yM * l1 + yR * l2;
+              const qp = coord.toPx(qx, qy);
+              ctx.lineTo(qp.x, qp.y);
+            }
+            ctx.lineTo(pR0.x, pR0.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        }
+        if (it.method === 'darboux') approx = 0.5 * (darbouxLow + darbouxUp);
+
+        // 原函數曲線 f(x)
+        plotFunction(coord, f, COLORS.prussian, 2.3);
+
+        // 微積分基本定理累積函數 F(x) = ∫_a^x f(t) dt
+        if (it.showFtc) {
+          const ftcPts = [];
+          const steps = 120;
+          const xMin = coord.toWorld(0, 0).x, xMax = coord.toWorld(coord.w, 0).x;
+          // 以 a 為 0 向右與向左積分
+          const hStep = (xMax - xMin) / steps;
+          let acc = 0;
+          const rightPts = [{ x: a, y: 0 }];
+          for (let x = a; x < xMax; x += hStep) {
+            acc += adaptiveSimpson(f, x, x + hStep, 1e-4, 4);
+            rightPts.push({ x: x + hStep, y: acc });
+          }
+          acc = 0;
+          const leftPts = [];
+          for (let x = a; x > xMin; x -= hStep) {
+            acc -= adaptiveSimpson(f, x - hStep, x, 1e-4, 4);
+            leftPts.push({ x: x - hStep, y: acc });
+          }
+          leftPts.reverse();
+          const allPts = leftPts.concat(rightPts);
+          ctx.save();
+          ctx.strokeStyle = COLORS.vermilion;
+          ctx.lineWidth = 2.0;
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          allPts.forEach((pt, idx) => {
+            const p = coord.toPx(pt.x, pt.y);
+            if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+          ctx.restore();
+
+          const fxVal = adaptiveSimpson(f, a, it.ftcX, 1e-6, 10);
+          drawHandle(coord, it.ftcX, fxVal, 'F(x)', COLORS.vermilion, 6);
+        }
+
+        drawHandle(coord, a, 0, 'a', COLORS.prussian, 6);
+        drawHandle(coord, b, 0, 'b', COLORS.prussian, 6);
+
+        const exact = adaptiveSimpson(f, a, b);
+        const absErr = Math.abs(approx - exact);
+        const relErr = Math.abs(exact) > 1e-8 ? (absErr / Math.abs(exact)) * 100 : 0;
+
+        document.getElementById('telLeft').textContent = `RIEMANN SUMS & FTC · ${it.method.toUpperCase()} (n=${n})`;
+        setReadouts([
+          { label: it.method === 'darboux' ? '達布下和 / 上和' : `數值估計 (${it.method})`, val: it.method === 'darboux' ? `${darbouxLow.toFixed(4)} / ${darbouxUp.toFixed(4)}` : approx.toFixed(6), color: COLORS.emerald },
+          { label: '高精度積分值 (Adaptive Simpson)', val: exact.toFixed(6), color: COLORS.prussian },
+          { label: '絕對誤差 / 相對誤差', val: `${absErr.toExponential(2)} (${relErr.toFixed(3)}%)`, color: COLORS.crimson },
+          { label: 'FTC 驗證 F\'(x) = f(x)', val: `${f(it.ftcX).toFixed(4)}`, sub: `F(${it.ftcX.toFixed(2)}) = ${adaptiveSimpson(f, a, it.ftcX).toFixed(4)}`, color: COLORS.vermilion },
+        ]);
+      }
+
+      // =========================================================================
+      // 6. 模組 3：泰勒展開與傅立葉級數
+      // =========================================================================
+      function renderSeries(bg = COLORS.paper) {
+        const coord = getCoord(76);
+        clearAndDrawGrid(coord, bg);
+        const s = state.series;
+
+        if (s.sub === 'taylor') {
+          const a = s.tayA, N = s.tayN, key = s.tayPreset;
+          const fEval = (x) => {
+            if (key === 'sin') return Math.sin(x);
+            if (key === 'cos') return Math.cos(x);
+            if (key === 'exp') return Math.exp(x);
+            if (key === 'ln') return x > -1 ? Math.log(1 + x) : NaN;
+            if (key === 'geo') return Math.abs(1 - x) > 1e-4 ? 1 / (1 - x) : NaN;
+            return Math.atan(x);
+          };
+
+          // 計算泰勒係數 c_k = f^(k)(a) / k!
+          const coeffs = [];
+          let fact = 1;
+          for (let k = 0; k <= N; k++) {
+            if (k > 1) fact *= k;
+            let dk = 0;
+            if (key === 'sin') dk = [Math.sin(a), Math.cos(a), -Math.sin(a), -Math.cos(a)][k % 4];
+            else if (key === 'cos') dk = [Math.cos(a), -Math.sin(a), -Math.cos(a), Math.sin(a)][k % 4];
+            else if (key === 'exp') dk = Math.exp(a);
+            else if (key === 'ln') {
+              if (1 + a <= 0.05) dk = 0;
+              else if (k === 0) dk = Math.log(1 + a);
+              else { let f1 = 1; for (let i = 2; i < k; i++) f1 *= i; dk = ((k % 2 ? 1 : -1) * f1) / Math.pow(1 + a, k); }
+            } else if (key === 'geo') {
+              if (Math.abs(1 - a) < 0.05) dk = 0;
+              else dk = fact / Math.pow(1 - a, k + 1);
+            } else {
+              // arctan(x) 以複數極座標閉式導數：d^k/dx^k arctan(x) = (k-1)! * (-1)^(k-1) * sin(k*theta) / (1+x^2)^(k/2), theta = atan(1/x)
+              if (k === 0) dk = Math.atan(a);
+              else {
+                let f1 = 1; for (let i = 2; i < k; i++) f1 *= i;
+                const theta = Math.atan2(1, a);
+                dk = f1 * Math.pow(-1, k - 1) * Math.sin(k * theta) / Math.pow(1 + a * a, k / 2);
+              }
+            }
+            coeffs.push(dk / fact);
+          }
+
+          const pEval = (x) => {
+            let sum = 0, pow = 1, dx = x - a;
+            for (let k = 0; k <= N; k++) { sum += coeffs[k] * pow; pow *= dx; }
+            return sum;
+          };
+
+          // 收斂區間陰影
+          if (key === 'ln' || key === 'geo' || key === 'atan') {
+            const R = key === 'ln' ? Math.abs(1 + a) : (key === 'geo' ? Math.abs(1 - a) : Math.sqrt(1 + a * a));
+            const pL = coord.toPx(a - R, 0), pR = coord.toPx(a + R, 0);
+            ctx.fillStyle = 'rgba(38, 107, 78, 0.08)';
+            ctx.fillRect(pL.x, 0, pR.x - pL.x, coord.h);
+          }
+
+          plotFunction(coord, fEval, COLORS.prussian, 2.3);
+          plotFunction(coord, pEval, COLORS.vermilion, 2.2);
+
+          // 探針 x 與誤差垂直線
+          const px = s.tayProbe, yf = fEval(px), yp = pEval(px);
+          if (Number.isFinite(yf) && Number.isFinite(yp)) {
+            const pf = coord.toPx(px, yf), pp = coord.toPx(px, yp);
+            ctx.save();
+            ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(pf.x, pf.y); ctx.lineTo(pp.x, pp.y); ctx.stroke();
+            ctx.restore();
+            drawHandle(coord, px, yp, 'x', COLORS.vermilion, 6);
+          }
+
+          const terms = coeffs.map((c, k) => {
+            if (Math.abs(c) < 1e-4) return null;
+            const cs = c.toFixed(2);
+            if (k === 0) return cs;
+            const bStr = Math.abs(a) < 1e-4 ? 'x' : `(x${a > 0 ? '-' : '+'}${Math.abs(a).toFixed(1)})`;
+            return `${cs}${bStr}${k > 1 ? '^' + k : ''}`;
+          }).filter(Boolean).slice(0, 6);
+          document.getElementById('tayPolyBox').textContent = `P_${N}(x) ≈ ${terms.join(' + ') || '0'}`;
+
+          const err = Number.isFinite(yf) ? Math.abs(yf - yp) : NaN;
+          document.getElementById('telLeft').textContent = `TAYLOR SERIES · P_${N}(x) AT a=${a.toFixed(1)}`;
+          setReadouts([
+            { label: '精確值 f(x)', val: Number.isFinite(yf) ? yf.toFixed(5) : '未定義', color: COLORS.prussian },
+            { label: `多項式逼近 P_${N}(x)`, val: yp.toFixed(5), color: COLORS.vermilion },
+            { label: '截斷誤差 |f(x) - P_N(x)|', val: Number.isFinite(err) ? err.toExponential(3) : '—', color: COLORS.crimson },
+          ]);
+        } else {
+          // 傅立葉級數
+          const key = s.fourPreset, N = s.fourN;
+          const exactWave = (x) => {
+            const m = ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            if (key === 'square') return m < Math.PI ? 1 : -1;
+            if (key === 'sawtooth') return (m - Math.PI) / Math.PI;
+            if (key === 'triangle') return m < Math.PI ? (2 * m / Math.PI - 1) : (3 - 2 * m / Math.PI);
+            return Math.abs(Math.sin(x));
+          };
+
+          const amps = [];
+          const fourierEval = (x) => {
+            if (key === 'square') {
+              let sum = 0;
+              for (let k = 1; k <= N; k++) {
+                const n = 2 * k - 1;
+                sum += (4 / (Math.PI * n)) * Math.sin(n * x);
+              }
+              return sum;
+            }
+            if (key === 'sawtooth') {
+              let sum = 0;
+              for (let n = 1; n <= N; n++) sum += (-2 / (Math.PI * n)) * Math.sin(n * x);
+              return sum;
+            }
+            if (key === 'triangle') {
+              let sum = 0;
+              for (let k = 1; k <= N; k++) {
+                const n = 2 * k - 1;
+                sum += (-8 / (Math.PI * Math.PI * n * n)) * Math.cos(n * x);
+              }
+              return sum;
+            }
+            // Rectified Sine |sin x| = 2/pi - (4/pi) sum_{k=1}^N cos(2kx)/(4k^2-1)
+            let sum = 2 / Math.PI;
+            for (let k = 1; k <= N; k++) sum -= (4 / (Math.PI * (4 * k * k - 1))) * Math.cos(2 * k * x);
+            return sum;
+          };
+
+          for (let k = 1; k <= Math.min(N, 16); k++) {
+            if (key === 'square') amps.push(4 / (Math.PI * (2 * k - 1)));
+            else if (key === 'sawtooth') amps.push(2 / (Math.PI * k));
+            else if (key === 'triangle') amps.push(8 / (Math.PI * Math.PI * (2 * k - 1) ** 2));
+            else amps.push(4 / (Math.PI * (4 * k * k - 1)));
+          }
+
+          plotFunction(coord, exactWave, 'rgba(30, 77, 123, 0.35)', 1.8, [5, 4]);
+          plotFunction(coord, fourierEval, COLORS.vermilion, 2.2);
+
+          // 右上角迷你諧波振幅頻譜圖
+          const bx = coord.w - 205, by = 14, bw = 190, bh = 105;
+          ctx.save();
+          ctx.fillStyle = 'rgba(252, 251, 247, 0.94)';
+          ctx.strokeStyle = COLORS.hairline; ctx.lineWidth = 1;
+          ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+          ctx.fillStyle = COLORS.ink; ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.fillText('諧波振幅頻譜 |cₙ|', bx + 8, by + 15);
+
+          const maxA = Math.max(0.1, ...amps);
+          const barW = (bw - 20) / Math.max(1, amps.length);
+          amps.forEach((aVal, idx) => {
+            const hBar = (aVal / maxA) * (bh - 34);
+            ctx.fillStyle = COLORS.prussian;
+            ctx.fillRect(bx + 10 + idx * barW + 1, by + bh - 10 - hBar, Math.max(2, barW - 2), hBar);
+          });
+          ctx.restore();
+
+          document.getElementById('telLeft').textContent = `FOURIER SERIES · ${key.toUpperCase()} (N=${N})`;
+          setReadouts([
+            { label: '波形種類', val: key.toUpperCase(), color: COLORS.prussian },
+            { label: '疊加諧波項數 N', val: String(N), color: COLORS.vermilion },
+            { label: '吉布斯現象 (Gibbs)', val: (key === 'square' || key === 'sawtooth') ? '跳躍處 ~8.95% 過衝' : '連續波無過衝', color: COLORS.emerald },
+          ]);
+        }
+      }
+
+      // =========================================================================
+      // 7. 模組 4：多變數微積分 (2D 等高線梯度場 & 3D 互動旋轉曲面)
+      // =========================================================================
+      function evalMulti(key, x, y) {
+        if (key === 'paraboloid') return 0.35 * (x * x + y * y);
+        if (key === 'saddle') return 0.35 * (x * x - y * y);
+        if (key === 'gaussian') return 1.8 * Math.exp(-((x - 0.8) ** 2 + (y - 0.6) ** 2)) - 1.5 * Math.exp(-((x + 0.9) ** 2 + (y + 0.7) ** 2));
+        if (key === 'wave') return 1.1 * Math.sin(x * 1.4) * Math.cos(y * 1.4);
+        return 0.16 * (x * x * x - 3 * x * y * y); // monkey saddle
+      }
+
+      function multiDerivs(key, x, y) {
+        const h = 1e-4;
+        const f = (u, v) => evalMulti(key, u, v);
+        const fx = (f(x + h, y) - f(x - h, y)) / (2 * h);
+        const fy = (f(x, y + h) - f(x, y - h)) / (2 * h);
+        const fxx = (f(x + h, y) - 2 * f(x, y) + f(x - h, y)) / (h * h);
+        const fyy = (f(x, y + h) - 2 * f(x, y) + f(x, y - h)) / (h * h);
+        const fxy = (f(x + h, y + h) - f(x + h, y - h) - f(x - h, y + h) + f(x - h, y - h)) / (4 * h * h);
+        return { z: f(x, y), fx, fy, fxx, fyy, fxy, hess: fxx * fyy - fxy * fxy };
+      }
+
+      function renderMulti(bg = COLORS.paper) {
+        const m = state.multi;
+        const d = multiDerivs(m.preset, m.x0, m.y0);
+        const rad = (m.thetaDeg * Math.PI) / 180;
+        const ux = Math.cos(rad), uy = Math.sin(rad);
+        const dirDeriv = d.fx * ux + d.fy * uy;
+
+        if (m.view === '2d') {
+          const coord = getCoord(95);
+          if (bg === 'transparent') ctx.clearRect(0, 0, coord.w, coord.h);
+          else { ctx.fillStyle = bg; ctx.fillRect(0, 0, coord.w, coord.h); }
+
+          // 繪製典藏熱圖與等高線 (像素分塊加速)
+          const step = 6;
+          for (let px = 0; px < coord.w; px += step) {
+            for (let py = 0; py < coord.h; py += step) {
+              const wp = coord.toWorld(px, py);
+              const z = evalMulti(m.preset, wp.x, wp.y);
+              const t = Math.max(-1, Math.min(1, z / 2.0));
+              // 正值偏普魯士藍，負值偏深紅，等高線處加深
+              const contour = Math.abs((z * 4) - Math.round(z * 4)) < 0.08;
+              if (contour) {
+                ctx.fillStyle = 'rgba(28, 27, 24, 0.28)';
+              } else if (t >= 0) {
+                ctx.fillStyle = `rgba(30, 77, 123, ${0.06 + t * 0.22})`;
+              } else {
+                ctx.fillStyle = `rgba(166, 38, 57, ${0.06 + (-t) * 0.22})`;
+              }
+              ctx.fillRect(px, py, step, step);
+            }
+          }
+          clearAndDrawGrid(coord, 'transparent');
+
+          // 稀疏梯度向量場
+          for (let gx = -3; gx <= 3; gx += 0.65) {
+            for (let gy = -2.2; gy <= 2.2; gy += 0.65) {
+              const gd = multiDerivs(m.preset, gx, gy);
+              const mag = Math.hypot(gd.fx, gd.fy);
+              if (mag < 1e-3) continue;
+              const scale = Math.min(0.32, mag * 0.14) / mag;
+              const p1 = coord.toPx(gx, gy);
+              const p2 = coord.toPx(gx + gd.fx * scale, gy + gd.fy * scale);
+              drawArrowPx(p1.x, p1.y, p2.x, p2.y, 'rgba(30, 77, 123, 0.45)', 1.2);
+            }
+          }
+
+          // 梯度下降 / 上升軌跡
+          if (m.gradPath.length > 1) {
+            ctx.save();
+            ctx.strokeStyle = COLORS.emerald; ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            m.gradPath.forEach((pt, i) => {
+              const p = coord.toPx(pt.x, pt.y);
+              if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 測試點梯度 ∇f 與單位方向向量 u(θ)
+          const p0 = coord.toPx(m.x0, m.y0);
+          const pGrad = coord.toPx(m.x0 + d.fx * 0.5, m.y0 + d.fy * 0.5);
+          const pDir = coord.toPx(m.x0 + ux * 0.75, m.y0 + uy * 0.75);
+          drawArrowPx(p0.x, p0.y, pGrad.x, pGrad.y, COLORS.vermilion, 2.6);
+          drawArrowPx(p0.x, p0.y, pDir.x, pDir.y, COLORS.emerald, 2.2);
+          drawHandle(coord, m.x0, m.y0, '(x₀,y₀)', COLORS.vermilion, 6.5);
+
+          document.getElementById('telLeft').textContent = `MULTIVARIABLE 2D CONTOUR & GRADIENT · ${m.preset.toUpperCase()}`;
+        } else {
+          // 3D 互動拖曳旋轉曲面網格 (Painter's Algorithm)
+          const w = canvasWrap.clientWidth, h = canvasWrap.clientHeight;
+          if (bg === 'transparent') ctx.clearRect(0, 0, w, h);
+          else { ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); }
+
+          const yaw = m.rotYaw, pitch = m.rotPitch;
+          const cy = Math.cos(yaw), sy = Math.sin(yaw);
+          const cp = Math.cos(pitch), sp = Math.sin(pitch);
+          const sc = Math.min(w, h) * 0.16;
+
+          const proj = (x, y, z) => {
+            const x1 = x * cy - y * sy;
+            const y1 = x * sy + y * cy;
+            const y2 = y1 * cp - z * sp;
+            const z2 = y1 * sp + z * cp;
+            return { px: w / 2 + x1 * sc, py: h / 2 - z2 * sc, depth: y2 };
+          };
+
+          // 3D 座標軸
+          const o3 = proj(0, 0, 0);
+          drawArrowPx(o3.px, o3.py, proj(2.8, 0, 0).px, proj(2.8, 0, 0).py, COLORS.muted, 1.4);
+          drawArrowPx(o3.px, o3.py, proj(0, 2.8, 0).px, proj(0, 2.8, 0).py, COLORS.muted, 1.4);
+          drawArrowPx(o3.px, o3.py, proj(0, 0, 2.4).px, proj(0, 0, 2.4).py, COLORS.muted, 1.4);
+
+          const N = 22, range = 2.2, step = (2 * range) / N;
+          const quads = [];
+          for (let i = 0; i < N; i++) {
+            for (let j = 0; j < N; j++) {
+              const x1 = -range + i * step, x2 = x1 + step;
+              const y1 = -range + j * step, y2 = y1 + step;
+              const z11 = evalMulti(m.preset, x1, y1);
+              const z21 = evalMulti(m.preset, x2, y1);
+              const z22 = evalMulti(m.preset, x2, y2);
+              const z12 = evalMulti(m.preset, x1, y2);
+              const p1 = proj(x1, y1, z11), p2 = proj(x2, y1, z21), p3 = proj(x2, y2, z22), p4 = proj(x1, y2, z12);
+              const avgZ = 0.25 * (z11 + z21 + z22 + z12);
+              const depth = 0.25 * (p1.depth + p2.depth + p3.depth + p4.depth);
+              quads.push({ p1, p2, p3, p4, avgZ, depth });
+            }
+          }
+          quads.sort((a, b) => a.depth - b.depth);
+
+          for (const q of quads) {
+            const t = Math.max(-1, Math.min(1, q.avgZ / 1.8));
+            ctx.fillStyle = t >= 0
+              ? `rgba(30, 77, 123, ${0.15 + t * 0.45})`
+              : `rgba(166, 38, 57, ${0.15 + (-t) * 0.45})`;
+            ctx.strokeStyle = 'rgba(28, 27, 24, 0.22)';
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(q.p1.px, q.p1.py); ctx.lineTo(q.p2.px, q.p2.py);
+            ctx.lineTo(q.p3.px, q.p3.py); ctx.lineTo(q.p4.px, q.p4.py);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+
+          // 切平面片 (Tangent Plane at x0, y0)
+          const tr = 0.65;
+          const tp = [[-tr, -tr], [tr, -tr], [tr, tr], [-tr, tr]].map(([dx, dy]) =>
+            proj(m.x0 + dx, m.y0 + dy, d.z + d.fx * dx + d.fy * dy)
+          );
+          ctx.save();
+          ctx.fillStyle = 'rgba(200, 75, 49, 0.28)';
+          ctx.strokeStyle = COLORS.vermilion; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          tp.forEach((p, i) => (i === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py)));
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+
+          // 偏導數切線切片
+          const pPt = proj(m.x0, m.y0, d.z);
+          ctx.fillStyle = COLORS.vermilion;
+          ctx.beginPath(); ctx.arc(pPt.px, pPt.py, 5.5, 0, Math.PI * 2); ctx.fill();
+
+          document.getElementById('telLeft').textContent = `MULTIVARIABLE 3D SURFACE · DRAG TO ROTATE`;
+        }
+
+        setReadouts([
+          { label: '曲面高程 f(x₀, y₀)', val: d.z.toFixed(4), color: COLORS.prussian },
+          { label: '梯度向量 ∇f = (f_x, f_y)', val: `(${d.fx.toFixed(3)}, ${d.fy.toFixed(3)})`, sub: `|∇f| = ${Math.hypot(d.fx, d.fy).toFixed(3)}`, color: COLORS.vermilion },
+          { label: '方向導數 D_u f', val: dirDeriv.toFixed(4), sub: `θ = ${m.thetaDeg}°`, color: COLORS.emerald },
+          { label: 'Hessian 行列式 D', val: d.hess.toFixed(4), sub: d.hess < 0 ? '馬鞍點曲率 (D<0)' : (d.fxx > 0 ? '局部凹向上' : '局部凹向下'), color: COLORS.ochre },
+        ]);
+      }
+
+      // =========================================================================
+      // 8. 模組 5：向量微積分與格林定理
+      // =========================================================================
+      function evalVecField(key, x, y) {
+        if (key === 'vortex') return { P: -y, Q: x };
+        if (key === 'source') return { P: x, Q: y };
+        if (key === 'grad') return { P: 2 * x, Q: 2 * y };
+        if (key === 'swirl') return { P: -y - 0.4 * x, Q: x - 0.4 * y };
+        return { P: y, Q: 0 }; // shear
+      }
+
+      function vecCurlDiv(key, x, y) {
+        const h = 1e-4;
+        const f = (u, v) => evalVecField(key, u, v);
+        const dQdx = (f(x + h, y).Q - f(x - h, y).Q) / (2 * h);
+        const dPdy = (f(x, y + h).P - f(x, y - h).P) / (2 * h);
+        const dPdx = (f(x + h, y).P - f(x - h, y).P) / (2 * h);
+        const dQdy = (f(x, y + h).Q - f(x, y - h).Q) / (2 * h);
+        return { curl: dQdx - dPdy, div: dPdx + dQdy };
+      }
+
+      function renderVector(bg = COLORS.paper) {
+        const coord = getCoord(82);
+        const v = state.vector;
+        if (bg === 'transparent') ctx.clearRect(0, 0, coord.w, coord.h);
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, coord.w, coord.h); }
+
+        // 旋度或散度純量底色
+        if (v.bgMode !== 'none') {
+          const step = 12;
+          for (let px = 0; px < coord.w; px += step) {
+            for (let py = 0; py < coord.h; py += step) {
+              const wp = coord.toWorld(px, py);
+              const cd = vecCurlDiv(v.preset, wp.x, wp.y);
+              const val = v.bgMode === 'curl' ? cd.curl : cd.div;
+              const t = Math.max(-1, Math.min(1, val / 3.0));
+              ctx.fillStyle = t >= 0
+                ? `rgba(38, 107, 78, ${Math.abs(t) * 0.22})`
+                : `rgba(166, 38, 57, ${Math.abs(t) * 0.22})`;
+              ctx.fillRect(px, py, step, step);
+            }
+          }
+        }
+        clearAndDrawGrid(coord, 'transparent');
+
+        // 向量場箭頭
+        for (let gx = -4; gx <= 4; gx += 0.65) {
+          for (let gy = -3; gy <= 3; gy += 0.65) {
+            const fv = evalVecField(v.preset, gx, gy);
+            const mag = Math.hypot(fv.P, fv.Q);
+            if (mag < 1e-4) continue;
+            const len = Math.min(0.36, mag * 0.16) / mag;
+            const p1 = coord.toPx(gx, gy);
+            const p2 = coord.toPx(gx + fv.P * len, gy + fv.Q * len);
+            drawArrowPx(p1.x, p1.y, p2.x, p2.y, 'rgba(30, 77, 123, 0.55)', 1.2);
+          }
+        }
+
+        // 流線粒子
+        ctx.fillStyle = COLORS.prussian;
+        for (const p of particles) {
+          const sp = coord.toPx(p.x, p.y);
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 封閉圓形迴路 C (cx, cy, R)
+        const cPx = coord.toPx(v.cx, v.cy);
+        const rPx = v.R * coord.scale;
+        ctx.save();
+        ctx.fillStyle = 'rgba(200, 75, 49, 0.08)';
+        ctx.strokeStyle = COLORS.vermilion;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(cPx.x, cPx.y, rPx, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        // 圓心與半徑拖曳點
+        drawHandle(coord, v.cx, v.cy, 'C', COLORS.vermilion, 6);
+        drawHandle(coord, v.cx + v.R, v.cy, 'R', COLORS.ochre, 5.5);
+
+        // 數值驗證格林定理 (環流) 與 2D 散度定理 (通量)
+        const M = 180;
+        let lineCirc = 0, lineFlux = 0;
+        const dTh = (2 * Math.PI) / M;
+        for (let i = 0; i < M; i++) {
+          const th = (i + 0.5) * dTh;
+          const x = v.cx + v.R * Math.cos(th), y = v.cy + v.R * Math.sin(th);
+          const fv = evalVecField(v.preset, x, y);
+          // dr = (-R sinθ, R cosθ) dθ ; n ds = (R cosθ, R sinθ) dθ
+          lineCirc += (fv.P * (-v.R * Math.sin(th)) + fv.Q * (v.R * Math.cos(th))) * dTh;
+          lineFlux += (fv.P * (v.R * Math.cos(th)) + fv.Q * (v.R * Math.sin(th))) * dTh;
+        }
+
+        // 極座標面積積分 ∬ curl dA 與 ∬ div dA
+        const Nr = 16, Nt = 32;
+        let areaCurl = 0, areaDiv = 0;
+        const dr = v.R / Nr, dt2 = (2 * Math.PI) / Nt;
+        for (let ir = 0; ir < Nr; ir++) {
+          const r = (ir + 0.5) * dr;
+          for (let it2 = 0; it2 < Nt; it2++) {
+            const th = (it2 + 0.5) * dt2;
+            const cd = vecCurlDiv(v.preset, v.cx + r * Math.cos(th), v.cy + r * Math.sin(th));
+            const dA = r * dr * dt2;
+            areaCurl += cd.curl * dA;
+            areaDiv += cd.div * dA;
+          }
+        }
+
+        document.getElementById('telLeft').textContent = `VECTOR CALCULUS & GREEN'S THEOREM · ${v.preset.toUpperCase()}`;
+        setReadouts([
+          { label: '線積分環流 ∮ F·dr', val: lineCirc.toFixed(4), sub: 'Green 左式', color: COLORS.vermilion },
+          { label: '面積分旋度 ∬ curl(F) dA', val: areaCurl.toFixed(4), sub: `誤差: ${Math.abs(lineCirc - areaCurl).toExponential(1)} ✓`, color: COLORS.emerald },
+          { label: '線積分通量 ∮ F·n ds', val: lineFlux.toFixed(4), sub: 'Divergence 左式', color: COLORS.prussian },
+          { label: '面積分散度 ∬ div(F) dA', val: areaDiv.toFixed(4), sub: `誤差: ${Math.abs(lineFlux - areaDiv).toExponential(1)} ✓`, color: COLORS.ochre },
+        ]);
+      }
+
+      // =========================================================================
+      // 9. 統一渲染與動畫主迴圈
+      // =========================================================================
+      function render(bg = COLORS.paper) {
+        if (state.module === 'deriv') renderDeriv(bg);
+        else if (state.module === 'integ') renderInteg(bg);
+        else if (state.module === 'series') renderSeries(bg);
+        else if (state.module === 'multi') renderMulti(bg);
+        else if (state.module === 'vector') renderVector(bg);
+      }
+
+      let frameTick = 0;
+      function animLoop() {
+        frameTick++;
+        // 1. 割線 h -> 0 動畫
+        if (state.module === 'deriv' && state.deriv.sub === 'secant' && state.deriv.playingH) {
+          state.deriv.h -= 0.015;
+          if (state.deriv.h <= 0.02) { state.deriv.h = 0.02; state.deriv.playingH = false; document.getElementById('btnPlayH').textContent = '▶ 動畫逼近 h → 0'; }
+          document.getElementById('dH').value = state.deriv.h;
+          document.getElementById('dHVal').textContent = state.deriv.h.toFixed(2);
+          renderDeriv();
+        }
+        // 2. 傅立葉諧波動畫
+        if (state.module === 'series' && state.series.sub === 'fourier' && state.series.playingFour && frameTick % 8 === 0) {
+          state.series.fourN++;
+          if (state.series.fourN > 40) { state.series.fourN = 40; state.series.playingFour = false; document.getElementById('btnPlayFourier').textContent = '▶ 動畫疊加諧波 N = 1 → 40'; }
+          document.getElementById('fourN').value = state.series.fourN;
+          document.getElementById('fourNVal').textContent = state.series.fourN;
+          renderSeries();
+        }
+        // 3. 梯度下降 / 上升步進
+        if (state.module === 'multi' && state.multi.gradDir !== 0 && frameTick % 3 === 0) {
+          const m = state.multi;
+          const d = multiDerivs(m.preset, m.x0, m.y0);
+          const step = 0.08 * m.gradDir;
+          m.x0 = Math.max(-2.2, Math.min(2.2, m.x0 + step * d.fx));
+          m.y0 = Math.max(-2.2, Math.min(2.2, m.y0 + step * d.fy));
+          m.gradPath.push({ x: m.x0, y: m.y0 });
+          if (m.gradPath.length > 80 || Math.hypot(d.fx, d.fy) < 0.02) m.gradDir = 0;
+          document.getElementById('mX0').value = m.x0; document.getElementById('mX0Val').textContent = m.x0.toFixed(2);
+          document.getElementById('mY0').value = m.y0; document.getElementById('mY0Val').textContent = m.y0.toFixed(2);
+          renderMulti();
+        }
+        // 4. 向量場流線粒子
+        if (state.module === 'vector' && state.vector.playing) {
+          for (const p of particles) {
+            const fv = evalVecField(state.vector.preset, p.x, p.y);
+            p.x += fv.P * 0.015;
+            p.y += fv.Q * 0.015;
+            p.life += 1;
+            if (p.life > 120 || Math.abs(p.x) > 4.5 || Math.abs(p.y) > 3.5) {
+              p.x = (Math.random() - 0.5) * 7.5;
+              p.y = (Math.random() - 0.5) * 5.5;
+              p.life = 0;
+            }
+          }
+          renderVector();
+        }
+        requestAnimationFrame(animLoop);
+      }
+
+      // =========================================================================
+      // 10. 畫布互動 (滑鼠與觸控拖曳控點 / 3D 旋轉)
+      // =========================================================================
+      let dragTarget = null;
+      let lastPt = { x: 0, y: 0 };
+
+      function getCanvasPt(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      function onPointerDown(e) {
+        const pt = getCanvasPt(e);
+        lastPt = pt;
+        const coord = getCoord(state.module === 'multi' ? 95 : (state.module === 'vector' ? 82 : 76));
+        const wp = coord.toWorld(pt.x, pt.y);
+        const hit = (x, y) => Math.hypot(pt.x - coord.toPx(x, y).x, pt.y - coord.toPx(x, y).y) < 18;
+
+        if (state.module === 'deriv') {
+          const d = state.deriv;
+          if (d.sub === 'secant' && hit(d.x0, compiledDerivFn(d.x0))) dragTarget = 'dX0';
+          else if (d.sub === 'mvt') {
+            if (hit(d.mvtA, compiledDerivFn(d.mvtA))) dragTarget = 'mvtA';
+            else if (hit(d.mvtB, compiledDerivFn(d.mvtB))) dragTarget = 'mvtB';
+          } else if (d.sub === 'newton' && hit(d.newtX0, 0)) dragTarget = 'newtX0';
+        } else if (state.module === 'integ') {
+          const it = state.integ;
+          if (hit(it.a, 0)) dragTarget = 'integA';
+          else if (hit(it.b, 0)) dragTarget = 'integB';
+          else if (it.showFtc && Math.abs(wp.x - it.ftcX) < 0.25) dragTarget = 'ftcX';
+        } else if (state.module === 'series' && state.series.sub === 'taylor') {
+          dragTarget = 'tayProbe';
+        } else if (state.module === 'multi') {
+          if (state.multi.view === '3d') dragTarget = 'rot3d';
+          else {
+            state.multi.x0 = Math.max(-2.2, Math.min(2.2, wp.x));
+            state.multi.y0 = Math.max(-2.2, Math.min(2.2, wp.y));
+            state.multi.gradPath = [{ x: state.multi.x0, y: state.multi.y0 }];
+            dragTarget = 'multi2d';
+            document.getElementById('mX0').value = state.multi.x0; document.getElementById('mX0Val').textContent = state.multi.x0.toFixed(2);
+            document.getElementById('mY0').value = state.multi.y0; document.getElementById('mY0Val').textContent = state.multi.y0.toFixed(2);
+            renderMulti();
+          }
+        } else if (state.module === 'vector') {
+          const v = state.vector;
+          if (hit(v.cx, v.cy)) dragTarget = 'vecCenter';
+          else if (hit(v.cx + v.R, v.cy)) dragTarget = 'vecRadius';
+        }
+      }
+
+      function onPointerMove(e) {
+        const pt = getCanvasPt(e);
+        const coord = getCoord(state.module === 'multi' ? 95 : (state.module === 'vector' ? 82 : 76));
+        const wp = coord.toWorld(pt.x, pt.y);
+        document.getElementById('telRight').textContent = `游標座標: (${wp.x.toFixed(2)}, ${wp.y.toFixed(2)})`;
+
+        if (!dragTarget) return;
+        if (e.cancelable) e.preventDefault();
+
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        if (dragTarget === 'dX0') {
+          state.deriv.x0 = clamp(wp.x, -3.5, 3.5);
+          document.getElementById('dX0').value = state.deriv.x0; document.getElementById('dX0Val').textContent = state.deriv.x0.toFixed(2);
+        } else if (dragTarget === 'mvtA') {
+          state.deriv.mvtA = clamp(wp.x, -3.5, 3.0);
+          document.getElementById('mvtA').value = state.deriv.mvtA; document.getElementById('mvtAVal').textContent = state.deriv.mvtA.toFixed(2);
+        } else if (dragTarget === 'mvtB') {
+          state.deriv.mvtB = clamp(wp.x, -3.0, 3.5);
+          document.getElementById('mvtB').value = state.deriv.mvtB; document.getElementById('mvtBVal').textContent = state.deriv.mvtB.toFixed(2);
+        } else if (dragTarget === 'newtX0') {
+          state.deriv.newtX0 = clamp(wp.x, -3.5, 3.5);
+          document.getElementById('newtX0').value = state.deriv.newtX0; document.getElementById('newtX0Val').textContent = state.deriv.newtX0.toFixed(2);
+        } else if (dragTarget === 'integA') {
+          state.integ.a = clamp(wp.x, -3.5, 3.0);
+          document.getElementById('integA').value = state.integ.a; document.getElementById('integAVal').textContent = state.integ.a.toFixed(2);
+        } else if (dragTarget === 'integB') {
+          state.integ.b = clamp(wp.x, -3.0, 3.5);
+          document.getElementById('integB').value = state.integ.b; document.getElementById('integBVal').textContent = state.integ.b.toFixed(2);
+        } else if (dragTarget === 'ftcX') {
+          state.integ.ftcX = clamp(wp.x, -3.5, 3.5);
+          document.getElementById('ftcX').value = state.integ.ftcX; document.getElementById('ftcXVal').textContent = state.integ.ftcX.toFixed(2);
+        } else if (dragTarget === 'tayProbe') {
+          state.series.tayProbe = clamp(wp.x, -3.5, 3.5);
+          document.getElementById('tayProbe').value = state.series.tayProbe; document.getElementById('tayProbeVal').textContent = state.series.tayProbe.toFixed(2);
+        } else if (dragTarget === 'multi2d') {
+          state.multi.x0 = clamp(wp.x, -2.2, 2.2);
+          state.multi.y0 = clamp(wp.y, -2.2, 2.2);
+          document.getElementById('mX0').value = state.multi.x0; document.getElementById('mX0Val').textContent = state.multi.x0.toFixed(2);
+          document.getElementById('mY0').value = state.multi.y0; document.getElementById('mY0Val').textContent = state.multi.y0.toFixed(2);
+        } else if (dragTarget === 'rot3d') {
+          state.multi.rotYaw += (pt.x - lastPt.x) * 0.01;
+          state.multi.rotPitch = clamp(state.multi.rotPitch + (pt.y - lastPt.y) * 0.01, -1.3, 1.3);
+          lastPt = pt;
+        } else if (dragTarget === 'vecCenter') {
+          state.vector.cx = clamp(wp.x, -2.5, 2.5);
+          state.vector.cy = clamp(wp.y, -2.0, 2.0);
+          document.getElementById('vCx').value = state.vector.cx; document.getElementById('vCxVal').textContent = state.vector.cx.toFixed(2);
+          document.getElementById('vCy').value = state.vector.cy; document.getElementById('vCyVal').textContent = state.vector.cy.toFixed(2);
+        } else if (dragTarget === 'vecRadius') {
+          state.vector.R = clamp(Math.hypot(wp.x - state.vector.cx, wp.y - state.vector.cy), 0.4, 2.4);
+          document.getElementById('vR').value = state.vector.R; document.getElementById('vRVal').textContent = state.vector.R.toFixed(2);
+        }
+        render();
+      }
+
+      canvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', () => { dragTarget = null; });
+      canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', () => { dragTarget = null; });
+
+      // =========================================================================
+      // 11. 模組切換、UI 事件綁定與匯出
+      // =========================================================================
+      function switchModule(mod) {
+        state.module = mod;
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.mod === mod));
+        document.querySelectorAll('.mod-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `panel-${mod}`));
+        render();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchModule(b.dataset.mod)));
+
+        // 模組 1
+        document.querySelectorAll('#derivSubGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.deriv.sub = b.dataset.sub;
+          document.querySelectorAll('#derivSubGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          document.getElementById('derivSecantCard').classList.toggle('hidden', b.dataset.sub !== 'secant');
+          document.getElementById('derivMvtCard').classList.toggle('hidden', b.dataset.sub !== 'mvt');
+          document.getElementById('derivNewtonCard').classList.toggle('hidden', b.dataset.sub !== 'newton');
+          renderDeriv();
+        }));
+        const updateDerivExpr = (val) => {
+          state.deriv.expr = val;
+          const err = document.getElementById('derivErr');
+          try { compiledDerivFn = compileExpr(val); err.classList.add('hidden'); renderDeriv(); }
+          catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+        };
+        document.getElementById('derivExpr').addEventListener('input', (e) => updateDerivExpr(e.target.value));
+        document.querySelectorAll('.deriv-preset').forEach((b) => b.addEventListener('click', () => {
+          document.getElementById('derivExpr').value = b.dataset.e;
+          updateDerivExpr(b.dataset.e);
+        }));
+        const bindSl = (id, obj, key, fmt) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            obj[key] = parseFloat(e.target.value);
+            document.getElementById(id + 'Val').textContent = fmt(obj[key]);
+            render();
+          });
+        };
+        bindSl('dX0', state.deriv, 'x0', (v) => v.toFixed(2));
+        bindSl('dH', state.deriv, 'h', (v) => v.toFixed(2));
+        bindSl('mvtA', state.deriv, 'mvtA', (v) => v.toFixed(2));
+        bindSl('mvtB', state.deriv, 'mvtB', (v) => v.toFixed(2));
+        bindSl('newtX0', state.deriv, 'newtX0', (v) => v.toFixed(2));
+        bindSl('newtSteps', state.deriv, 'newtSteps', (v) => String(v));
+        document.getElementById('btnPlayH').addEventListener('click', () => {
+          if (state.deriv.playingH) { state.deriv.playingH = false; document.getElementById('btnPlayH').textContent = '▶ 動畫逼近 h → 0'; }
+          else { if (state.deriv.h <= 0.05) state.deriv.h = 1.8; state.deriv.playingH = true; document.getElementById('btnPlayH').textContent = '⏸ 暫停逼近'; }
+        });
+        document.getElementById('chkShowFp').addEventListener('change', (e) => { state.deriv.showFp = e.target.checked; renderDeriv(); });
+        document.getElementById('chkShowFpp').addEventListener('change', (e) => { state.deriv.showFpp = e.target.checked; renderDeriv(); });
+        document.getElementById('chkShowCrit').addEventListener('change', (e) => { state.deriv.showCrit = e.target.checked; renderDeriv(); });
+
+        // 模組 2
+        const updateIntegExpr = (val) => {
+          state.integ.expr = val;
+          const err = document.getElementById('integErr');
+          try { compiledIntegFn = compileExpr(val); err.classList.add('hidden'); renderInteg(); }
+          catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+        };
+        document.getElementById('integExpr').addEventListener('input', (e) => updateIntegExpr(e.target.value));
+        document.querySelectorAll('.integ-preset').forEach((b) => b.addEventListener('click', () => {
+          document.getElementById('integExpr').value = b.dataset.e;
+          updateIntegExpr(b.dataset.e);
+        }));
+        document.getElementById('integMethod').addEventListener('change', (e) => { state.integ.method = e.target.value; renderInteg(); });
+        bindSl('integN', state.integ, 'n', (v) => String(v));
+        bindSl('integA', state.integ, 'a', (v) => v.toFixed(2));
+        bindSl('integB', state.integ, 'b', (v) => v.toFixed(2));
+        bindSl('ftcX', state.integ, 'ftcX', (v) => v.toFixed(2));
+        document.getElementById('chkShowFtc').addEventListener('change', (e) => { state.integ.showFtc = e.target.checked; renderInteg(); });
+
+        // 模組 3
+        document.querySelectorAll('#seriesSubGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.series.sub = b.dataset.sub;
+          document.querySelectorAll('#seriesSubGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          document.getElementById('seriesTaylorCard').classList.toggle('hidden', b.dataset.sub !== 'taylor');
+          document.getElementById('seriesFourierCard').classList.toggle('hidden', b.dataset.sub !== 'fourier');
+          renderSeries();
+        }));
+        document.getElementById('tayPreset').addEventListener('change', (e) => { state.series.tayPreset = e.target.value; renderSeries(); });
+        bindSl('tayA', state.series, 'tayA', (v) => v.toFixed(2));
+        bindSl('tayN', state.series, 'tayN', (v) => String(v));
+        bindSl('tayProbe', state.series, 'tayProbe', (v) => v.toFixed(2));
+        document.getElementById('fourPreset').addEventListener('change', (e) => { state.series.fourPreset = e.target.value; renderSeries(); });
+        bindSl('fourN', state.series, 'fourN', (v) => String(v));
+        document.getElementById('btnPlayFourier').addEventListener('click', () => {
+          if (state.series.playingFour) { state.series.playingFour = false; document.getElementById('btnPlayFourier').textContent = '▶ 動畫疊加諧波 N = 1 → 40'; }
+          else { if (state.series.fourN >= 40) state.series.fourN = 1; state.series.playingFour = true; document.getElementById('btnPlayFourier').textContent = '⏸ 暫停諧波動畫'; }
+        });
+
+        // 模組 4
+        document.querySelectorAll('#multiViewGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.multi.view = b.dataset.v;
+          document.querySelectorAll('#multiViewGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          renderMulti();
+        }));
+        document.getElementById('multiPreset').addEventListener('change', (e) => { state.multi.preset = e.target.value; state.multi.gradPath = []; renderMulti(); });
+        bindSl('mX0', state.multi, 'x0', (v) => v.toFixed(2));
+        bindSl('mY0', state.multi, 'y0', (v) => v.toFixed(2));
+        bindSl('mTheta', state.multi, 'thetaDeg', (v) => v + '°');
+        document.getElementById('btnGradDesc').addEventListener('click', () => { state.multi.gradPath = [{ x: state.multi.x0, y: state.multi.y0 }]; state.multi.gradDir = -1; });
+        document.getElementById('btnGradAsc').addEventListener('click', () => { state.multi.gradPath = [{ x: state.multi.x0, y: state.multi.y0 }]; state.multi.gradDir = 1; });
+        document.getElementById('btnClearGrad').addEventListener('click', () => { state.multi.gradPath = []; state.multi.gradDir = 0; renderMulti(); });
+
+        // 模組 5
+        document.getElementById('vecPreset').addEventListener('change', (e) => { state.vector.preset = e.target.value; renderVector(); });
+        document.getElementById('btnVecPlay').addEventListener('click', () => {
+          state.vector.playing = !state.vector.playing;
+          document.getElementById('btnVecPlay').textContent = state.vector.playing ? '⏸ 暫停流線粒子' : '▶ 播放流線粒子';
+        });
+        document.querySelectorAll('#vecBgGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.vector.bgMode = b.dataset.bg;
+          document.querySelectorAll('#vecBgGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          renderVector();
+        }));
+        bindSl('vCx', state.vector, 'cx', (v) => v.toFixed(2));
+        bindSl('vCy', state.vector, 'cy', (v) => v.toFixed(2));
+        bindSl('vR', state.vector, 'R', (v) => v.toFixed(2));
+
+        // 全域重設、JSON、PNG/SVG 匯出
+        document.getElementById('btnReset').addEventListener('click', () => {
+          const cur = state.module;
+          state = createDefaultState();
+          state.module = cur;
+          compiledDerivFn = compileExpr(state.deriv.expr);
+          compiledIntegFn = compileExpr(state.integ.expr);
+          render();
+          showToast('已重設所有實驗室參數');
+        });
+
+        const jsonModal = document.getElementById('jsonModal');
+        const jsonTa = document.getElementById('jsonTextarea');
+        const jsonErr = document.getElementById('jsonErr');
+        document.getElementById('btnJson').addEventListener('click', () => {
+          jsonTa.value = JSON.stringify({ module: state.module, data: state[state.module] }, null, 2);
+          jsonErr.classList.add('hidden');
+          jsonModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.add('hidden'));
+        document.getElementById('btnCopyJson').addEventListener('click', () => {
+          jsonTa.select(); document.execCommand('copy');
+          showToast('已複製 JSON 至剪貼簿');
+        });
+        document.getElementById('btnApplyJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(jsonTa.value);
+            if (!parsed.module || !state[parsed.module] || !parsed.data) throw new Error('JSON 格式不符');
+            state[parsed.module] = { ...state[parsed.module], ...parsed.data };
+            if (parsed.module === 'deriv') compiledDerivFn = compileExpr(state.deriv.expr);
+            if (parsed.module === 'integ') compiledIntegFn = compileExpr(state.integ.expr);
+            jsonModal.classList.add('hidden');
+            switchModule(parsed.module);
+            showToast('已還原微積分狀態');
+          } catch (err) {
+            jsonErr.textContent = `解析失敗：${err.message}`;
+            jsonErr.classList.remove('hidden');
+          }
+        });
+
+        const expModal = document.getElementById('exportModal');
+        document.getElementById('btnExport').addEventListener('click', () => expModal.classList.remove('hidden'));
+        document.getElementById('btnCloseExport').addEventListener('click', () => expModal.classList.add('hidden'));
+        document.getElementById('btnDownloadPng').addEventListener('click', () => {
+          const bg = document.querySelector('input[name="expBg"]:checked').value;
+          render(bg === 'paper' ? COLORS.paper : 'transparent');
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `calculus-atelier-${state.module}-${Date.now()}.png`;
+          a.click();
+          render();
+          expModal.classList.add('hidden');
+          showToast('已匯出高解析 PNG');
+        });
+        document.getElementById('btnDownloadSvg').addEventListener('click', () => {
+          const bg = document.querySelector('input[name="expBg"]:checked').value;
+          render(bg === 'paper' ? COLORS.paper : 'transparent');
+          const dataUrl = canvas.toDataURL('image/png');
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><image href="${dataUrl}" width="100%" height="100%"/></svg>`;
+          const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = `calculus-atelier-${state.module}-${Date.now()}.svg`; a.click();
+          URL.revokeObjectURL(url);
+          render();
+          expModal.classList.add('hidden');
+          showToast('已匯出 SVG 檔案');
+        });
+
+        window.addEventListener('resize', () => { resizeCanvas(); render(); });
+      }
+
+      // 啟動初始化
+      window.addEventListener('load', () => {
+        bindEvents();
+        resizeCanvas();
+        switchModule('deriv');
+        requestAnimationFrame(animLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

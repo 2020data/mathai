@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>幾何實驗室 · Geometry Atelier</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC, Playfair Display, Noto Sans TC, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F6F4EF',
+            ivory: '#FAF8F4',
+            ink: '#1C1B19',
+            muted: '#635E56',
+            hairline: '#DDD7CC',
+            hermes: '#F37021',
+            hermesDark: '#D65C13',
+            prussian: '#1F4E79',
+            forest: '#2E6B4E',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', '"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F4EF;
+      color: #1C1B19;
+      font-family: "Noto Sans TC", system-ui, sans-serif;
+    }
+
+    /* 細緻學術捲軸 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #EFECE5; }
+    ::-webkit-scrollbar-thumb { background: #C8C1B4; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9E978B; }
+
+    /* 典藏範圍滑桿 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #DDD7CC;
+      height: 3px;
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #F37021;
+      border: 2px solid #F6F4EF;
+      box-shadow: 0 1px 3px rgba(28, 27, 25, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-paper text-ink selection:bg-hermes/20 selection:text-ink">
+
+  <!-- ==================== 頂部極簡工具列 ==================== -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b border-hairline">
+    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌識別 -->
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-ink text-paper flex items-center justify-center font-serif font-bold text-base tracking-tight select-none">
+          幾
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-base sm:text-lg leading-tight tracking-wide text-ink">
+            幾何實驗室 <span class="text-hermes font-normal">·</span>
+            <span class="font-normal text-xs sm:text-sm tracking-widest text-muted uppercase">Geometry Atelier</span>
+          </h1>
+          <p class="text-[11px] font-mono text-muted hidden sm:block">EUCLIDEAN, CONICS, TRANSFORMATIONS &amp; HYPERBOLIC GEOMETRY</p>
+        </div>
+      </div>
+
+      <!-- 四大實驗室模式頁籤 -->
+      <nav id="moduleTabs" class="flex items-center bg-ivory p-1 rounded border border-hairline overflow-x-auto max-w-full" role="tablist">
+        <button data-mod="euclidean" class="mod-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-colors bg-ink text-paper">
+          1. 歐氏尺規與定理
+        </button>
+        <button data-mod="conics" class="mod-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-colors text-muted hover:text-ink">
+          2. 圓錐曲線與光學
+        </button>
+        <button data-mod="transform" class="mod-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-colors text-muted hover:text-ink">
+          3. 變換與圓反演
+        </button>
+        <button data-mod="poincare" class="mod-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-colors text-muted hover:text-ink">
+          4. 龐加萊圓盤
+        </button>
+      </nav>
+
+      <!-- 右側全域功能 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnResetModule" title="重置當前模組" class="px-2.5 py-1.5 rounded border border-hairline bg-white hover:border-ink text-xs font-medium transition-colors">
+          重置
+        </button>
+        <button id="btnOpenJson" title="複製或載入 JSON 狀態" class="px-2.5 py-1.5 rounded border border-hairline bg-white hover:border-ink text-xs font-medium transition-colors">
+          JSON
+        </button>
+        <button id="btnExportSvg" title="匯出向量 SVG" class="px-2.5 py-1.5 rounded border border-hairline bg-white hover:border-prussian hover:text-prussian text-xs font-medium transition-colors">
+          SVG
+        </button>
+        <button id="btnOpenPng" title="匯出高解析 PNG" class="px-3 py-1.5 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium transition-colors shadow-sm">
+          匯出 PNG
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主要雙欄工作區 ==================== -->
+  <main class="flex-1 flex flex-col lg:flex-row max-w-[1920px] w-full mx-auto overflow-hidden">
+
+    <!-- 左欄：參數與定理驗證面板 (~360px) -->
+    <aside class="w-full lg:w-[360px] xl:w-[390px] border-b lg:border-b-0 lg:border-r border-hairline bg-ivory flex flex-col lg:h-[calc(100vh-61px)]">
+      <div class="px-5 py-3 border-b border-hairline bg-paper/70 flex items-center justify-between">
+        <h2 id="panelHeading" class="font-serif font-semibold text-sm tracking-wide text-ink">
+          歐氏尺規與經典定理
+        </h2>
+        <span id="panelTag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-hairline text-muted">
+          EUCLIDEAN
+        </span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+        <!-- ==================== 模組 1：歐氏尺規與經典定理 ==================== -->
+        <section id="panel-euclidean" class="mod-panel space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5">經典定理即時驗證預設</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-preset="euler" class="euc-preset px-2.5 py-2 text-left rounded border border-hermes bg-white text-xs font-medium text-ink">
+                <div>五心與歐拉線</div>
+                <div class="text-[10px] font-mono text-muted">Euler Line</div>
+              </button>
+              <button data-preset="morley" class="euc-preset px-2.5 py-2 text-left rounded border border-hairline bg-white hover:border-hermes text-xs font-medium text-ink">
+                <div>莫雷角三等分</div>
+                <div class="text-[10px] font-mono text-muted">Morley's Thm</div>
+              </button>
+              <button data-preset="napoleon" class="euc-preset px-2.5 py-2 text-left rounded border border-hairline bg-white hover:border-hermes text-xs font-medium text-ink">
+                <div>拿破崙定理</div>
+                <div class="text-[10px] font-mono text-muted">Napoleon's Thm</div>
+              </button>
+              <button data-preset="ptolemy" class="euc-preset px-2.5 py-2 text-left rounded border border-hairline bg-white hover:border-hermes text-xs font-medium text-ink">
+                <div>托勒密定理</div>
+                <div class="text-[10px] font-mono text-muted">Ptolemy's Thm</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 歐拉線開關選項 -->
+          <div id="eulerToggles" class="p-3 rounded bg-white border border-hairline space-y-2">
+            <div class="text-xs font-serif font-semibold text-ink">五心與輔助圓顯示</div>
+            <div class="grid grid-cols-2 gap-1.5 text-xs">
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="chkEulerG" type="checkbox" checked class="accent-hermes" /><span>重心 G</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="chkEulerO" type="checkbox" checked class="accent-hermes" /><span>外心 O</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="chkEulerH" type="checkbox" checked class="accent-hermes" /><span>垂心 H</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="chkEulerI" type="checkbox" checked class="accent-hermes" /><span>內心 I</span></label>
+              <label class="flex items-center gap-1.5 cursor-pointer col-span-2"><input id="chkEulerN9" type="checkbox" checked class="accent-forest" /><span>九點圓 (Nine-Point Circle)</span></label>
+            </div>
+          </div>
+
+          <!-- 互動尺規工具 -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-medium text-muted">自由尺規作圖工具</label>
+              <button id="btnClearUserEuc" class="text-[11px] text-muted hover:text-hermes">清除自繪圖元</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <button data-tool="select" class="euc-tool py-1.5 px-2 rounded bg-ink text-paper font-medium">選取/拖曳</button>
+              <button data-tool="point" class="euc-tool py-1.5 px-2 rounded border border-hairline bg-white hover:border-hermes">點 (Point)</button>
+              <button data-tool="segment" class="euc-tool py-1.5 px-2 rounded border border-hairline bg-white hover:border-hermes">線段</button>
+              <button data-tool="line" class="euc-tool py-1.5 px-2 rounded border border-hairline bg-white hover:border-hermes">直線</button>
+              <button data-tool="circle" class="euc-tool py-1.5 px-2 rounded border border-hairline bg-white hover:border-hermes">圓 (心+周)</button>
+              <button data-tool="midpoint" class="euc-tool py-1.5 px-2 rounded border border-hairline bg-white hover:border-hermes">中點</button>
+              <button data-tool="perpBisector" class="euc-tool py-1.5 px-2 rounded border border-hairline bg-white hover:border-hermes">中垂線</button>
+              <button data-tool="angleBisector" class="euc-tool py-1.5 px-2 rounded border border-hairline bg-white hover:border-hermes">角平分線</button>
+              <button data-tool="measure" class="euc-tool py-1.5 px-2 rounded border border-hairline bg-white hover:border-hermes">量測距離</button>
+            </div>
+            <p id="eucToolHint" class="text-[11px] text-muted mt-1.5">拖曳任意紅橘色/炭墨頂點，即時觀察定理不變量。</p>
+          </div>
+
+          <!-- 定理即時數值驗證卡片 -->
+          <div class="p-3.5 rounded bg-white border border-hairline space-y-2">
+            <div class="flex items-center justify-between border-b border-hairline pb-1.5">
+              <span class="font-serif font-semibold text-xs text-ink">定理即時驗證 (Live Verification)</span>
+              <span class="text-[10px] font-mono text-forest font-semibold">EXACT</span>
+            </div>
+            <div id="eucVerificationBox" class="font-mono text-[11px] text-ink space-y-1.5 leading-relaxed"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 2：解析幾何與圓錐曲線 ==================== -->
+        <section id="panel-conics" class="mod-panel hidden space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5">圓錐曲線類型</label>
+            <div class="grid grid-cols-3 gap-1.5 bg-paper p-1 rounded border border-hairline text-xs">
+              <button data-conic="ellipse" class="conic-type py-1.5 rounded bg-ink text-paper font-medium">橢圓</button>
+              <button data-conic="hyperbola" class="conic-type py-1.5 rounded text-muted hover:text-ink font-medium">雙曲線</button>
+              <button data-conic="parabola" class="conic-type py-1.5 rounded text-muted hover:text-ink font-medium">拋物線</button>
+            </div>
+          </div>
+
+          <!-- 參數滑桿 -->
+          <div class="p-3.5 rounded bg-white border border-hairline space-y-3">
+            <div id="conicRowA">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted">半長軸 / 實軸 a</span>
+                <span id="conicAVal" class="font-mono font-semibold text-hermes">4.00</span>
+              </div>
+              <input id="conicA" type="range" min="1.2" max="6.5" step="0.1" value="4.0" class="w-full" />
+            </div>
+            <div id="conicRowB">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted">半短軸 / 虛軸 b</span>
+                <span id="conicBVal" class="font-mono font-semibold text-hermes">2.60</span>
+              </div>
+              <input id="conicB" type="range" min="1.0" max="5.5" step="0.1" value="2.6" class="w-full" />
+            </div>
+            <div id="conicRowP" class="hidden">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted">焦距參數 p (y² = 4px)</span>
+                <span id="conicPVal" class="font-mono font-semibold text-hermes">1.80</span>
+              </div>
+              <input id="conicP" type="range" min="0.5" max="4.0" step="0.1" value="1.8" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted">旋轉角 θ (°)</span>
+                <span id="conicThetaVal" class="font-mono font-semibold text-ink">15°</span>
+              </div>
+              <input id="conicTheta" type="range" min="-180" max="180" step="1" value="15" class="w-full" />
+            </div>
+          </div>
+
+          <!-- 光學反射性質模擬 -->
+          <div class="p-3.5 rounded bg-white border border-hairline space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-serif font-semibold text-xs text-ink">光學反射性質模擬 (Optics)</span>
+              <label class="flex items-center gap-1.5 text-xs cursor-pointer">
+                <input id="chkConicPulse" type="checkbox" checked class="accent-hermes" />
+                <span>光點動畫</span>
+              </label>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted">發射角 / 入射位置</span>
+                <span id="conicRayVal" class="font-mono font-semibold text-prussian">48°</span>
+              </div>
+              <input id="conicRayAngle" type="range" min="5" max="355" step="1" value="48" class="w-full" />
+            </div>
+            <p class="text-[11px] text-muted leading-relaxed">
+              畫布上可直接拖曳焦點 F₁/F₂ 或頂點；虛線為切線與法線，橘線為入射與反射光線。
+            </p>
+          </div>
+
+          <!-- 方程式與不變量卡片 -->
+          <div class="p-3.5 rounded bg-white border border-hairline space-y-2">
+            <div class="font-serif font-semibold text-xs text-ink border-b border-hairline pb-1.5">解析方程式與不變量</div>
+            <div id="conicInfoBox" class="font-mono text-[11px] text-ink space-y-1.5 leading-relaxed break-words"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 3：變換幾何與圓反演 ==================== -->
+        <section id="panel-transform" class="mod-panel hidden space-y-4">
+          <div class="grid grid-cols-2 gap-1.5 bg-paper p-1 rounded border border-hairline text-xs">
+            <button data-sub="affine" class="tf-sub py-1.5 rounded bg-ink text-paper font-medium">2D 仿射與線性變換</button>
+            <button data-sub="inversion" class="tf-sub py-1.5 rounded text-muted hover:text-ink font-medium">圓反演 (Inversion)</button>
+          </div>
+
+          <!-- 子模式 A：2D 仿射變換 -->
+          <div id="sub-affine" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-muted mb-1.5">原始圖形 (可於畫布拖曳頂點)</label>
+              <div class="grid grid-cols-4 gap-1.5 text-xs">
+                <button data-shape="arrow" class="tf-shape py-1.5 rounded border border-hermes bg-white font-medium">箭頭</button>
+                <button data-shape="lshape" class="tf-shape py-1.5 rounded border border-hairline bg-white hover:border-hermes">L 形</button>
+                <button data-shape="square" class="tf-shape py-1.5 rounded border border-hairline bg-white hover:border-hermes">正方形</button>
+                <button data-shape="triangle" class="tf-shape py-1.5 rounded border border-hairline bg-white hover:border-hermes">三角形</button>
+              </div>
+            </div>
+
+            <!-- 2x2 矩陣與平移向量 -->
+            <div class="p-3.5 rounded bg-white border border-hairline space-y-3">
+              <div class="text-xs font-serif font-semibold text-ink">變換矩陣 M 與平移向量 t</div>
+              <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+                <div><label class="text-[10px] text-muted">a (m₁₁)</label><input id="matA" type="number" step="0.1" value="1.2" class="w-full px-2 py-1 border border-hairline rounded" /></div>
+                <div><label class="text-[10px] text-muted">b (m₁₂)</label><input id="matB" type="number" step="0.1" value="0.5" class="w-full px-2 py-1 border border-hairline rounded" /></div>
+                <div><label class="text-[10px] text-muted">c (m₂₁)</label><input id="matC" type="number" step="0.1" value="-0.3" class="w-full px-2 py-1 border border-hairline rounded" /></div>
+                <div><label class="text-[10px] text-muted">d (m₂₂)</label><input id="matD" type="number" step="0.1" value="1.1" class="w-full px-2 py-1 border border-hairline rounded" /></div>
+                <div><label class="text-[10px] text-muted">tₓ (平移 X)</label><input id="matTx" type="number" step="0.2" value="0" class="w-full px-2 py-1 border border-hairline rounded" /></div>
+                <div><label class="text-[10px] text-muted">tᵧ (平移 Y)</label><input id="matTy" type="number" step="0.2" value="0" class="w-full px-2 py-1 border border-hairline rounded" /></div>
+              </div>
+
+              <!-- 快速矩陣預設 -->
+              <div class="grid grid-cols-5 gap-1 text-[11px]">
+                <button data-mp="rotate" class="mat-preset py-1 rounded border border-hairline bg-paper hover:border-hermes">旋轉</button>
+                <button data-mp="reflect" class="mat-preset py-1 rounded border border-hairline bg-paper hover:border-hermes">鏡射</button>
+                <button data-mp="shear" class="mat-preset py-1 rounded border border-hairline bg-paper hover:border-hermes">錯切</button>
+                <button data-mp="scale" class="mat-preset py-1 rounded border border-hairline bg-paper hover:border-hermes">縮放</button>
+                <button data-mp="project" class="mat-preset py-1 rounded border border-hairline bg-paper hover:border-hermes">投影</button>
+              </div>
+
+              <!-- 連續變形插值動畫 -->
+              <div class="pt-1 border-t border-hairline space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-muted">插值進度 t</span>
+                  <span id="tfAnimVal" class="font-mono font-semibold text-hermes">100%</span>
+                </div>
+                <input id="tfAnimSlider" type="range" min="0" max="1" step="0.01" value="1" class="w-full" />
+                <button id="btnTfPlay" class="w-full py-1.5 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium">
+                  ▶ 播放連續變形 (0% → 100%)
+                </button>
+              </div>
+            </div>
+
+            <!-- 行列式與特徵分析 -->
+            <div class="p-3.5 rounded bg-white border border-hairline space-y-1.5">
+              <div class="font-serif font-semibold text-xs text-ink border-b border-hairline pb-1">線性代數性質</div>
+              <div id="tfInfoBox" class="font-mono text-[11px] text-ink space-y-1 leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- 子模式 B：圓反演 -->
+          <div id="sub-inversion" class="hidden space-y-4">
+            <div class="p-3.5 rounded bg-white border border-hairline space-y-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-muted">反演圓半徑 R</span>
+                  <span id="invRVal" class="font-mono font-semibold text-hermes">3.00</span>
+                </div>
+                <input id="invRadius" type="range" min="1.2" max="5.0" step="0.1" value="3.0" class="w-full" />
+              </div>
+              <p class="text-[11px] text-muted leading-relaxed">
+                在畫布上拖曳點 <strong class="text-ink">P</strong>、直線端點 <strong class="text-ink">L₁, L₂</strong> 或圓心 <strong class="text-ink">C</strong> 與圓周點 <strong class="text-ink">Cᵣ</strong>，即時觀察反演像（普魯士藍）。
+              </p>
+            </div>
+            <div class="p-3.5 rounded bg-white border border-hairline space-y-1.5">
+              <div class="font-serif font-semibold text-xs text-ink border-b border-hairline pb-1">圓反演即時驗證</div>
+              <div id="invInfoBox" class="font-mono text-[11px] text-ink space-y-1.5 leading-relaxed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 4：非歐幾何：龐加萊圓盤 ==================== -->
+        <section id="panel-poincare" class="mod-panel hidden space-y-4">
+          <div class="p-3.5 rounded bg-white border border-hairline space-y-2.5">
+            <div class="text-xs font-serif font-semibold text-ink">龐加萊圓盤操作</div>
+            <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <input id="chkPoincareGrid" type="checkbox" checked class="accent-hermes" />
+              <span>顯示雙曲等距同心圓格線</span>
+            </label>
+            <div class="grid grid-cols-2 gap-1.5 text-xs pt-1">
+              <button id="btnPoincareDrag" class="py-1.5 rounded bg-ink text-paper font-medium">拖曳頂點</button>
+              <button id="btnPoincareAdd" class="py-1.5 rounded border border-hairline bg-paper hover:border-hermes">點擊新增點/測地線</button>
+            </div>
+            <button id="btnPoincareClearExtra" class="w-full py-1 rounded border border-hairline bg-paper hover:border-hermes text-[11px] text-muted">
+              清除額外測地線
+            </button>
+          </div>
+
+          <!-- 雙曲量測與高斯-博內定理 -->
+          <div class="p-3.5 rounded bg-white border border-hairline space-y-2">
+            <div class="flex items-center justify-between border-b border-hairline pb-1.5">
+              <span class="font-serif font-semibold text-xs text-ink">雙曲三角形量測 (Gauss–Bonnet)</span>
+              <span class="text-[10px] font-mono text-prussian">K = -1</span>
+            </div>
+            <div id="poincareInfoBox" class="font-mono text-[11px] text-ink space-y-1.5 leading-relaxed"></div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- 右欄：全幅互動式建築繪圖網格畫布 -->
+    <section class="flex-1 flex flex-col min-h-[540px] lg:h-[calc(100vh-61px)] bg-paper relative">
+      <!-- 畫布頂部狀態與顯示控制列 -->
+      <div class="px-4 py-2 border-b border-hairline bg-ivory/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-3 font-mono text-muted">
+          <span id="canvasStatusTitle" class="text-ink font-semibold">三角形五心與歐拉線</span>
+          <span class="text-hairline">|</span>
+          <span id="canvasStatusHint">拖曳 A, B, C 觀察歐拉線不變量</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <label class="flex items-center gap-1 cursor-pointer select-none">
+            <input id="chkSnapGrid" type="checkbox" class="accent-hermes" />
+            <span class="text-muted">格點吸附</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer select-none">
+            <input id="chkShowGrid" type="checkbox" checked class="accent-hermes" />
+            <span class="text-muted">網格/軸</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer select-none">
+            <input id="chkShowLabels" type="checkbox" checked class="accent-hermes" />
+            <span class="text-muted">標籤</span>
+          </label>
+          <div class="flex items-center gap-1">
+            <button id="btnZoomIn" class="px-2 py-0.5 rounded border border-hairline bg-white hover:border-ink font-mono">+</button>
+            <button id="btnZoomOut" class="px-2 py-0.5 rounded border border-hairline bg-white hover:border-ink font-mono">−</button>
+            <button id="btnCenter" class="px-2 py-0.5 rounded border border-hairline bg-white hover:border-hermes hover:text-hermes">置中</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主畫布容器 -->
+      <div id="canvasWrapper" class="flex-1 relative overflow-hidden bg-paper select-none">
+        <canvas id="geoCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+      </div>
+
+      <!-- 底部即時數據監測列 -->
+      <div class="px-4 py-2 border-t border-hairline bg-ivory flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted">
+        <div class="flex items-center gap-4">
+          <span>游標座標: <strong id="telCursor" class="text-ink">(0.00, 0.00)</strong></span>
+          <span>視角縮放: <strong id="telZoom" class="text-ink">100%</strong></span>
+        </div>
+        <div id="telSummary" class="text-ink">HG / GO = 2.0000</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== JSON 分享 / 載入彈窗 ==================== -->
+  <div id="jsonModal" class="hidden fixed inset-0 z-50 bg-ink/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-paper border border-hairline rounded-lg shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-hairline bg-ivory flex items-center justify-between">
+        <h3 class="font-serif font-semibold text-base text-ink">分享或還原幾何狀態 (JSON)</h3>
+        <button id="btnCloseJson" class="text-muted hover:text-ink text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-muted">複製下方 JSON 即可分享當前幾何配置；或貼上 JSON 並點擊「套用狀態」。</p>
+        <textarea id="jsonTextarea" rows="10" class="w-full p-3 text-xs font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes"></textarea>
+        <div id="jsonError" class="hidden text-xs font-mono text-red-700"></div>
+        <div class="flex justify-end gap-2">
+          <button id="btnCopyJson" class="px-3.5 py-1.5 rounded border border-hairline bg-white hover:border-ink text-xs font-medium">複製 JSON</button>
+          <button id="btnApplyJson" class="px-3.5 py-1.5 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium">套用狀態</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 匯出 PNG 彈窗 ==================== -->
+  <div id="pngModal" class="hidden fixed inset-0 z-50 bg-ink/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-paper border border-hairline rounded-lg shadow-xl max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-hairline bg-ivory flex items-center justify-between">
+        <h3 class="font-serif font-semibold text-base text-ink">匯出高解析 PNG</h3>
+        <button id="btnClosePng" class="text-muted hover:text-ink text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2.5 rounded border border-hairline bg-white cursor-pointer">
+            <input type="radio" name="pngBg" value="paper" checked class="accent-hermes" />
+            <span class="text-xs">米白紙底</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded border border-hairline bg-white cursor-pointer">
+            <input type="radio" name="pngBg" value="transparent" class="accent-hermes" />
+            <span class="text-xs">透明背景</span>
+          </label>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="btnCancelPng" class="px-3.5 py-1.5 rounded border border-hairline bg-white text-xs">取消</button>
+          <button id="btnConfirmPng" class="px-4 py-1.5 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium">立即下載</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 吐司提示 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-ink text-paper text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    /**
+     * 幾何實驗室 · Geometry Atelier
+     * 完整單頁互動幾何引擎：支援四大核心模組、高 DPI 渲染與即時 SVG 記錄匯出
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 全域狀態定義
+      // =========================================================================
+      const COLORS = {
+        paper: '#F6F4EF',
+        ink: '#1C1B19',
+        muted: '#635E56',
+        hairline: '#DDD7CC',
+        hermes: '#F37021',
+        prussian: '#1F4E79',
+        forest: '#2E6B4E',
+      };
+
+      const state = {
+        module: 'euclidean', // 'euclidean' | 'conics' | 'transform' | 'poincare'
+        showGrid: true,
+        showLabels: true,
+        snapGrid: false,
+        view: {
+          panX: 0,
+          panY: 0,
+          scale: 56, // 1 數學單位 = 56px
+        },
+        // 模組 1：歐氏幾何
+        euclidean: {
+          preset: 'euler', // 'euler' | 'morley' | 'napoleon' | 'ptolemy'
+          tool: 'select',
+          pts: {
+            A: { x: -3.2, y: -1.8 },
+            B: { x: 3.6, y: -1.6 },
+            C: { x: 0.9, y: 2.9 },
+            D: { x: -2.4, y: 2.0 }, // 托勒密定理第 4 點
+          },
+          ptolemyR: 3.2,
+          eulerOpts: { G: true, O: true, H: true, I: true, N9: true },
+          userPoints: [], // { x, y, label }
+          userShapes: [], // { type, p1, p2, p3 }
+          pendingPts: [],
+        },
+        // 模組 2：圓錐曲線與光學
+        conics: {
+          type: 'ellipse', // 'ellipse' | 'hyperbola' | 'parabola'
+          a: 4.0,
+          b: 2.6,
+          p: 1.8,
+          thetaDeg: 15,
+          rayAngleDeg: 48,
+          animatePulse: true,
+          pulseT: 0,
+        },
+        // 模組 3：變換幾何與圓反演
+        transform: {
+          sub: 'affine', // 'affine' | 'inversion'
+          shapeType: 'arrow',
+          vertices: [
+            { x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: -0.6 },
+            { x: 3.2, y: 0.5 }, { x: 2, y: 1.6 }, { x: 2, y: 1 }, { x: 0, y: 1 }
+          ],
+          matrix: { a: 1.2, b: 0.5, c: -0.3, d: 1.1, tx: 0, ty: 0 },
+          animT: 1.0,
+          animating: false,
+          // 圓反演物件
+          invR: 3.0,
+          invP: { x: 4.4, y: 1.6 },
+          invL1: { x: -4.2, y: 2.2 },
+          invL2: { x: 3.5, y: 3.4 },
+          invC: { x: -2.1, y: -1.5 },
+          invCr: { x: -0.6, y: -1.5 },
+        },
+        // 模組 4：龐加萊圓盤
+        poincare: {
+          showGrid: true,
+          mode: 'drag', // 'drag' | 'add'
+          A: { x: -0.52, y: -0.28 },
+          B: { x: 0.56, y: -0.22 },
+          C: { x: 0.08, y: 0.62 },
+          extraPts: [],
+          extraGeodesics: [], // [idx1, idx2]
+          pendingIdx: -1,
+        },
+      };
+
+      const canvas = document.getElementById('geoCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvasWrapper');
+
+      // Toast 工具
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      // =========================================================================
+      // 2. 數學幾何核心工具
+      // =========================================================================
+      const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+      const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+      const sub = (p, q) => ({ x: p.x - q.x, y: p.y - q.y });
+      const add = (p, q) => ({ x: p.x + q.x, y: p.y + q.y });
+      const scalePt = (p, s) => ({ x: p.x * s, y: p.y * s });
+      const dot = (u, v) => u.x * v.x + u.y * v.y;
+      const cross = (u, v) => u.x * v.y - u.y * v.x;
+      const rot = (p, rad) => ({
+        x: p.x * Math.cos(rad) - p.y * Math.sin(rad),
+        y: p.x * Math.sin(rad) + p.y * Math.cos(rad),
+      });
+
+      function lineIntersection(p1, p2, p3, p4) {
+        const d1 = sub(p2, p1);
+        const d2 = sub(p4, p3);
+        const denom = cross(d1, d2);
+        if (Math.abs(denom) < 1e-10) return null;
+        const t = cross(sub(p3, p1), d2) / denom;
+        return { x: p1.x + t * d1.x, y: p1.y + t * d1.y };
+      }
+
+      function circumcenter(A, B, C) {
+        const d = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+        if (Math.abs(d) < 1e-9) return mid(A, B);
+        const a2 = A.x * A.x + A.y * A.y;
+        const b2 = B.x * B.x + B.y * B.y;
+        const c2 = C.x * C.x + C.y * C.y;
+        return {
+          x: (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / d,
+          y: (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / d,
+        };
+      }
+
+      function orthocenter(A, B, C, O) {
+        // H = A + B + C - 2O
+        return { x: A.x + B.x + C.x - 2 * O.x, y: A.y + B.y + C.y - 2 * O.y };
+      }
+
+      function incenter(A, B, C) {
+        const a = dist(B, C), b = dist(C, A), c = dist(A, B);
+        const sum = a + b + c || 1;
+        return {
+          x: (a * A.x + b * B.x + c * C.x) / sum,
+          y: (a * A.y + b * B.y + c * C.y) / sum,
+        };
+      }
+
+      function angleAt(P, A, B) {
+        const u = sub(A, P), v = sub(B, P);
+        const denom = Math.hypot(u.x, u.y) * Math.hypot(v.x, v.y) || 1;
+        return Math.acos(Math.max(-1, Math.min(1, dot(u, v) / denom)));
+      }
+
+      // 座標轉換
+      function w2s(p) {
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        return {
+          x: w / 2 + state.view.panX + p.x * state.view.scale,
+          y: h / 2 + state.view.panY - p.y * state.view.scale,
+        };
+      }
+
+      function s2w(sx, sy) {
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        let x = (sx - w / 2 - state.view.panX) / state.view.scale;
+        let y = (h / 2 + state.view.panY - sy) / state.view.scale;
+        if (state.snapGrid && state.module !== 'poincare') {
+          x = Math.round(x * 2) / 2;
+          y = Math.round(y * 2) / 2;
+        }
+        return { x, y };
+      }
+
+      // =========================================================================
+      // 3. 雙重渲染器（Canvas 2D + SVG 紀錄器）
+      // =========================================================================
+      let svgRecorder = null; // 匯出 SVG 時啟用
+
+      function drawLineWorld(p1, p2, color = COLORS.ink, width = 1.6, dash = []) {
+        const a = w2s(p1), b = w2s(p2);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+        ctx.restore();
+        if (svgRecorder) {
+          const dAttr = dash.length ? ` stroke-dasharray="${dash.join(',')}"` : '';
+          svgRecorder.push(`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${color}" stroke-width="${width}"${dAttr}/>`);
+        }
+      }
+
+      function drawInfiniteLine(p1, p2, color, width = 1.2, dash = []) {
+        const d = sub(p2, p1);
+        const len = Math.hypot(d.x, d.y);
+        if (len < 1e-9) return;
+        const u = scalePt(d, 40 / len);
+        drawLineWorld(sub(p1, u), add(p1, u), color, width, dash);
+      }
+
+      function drawCircleWorld(center, r, color = COLORS.ink, width = 1.5, dash = [], fill = null) {
+        const c = w2s(center);
+        const sr = r * state.view.scale;
+        if (!Number.isFinite(sr) || sr <= 0 || sr > 50000) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, sr, 0, Math.PI * 2);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.stroke();
+        ctx.restore();
+        if (svgRecorder) {
+          const dAttr = dash.length ? ` stroke-dasharray="${dash.join(',')}"` : '';
+          svgRecorder.push(`<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${sr.toFixed(1)}" fill="${fill || 'none'}" stroke="${color}" stroke-width="${width}"${dAttr}/>`);
+        }
+      }
+
+      function drawPolygonWorld(pts, stroke = COLORS.ink, width = 1.8, fill = null) {
+        if (pts.length < 2) return;
+        const spts = pts.map(w2s);
+        ctx.save();
+        ctx.beginPath();
+        spts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        ctx.stroke();
+        ctx.restore();
+        if (svgRecorder) {
+          const pStr = spts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          svgRecorder.push(`<polygon points="${pStr}" fill="${fill || 'none'}" stroke="${stroke}" stroke-width="${width}"/>`);
+        }
+      }
+
+      function drawPointWorld(p, label = '', color = COLORS.ink, radius = 5.5, draggable = false) {
+        const s = w2s(p);
+        ctx.save();
+        if (draggable) {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, radius + 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(243, 112, 33, 0.14)';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = '#FAF8F4';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        if (state.showLabels && label) {
+          ctx.font = '600 12px "JetBrains Mono", monospace';
+          ctx.fillStyle = color === COLORS.hermes ? COLORS.hermes : COLORS.ink;
+          ctx.fillText(label, s.x + radius + 5, s.y - radius - 2);
+        }
+        ctx.restore();
+        if (svgRecorder) {
+          svgRecorder.push(`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${radius}" fill="${color}" stroke="#FAF8F4" stroke-width="1.5"/>`);
+          if (state.showLabels && label) {
+            svgRecorder.push(`<text x="${(s.x + radius + 5).toFixed(1)}" y="${(s.y - radius - 2).toFixed(1)}" font-family="monospace" font-size="12" font-weight="600" fill="${color}">${label}</text>`);
+          }
+        }
+      }
+
+      function drawArrowWorld(p1, p2, color = COLORS.forest, width = 2.2) {
+        drawLineWorld(p1, p2, color, width);
+        const a = w2s(p1), b = w2s(p2);
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
+        const hl = 9;
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.x - hl * Math.cos(ang - 0.45), b.y - hl * Math.sin(ang - 0.45));
+        ctx.lineTo(b.x - hl * Math.cos(ang + 0.45), b.y - hl * Math.sin(ang + 0.45));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGridAndAxes() {
+        if (!state.showGrid) return;
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        const tl = s2w(0, 0);
+        const br = s2w(w, h);
+        const minX = Math.floor(tl.x) - 1;
+        const maxX = Math.ceil(br.x) + 1;
+        const minY = Math.floor(br.y) - 1;
+        const maxY = Math.ceil(tl.y) + 1;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(221, 215, 204, 0.72)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = minX; x <= maxX; x++) {
+          const sx = w2s({ x, y: 0 }).x;
+          ctx.moveTo(sx, 0); ctx.lineTo(sx, h);
+        }
+        for (let y = minY; y <= maxY; y++) {
+          const sy = w2s({ x: 0, y }).y;
+          ctx.moveTo(0, sy); ctx.lineTo(w, sy);
+        }
+        ctx.stroke();
+
+        // 座標軸
+        const o = w2s({ x: 0, y: 0 });
+        ctx.strokeStyle = 'rgba(99, 94, 86, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, o.y); ctx.lineTo(w, o.y);
+        ctx.moveTo(o.x, 0); ctx.lineTo(o.x, h);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. 模組 1：歐氏尺規與經典定理
+      // =========================================================================
+      function renderEuclidean() {
+        drawGridAndAxes();
+        const { preset, pts, eulerOpts, userPoints, userShapes } = state.euclidean;
+        const { A, B, C, D } = pts;
+        const box = document.getElementById('eucVerificationBox');
+        const tel = document.getElementById('telSummary');
+
+        if (preset === 'euler') {
+          drawPolygonWorld([A, B, C], COLORS.ink, 2.0, 'rgba(28, 27, 25, 0.03)');
+          const G = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+          const O = circumcenter(A, B, C);
+          const H = orthocenter(A, B, C, O);
+          const I = incenter(A, B, C);
+          const R = dist(O, A);
+          const N9 = mid(O, H);
+
+          if (eulerOpts.O) {
+            drawCircleWorld(O, R, 'rgba(31, 78, 121, 0.35)', 1.2, [5, 4]);
+          }
+          if (eulerOpts.N9) {
+            drawCircleWorld(N9, R / 2, COLORS.forest, 1.3, [4, 3]);
+            drawPointWorld(N9, 'N₉', COLORS.forest, 4);
+          }
+          // 歐拉線 (愛馬仕橘高亮)
+          if (dist(O, H) > 1e-4) {
+            drawInfiniteLine(O, H, COLORS.hermes, 2.2);
+          }
+          if (eulerOpts.G) drawPointWorld(G, 'G', COLORS.hermes, 5);
+          if (eulerOpts.O) drawPointWorld(O, 'O', COLORS.prussian, 5);
+          if (eulerOpts.H) drawPointWorld(H, 'H', COLORS.hermes, 5);
+          if (eulerOpts.I) drawPointWorld(I, 'I', COLORS.forest, 5);
+
+          drawPointWorld(A, 'A', COLORS.ink, 6, true);
+          drawPointWorld(B, 'B', COLORS.ink, 6, true);
+          drawPointWorld(C, 'C', COLORS.ink, 6, true);
+
+          const dHG = dist(H, G);
+          const dGO = dist(G, O);
+          const ratio = dGO > 1e-6 ? dHG / dGO : 2.0;
+          const colErr = Math.abs(cross(sub(G, O), sub(H, O)));
+
+          box.innerHTML = `
+            <div>G (重心) = (${G.x.toFixed(2)}, ${G.y.toFixed(2)})</div>
+            <div>O (外心) = (${O.x.toFixed(2)}, ${O.y.toFixed(2)})</div>
+            <div>H (垂心) = (${H.x.toFixed(2)}, ${H.y.toFixed(2)})</div>
+            <div>I (內心) = (${I.x.toFixed(2)}, ${I.y.toFixed(2)})</div>
+            <div class="pt-1 border-t border-hairline text-hermes font-semibold">HG / GO = ${ratio.toFixed(4)}</div>
+            <div class="text-forest">O-G-H 共線誤差 = ${colErr.toExponential(2)} ✓</div>
+          `;
+          tel.textContent = `歐拉線驗證：HG / GO = ${ratio.toFixed(4)} · 共線誤差 ≈ 0`;
+        } else if (preset === 'morley') {
+          drawPolygonWorld([A, B, C], COLORS.ink, 2.0, 'rgba(28, 27, 25, 0.03)');
+          // 確保逆時針方向以便統一三等分角方向
+          const orient = cross(sub(B, A), sub(C, A)) >= 0 ? 1 : -1;
+          const aA = angleAt(A, B, C);
+          const aB = angleAt(B, C, A);
+          const aC = angleAt(C, A, B);
+
+          const rayFrom = (P, target, ang) => add(P, rot(sub(target, P), orient * ang));
+          const rayRev = (P, target, ang) => add(P, rot(sub(target, P), -orient * ang));
+
+          // 三組內角三等分線交點 P, Q, R
+          const P = lineIntersection(B, rayFrom(B, C, aB / 3), C, rayRev(C, B, aC / 3));
+          const Q = lineIntersection(C, rayFrom(C, A, aC / 3), A, rayRev(A, C, aA / 3));
+          const R = lineIntersection(A, rayFrom(A, B, aA / 3), B, rayRev(B, A, aB / 3));
+
+          if (P && Q && R) {
+            // 繪製三等分線
+            drawLineWorld(A, Q, 'rgba(31, 78, 121, 0.35)', 1, [3, 3]);
+            drawLineWorld(A, R, 'rgba(31, 78, 121, 0.35)', 1, [3, 3]);
+            drawLineWorld(B, P, 'rgba(31, 78, 121, 0.35)', 1, [3, 3]);
+            drawLineWorld(B, R, 'rgba(31, 78, 121, 0.35)', 1, [3, 3]);
+            drawLineWorld(C, P, 'rgba(31, 78, 121, 0.35)', 1, [3, 3]);
+            drawLineWorld(C, Q, 'rgba(31, 78, 121, 0.35)', 1, [3, 3]);
+
+            drawPolygonWorld([P, Q, R], COLORS.hermes, 2.4, 'rgba(243, 112, 33, 0.14)');
+            drawPointWorld(P, 'P', COLORS.hermes, 4.5);
+            drawPointWorld(Q, 'Q', COLORS.hermes, 4.5);
+            drawPointWorld(R, 'R', COLORS.hermes, 4.5);
+
+            const s1 = dist(P, Q), s2 = dist(Q, R), s3 = dist(R, P);
+            box.innerHTML = `
+              <div>|PQ| = ${s1.toFixed(4)}</div>
+              <div>|QR| = ${s2.toFixed(4)}</div>
+              <div>|RP| = ${s3.toFixed(4)}</div>
+              <div class="pt-1 border-t border-hairline text-forest font-semibold">三邊最大差 = ${Math.max(Math.abs(s1 - s2), Math.abs(s2 - s3)).toExponential(2)} ✓</div>
+              <div class="text-hermes">△PQR 恆為正三角形</div>
+            `;
+            tel.textContent = `莫雷定理：|PQ| = |QR| = |RP| = ${s1.toFixed(4)}`;
+          }
+          drawPointWorld(A, 'A', COLORS.ink, 6, true);
+          drawPointWorld(B, 'B', COLORS.ink, 6, true);
+          drawPointWorld(C, 'C', COLORS.ink, 6, true);
+        } else if (preset === 'napoleon') {
+          drawPolygonWorld([A, B, C], COLORS.ink, 2.0, 'rgba(28, 27, 25, 0.04)');
+          const orient = cross(sub(B, A), sub(C, A)) >= 0 ? -1 : 1;
+          const outwardApex = (U, V) => add(U, rot(sub(V, U), orient * Math.PI / 3));
+
+          const P3 = outwardApex(A, B);
+          const P1 = outwardApex(B, C);
+          const P2 = outwardApex(C, A);
+
+          drawPolygonWorld([A, B, P3], 'rgba(31, 78, 121, 0.45)', 1.2, 'rgba(31, 78, 121, 0.04)');
+          drawPolygonWorld([B, C, P1], 'rgba(31, 78, 121, 0.45)', 1.2, 'rgba(31, 78, 121, 0.04)');
+          drawPolygonWorld([C, A, P2], 'rgba(31, 78, 121, 0.45)', 1.2, 'rgba(31, 78, 121, 0.04)');
+
+          const G1 = { x: (B.x + C.x + P1.x) / 3, y: (B.y + C.y + P1.y) / 3 };
+          const G2 = { x: (C.x + A.x + P2.x) / 3, y: (C.y + A.y + P2.y) / 3 };
+          const G3 = { x: (A.x + B.x + P3.x) / 3, y: (A.y + B.y + P3.y) / 3 };
+
+          drawPolygonWorld([G1, G2, G3], COLORS.hermes, 2.4, 'rgba(243, 112, 33, 0.14)');
+          drawPointWorld(G1, 'G₁', COLORS.hermes, 4.5);
+          drawPointWorld(G2, 'G₂', COLORS.hermes, 4.5);
+          drawPointWorld(G3, 'G₃', COLORS.hermes, 4.5);
+
+          drawPointWorld(A, 'A', COLORS.ink, 6, true);
+          drawPointWorld(B, 'B', COLORS.ink, 6, true);
+          drawPointWorld(C, 'C', COLORS.ink, 6, true);
+
+          const s1 = dist(G1, G2), s2 = dist(G2, G3), s3 = dist(G3, G1);
+          box.innerHTML = `
+            <div>|G₁G₂| = ${s1.toFixed(4)}</div>
+            <div>|G₂G₃| = ${s2.toFixed(4)}</div>
+            <div>|G₃G₁| = ${s3.toFixed(4)}</div>
+            <div class="pt-1 border-t border-hairline text-forest font-semibold">三邊誤差 = ${Math.max(Math.abs(s1 - s2), Math.abs(s2 - s3)).toExponential(2)} ✓</div>
+            <div class="text-hermes">外拿破崙三角形恆為正三角形</div>
+          `;
+          tel.textContent = `拿破崙定理：|G₁G₂| = |G₂G₃| = |G₃G₁| = ${s1.toFixed(4)}`;
+        } else if (preset === 'ptolemy') {
+          const R = state.euclidean.ptolemyR;
+          drawCircleWorld({ x: 0, y: 0 }, R, COLORS.prussian, 1.5, [5, 4]);
+          // 依極角排序確保為凸圓內接四邊形
+          const quad = [
+            { k: 'A', p: A }, { k: 'B', p: B }, { k: 'C', p: C }, { k: 'D', p: D }
+          ].sort((u, v) => Math.atan2(u.p.y, u.p.x) - Math.atan2(v.p.y, v.p.x));
+
+          const [pA, pB, pC, pD] = quad.map((q) => q.p);
+          drawPolygonWorld([pA, pB, pC, pD], COLORS.ink, 2.0, 'rgba(28, 27, 25, 0.03)');
+          // 對角線
+          drawLineWorld(pA, pC, COLORS.hermes, 2.0, [6, 3]);
+          drawLineWorld(pB, pD, COLORS.hermes, 2.0, [6, 3]);
+
+          quad.forEach((q) => drawPointWorld(q.p, q.k, COLORS.ink, 6, true));
+
+          const lhs = dist(pA, pC) * dist(pB, pD);
+          const rhs = dist(pA, pB) * dist(pC, pD) + dist(pB, pC) * dist(pD, pA);
+          box.innerHTML = `
+            <div>AC · BD = ${lhs.toFixed(4)}</div>
+            <div>AB·CD + BC·DA = ${rhs.toFixed(4)}</div>
+            <div class="pt-1 border-t border-hairline text-forest font-semibold">誤差 |LHS - RHS| = ${Math.abs(lhs - rhs).toExponential(2)} ✓</div>
+            <div class="text-muted">拖曳 A, B, C, D 沿圓周移動</div>
+          `;
+          tel.textContent = `托勒密定理：AC·BD = ${lhs.toFixed(3)} = AB·CD + BC·DA`;
+        }
+
+        // 繪製使用者自由作圖圖元
+        for (const s of userShapes) {
+          if (s.type === 'segment') drawLineWorld(s.p1, s.p2, COLORS.prussian, 1.8);
+          else if (s.type === 'line') drawInfiniteLine(s.p1, s.p2, COLORS.prussian, 1.4);
+          else if (s.type === 'circle') drawCircleWorld(s.p1, dist(s.p1, s.p2), COLORS.prussian, 1.5);
+          else if (s.type === 'midpoint') drawPointWorld(mid(s.p1, s.p2), 'M', COLORS.forest, 4.5);
+          else if (s.type === 'perpBisector') {
+            const m = mid(s.p1, s.p2);
+            const d = sub(s.p2, s.p1);
+            drawInfiniteLine(m, { x: m.x - d.y, y: m.y + d.x }, COLORS.forest, 1.3, [5, 4]);
+          } else if (s.type === 'angleBisector') {
+            const u = sub(s.p1, s.p2), v = sub(s.p3, s.p2);
+            const lu = Math.hypot(u.x, u.y) || 1, lv = Math.hypot(v.x, v.y) || 1;
+            const bis = { x: u.x / lu + v.x / lv, y: u.y / lu + v.y / lv };
+            drawInfiniteLine(s.p2, add(s.p2, bis), COLORS.forest, 1.3, [5, 4]);
+          } else if (s.type === 'measure') {
+            drawLineWorld(s.p1, s.p2, COLORS.hermes, 1.5, [3, 3]);
+            const m = mid(s.p1, s.p2);
+            drawPointWorld(m, `d=${dist(s.p1, s.p2).toFixed(2)}`, COLORS.hermes, 3);
+          }
+        }
+        for (const up of userPoints) drawPointWorld(up, up.label, COLORS.prussian, 5, true);
+      }
+
+      // =========================================================================
+      // 5. 模組 2：解析幾何與圓錐曲線 + 光學反射
+      // =========================================================================
+      function renderConics() {
+        drawGridAndAxes();
+        const { type, a, b, p, thetaDeg, rayAngleDeg, pulseT } = state.conics;
+        const th = (thetaDeg * Math.PI) / 180;
+        const cosT = Math.cos(th), sinT = Math.sin(th);
+        const toWorld = (pt) => rot(pt, th);
+
+        const infoBox = document.getElementById('conicInfoBox');
+        const tel = document.getElementById('telSummary');
+
+        let A_eq = 0, B_eq = 0, C_eq = 0, D_eq = 0, E_eq = 0, F_eq = 0;
+        let ecc = 0, focalC = 0, stdStr = '';
+
+        if (type === 'ellipse') {
+          const major = Math.max(a, b);
+          const minor = Math.min(a, b);
+          focalC = Math.sqrt(Math.max(0, a * a - b * b));
+          const isXMajor = a >= b;
+          ecc = Math.sqrt(1 - (minor * minor) / (major * major));
+          stdStr = `x'²/${(a * a).toFixed(2)} + y'²/${(b * b).toFixed(2)} = 1`;
+
+          // 一般式係數
+          const ia2 = 1 / (a * a), ib2 = 1 / (b * b);
+          A_eq = ia2 * cosT * cosT + ib2 * sinT * sinT;
+          B_eq = 2 * (ia2 - ib2) * sinT * cosT;
+          C_eq = ia2 * sinT * sinT + ib2 * cosT * cosT;
+          F_eq = -1;
+
+          // 繪製橢圓曲線
+          const pts = [];
+          for (let i = 0; i <= 180; i++) {
+            const t = (i / 180) * Math.PI * 2;
+            pts.push(toWorld({ x: a * Math.cos(t), y: b * Math.sin(t) }));
+          }
+          drawPolygonWorld(pts, COLORS.ink, 2.2, 'rgba(31, 78, 121, 0.04)');
+
+          const F1 = toWorld(isXMajor ? { x: -focalC, y: 0 } : { x: 0, y: -Math.sqrt(b * b - a * a) });
+          const F2 = toWorld(isXMajor ? { x: focalC, y: 0 } : { x: 0, y: Math.sqrt(b * b - a * a) });
+          const V1 = toWorld({ x: a, y: 0 });
+
+          // 光學反射點 P(t)
+          const rad = (rayAngleDeg * Math.PI) / 180;
+          const Ploc = { x: a * Math.cos(rad), y: b * Math.sin(rad) };
+          const P = toWorld(Ploc);
+          const tanLoc = { x: -a * Math.sin(rad), y: b * Math.cos(rad) };
+          const T = toWorld(tanLoc);
+          const N = { x: -T.y, y: T.x };
+
+          drawInfiniteLine(P, add(P, T), 'rgba(99, 94, 86, 0.5)', 1.1, [5, 4]);
+          drawInfiniteLine(P, add(P, N), COLORS.forest, 1.1, [3, 3]);
+          drawLineWorld(F1, P, COLORS.hermes, 2.0);
+          drawLineWorld(P, F2, COLORS.prussian, 2.0);
+
+          // 動態光點
+          if (state.conics.animatePulse) {
+            const q = pulseT < 0.5
+              ? add(scalePt(F1, 1 - pulseT * 2), scalePt(P, pulseT * 2))
+              : add(scalePt(P, 1 - (pulseT - 0.5) * 2), scalePt(F2, (pulseT - 0.5) * 2));
+            drawPointWorld(q, '', COLORS.hermes, 4.5);
+          }
+
+          drawPointWorld(F1, 'F₁', COLORS.hermes, 5.5, true);
+          drawPointWorld(F2, 'F₂', COLORS.hermes, 5.5, true);
+          drawPointWorld(V1, 'V', COLORS.prussian, 5, true);
+          drawPointWorld(P, 'P', COLORS.ink, 5);
+        } else if (type === 'hyperbola') {
+          focalC = Math.sqrt(a * a + b * b);
+          ecc = focalC / a;
+          stdStr = `x'²/${(a * a).toFixed(2)} - y'²/${(b * b).toFixed(2)} = 1`;
+
+          const ia2 = 1 / (a * a), ib2 = -1 / (b * b);
+          A_eq = ia2 * cosT * cosT + ib2 * sinT * sinT;
+          B_eq = 2 * (ia2 - ib2) * sinT * cosT;
+          C_eq = ia2 * sinT * sinT + ib2 * cosT * cosT;
+          F_eq = -1;
+
+          // 漸近線
+          drawInfiniteLine({ x: 0, y: 0 }, toWorld({ x: a, y: b }), 'rgba(99, 94, 86, 0.35)', 1, [4, 4]);
+          drawInfiniteLine({ x: 0, y: 0 }, toWorld({ x: a, y: -b }), 'rgba(99, 94, 86, 0.35)', 1, [4, 4]);
+
+          // 繪製左右兩支
+          for (const sgn of [-1, 1]) {
+            let prev = null;
+            for (let t = -2.2; t <= 2.2; t += 0.06) {
+              const pt = toWorld({ x: sgn * a * Math.cosh(t), y: b * Math.sinh(t) });
+              if (prev) drawLineWorld(prev, pt, COLORS.ink, 2.2);
+              prev = pt;
+            }
+          }
+
+          const F1 = toWorld({ x: -focalC, y: 0 });
+          const F2 = toWorld({ x: focalC, y: 0 });
+          const V1 = toWorld({ x: a, y: 0 });
+
+          // 右支反射點
+          const u = ((rayAngleDeg - 180) / 180) * 1.4;
+          const Ploc = { x: a * Math.cosh(u), y: b * Math.sinh(u) };
+          const P = toWorld(Ploc);
+          const T = toWorld({ x: a * Math.sinh(u), y: b * Math.cosh(u) });
+
+          drawInfiniteLine(P, add(P, T), 'rgba(99, 94, 86, 0.5)', 1.1, [5, 4]);
+          drawLineWorld(F1, P, COLORS.hermes, 2.0);
+          // 反射光線反向延長過 F2
+          const refDir = sub(P, F2);
+          drawLineWorld(P, add(P, scalePt(refDir, 1.5)), COLORS.prussian, 2.0);
+          drawLineWorld(F2, P, 'rgba(31, 78, 121, 0.35)', 1.2, [4, 4]);
+
+          drawPointWorld(F1, 'F₁', COLORS.hermes, 5.5, true);
+          drawPointWorld(F2, 'F₂', COLORS.hermes, 5.5, true);
+          drawPointWorld(V1, 'V', COLORS.prussian, 5, true);
+          drawPointWorld(P, 'P', COLORS.ink, 5);
+        } else {
+          // 拋物線 y'^2 = 4 p x'
+          ecc = 1.0;
+          focalC = p;
+          stdStr = `y'² = ${(4 * p).toFixed(2)} x'`;
+          A_eq = sinT * sinT;
+          B_eq = -2 * sinT * cosT;
+          C_eq = cosT * cosT;
+          D_eq = -4 * p * cosT;
+          E_eq = -4 * p * sinT;
+          F_eq = 0;
+
+          // 準線 x' = -p
+          drawInfiniteLine(toWorld({ x: -p, y: -5 }), toWorld({ x: -p, y: 5 }), COLORS.forest, 1.3, [5, 4]);
+
+          let prev = null;
+          for (let y = -7; y <= 7; y += 0.12) {
+            const pt = toWorld({ x: (y * y) / (4 * p), y });
+            if (prev) drawLineWorld(prev, pt, COLORS.ink, 2.2);
+            prev = pt;
+          }
+
+          const F = toWorld({ x: p, y: 0 });
+          const py = ((rayAngleDeg - 180) / 180) * 5.0;
+          const Ploc = { x: (py * py) / (4 * p), y: py };
+          const P = toWorld(Ploc);
+          const T = toWorld({ x: py / (2 * p), y: 1 });
+          const rayStart = toWorld({ x: 9, y: py });
+
+          drawInfiniteLine(P, add(P, T), 'rgba(99, 94, 86, 0.5)', 1.1, [5, 4]);
+          drawLineWorld(rayStart, P, COLORS.hermes, 2.0);
+          drawLineWorld(P, F, COLORS.prussian, 2.0);
+
+          if (state.conics.animatePulse) {
+            const q = pulseT < 0.5
+              ? add(scalePt(rayStart, 1 - pulseT * 2), scalePt(P, pulseT * 2))
+              : add(scalePt(P, 1 - (pulseT - 0.5) * 2), scalePt(F, (pulseT - 0.5) * 2));
+            drawPointWorld(q, '', COLORS.hermes, 4.5);
+          }
+
+          drawPointWorld(F, 'F', COLORS.hermes, 5.5, true);
+          drawPointWorld(P, 'P', COLORS.ink, 5);
+        }
+
+        const disc = B_eq * B_eq - 4 * A_eq * C_eq;
+        infoBox.innerHTML = `
+          <div>標準式：${stdStr}</div>
+          <div class="pt-1">一般式：${A_eq.toFixed(2)}x² ${B_eq >= 0 ? '+' : ''}${B_eq.toFixed(2)}xy ${C_eq >= 0 ? '+' : ''}${C_eq.toFixed(2)}y² ${D_eq !== 0 ? (D_eq >= 0 ? '+' : '') + D_eq.toFixed(2) + 'x ' : ''}${E_eq !== 0 ? (E_eq >= 0 ? '+' : '') + E_eq.toFixed(2) + 'y ' : ''}${F_eq >= 0 ? '+' : ''}${F_eq.toFixed(2)} = 0</div>
+          <div class="pt-1 border-t border-hairline">判別式 Δ = B² - 4AC = <strong class="text-hermes">${disc.toFixed(4)}</strong></div>
+          <div>離心率 e = <strong class="text-prussian">${ecc.toFixed(4)}</strong> · 焦距 c = ${focalC.toFixed(3)}</div>
+        `;
+        tel.textContent = `圓錐曲線：e = ${ecc.toFixed(4)} · Δ = ${disc.toFixed(3)}`;
+      }
+
+      // =========================================================================
+      // 6. 模組 3：變換幾何與圓反演
+      // =========================================================================
+      function renderTransform() {
+        drawGridAndAxes();
+        const tf = state.transform;
+        const tel = document.getElementById('telSummary');
+
+        if (tf.sub === 'affine') {
+          const { a, b, c, d, tx, ty } = tf.matrix;
+          const t = tf.animT;
+          // 線性插值矩陣 I -> M
+          const ma = 1 + (a - 1) * t;
+          const mb = b * t;
+          const mc = c * t;
+          const md = 1 + (d - 1) * t;
+          const mtx = tx * t;
+          const mty = ty * t;
+
+          const applyM = (p) => ({ x: ma * p.x + mb * p.y + mtx, y: mc * p.x + md * p.y + mty });
+
+          // 繪製變換後網格
+          for (let k = -6; k <= 6; k++) {
+            drawLineWorld(applyM({ x: k, y: -6 }), applyM({ x: k, y: 6 }), 'rgba(31, 78, 121, 0.22)', 1);
+            drawLineWorld(applyM({ x: -6, y: k }), applyM({ x: 6, y: k }), 'rgba(31, 78, 121, 0.22)', 1);
+          }
+
+          // 原始圖形與像圖形
+          drawPolygonWorld(tf.vertices, 'rgba(99, 94, 86, 0.65)', 1.5, 'rgba(99, 94, 86, 0.08)');
+          const imgVerts = tf.vertices.map(applyM);
+          drawPolygonWorld(imgVerts, COLORS.hermes, 2.2, 'rgba(243, 112, 33, 0.16)');
+
+          tf.vertices.forEach((v, i) => drawPointWorld(v, `v${i + 1}`, COLORS.ink, 4.5, true));
+
+          // 特徵值與實特徵向量計算
+          const det = a * d - b * c;
+          const tr = a + d;
+          const disc = tr * tr - 4 * det;
+          let eigStr = '';
+          if (disc >= 0) {
+            const l1 = (tr + Math.sqrt(disc)) / 2;
+            const l2 = (tr - Math.sqrt(disc)) / 2;
+            eigStr = `λ₁ = ${l1.toFixed(3)}, λ₂ = ${l2.toFixed(3)}`;
+            // 繪製特徵向量方向箭頭
+            const drawEig = (lam) => {
+              let vx = b, vy = lam - a;
+              if (Math.hypot(vx, vy) < 1e-6) { vx = lam - d; vy = c; }
+              if (Math.hypot(vx, vy) < 1e-6) { vx = 1; vy = 0; }
+              const len = Math.hypot(vx, vy);
+              drawArrowWorld({ x: 0, y: 0 }, { x: (vx / len) * 2.4, y: (vy / len) * 2.4 }, COLORS.forest, 2.2);
+            };
+            drawEig(l1);
+            if (Math.abs(l1 - l2) > 1e-4) drawEig(l2);
+          } else {
+            const re = tr / 2;
+            const im = Math.sqrt(-disc) / 2;
+            eigStr = `${re.toFixed(2)} ± ${im.toFixed(2)}i (共軛複數)`;
+          }
+
+          document.getElementById('tfInfoBox').innerHTML = `
+            <div>det(M) = <strong class="text-hermes">${det.toFixed(4)}</strong></div>
+            <div>面積倍率 = ${Math.abs(det).toFixed(3)}× · 定向：${det > 0 ? '保持' : det < 0 ? '翻轉 (鏡射)' : '退化 (降維)'}</div>
+            <div>特徵值：${eigStr}</div>
+          `;
+          tel.textContent = `2D 仿射變換：det(M) = ${det.toFixed(3)} · t = ${(t * 100).toFixed(0)}%`;
+        } else {
+          // 圓反演
+          const R = tf.invR;
+          const R2 = R * R;
+          const O = { x: 0, y: 0 };
+          drawCircleWorld(O, R, COLORS.hermes, 2.0, [6, 4], 'rgba(243, 112, 33, 0.04)');
+          drawPointWorld(O, 'O', COLORS.ink, 4.5);
+
+          const invertPt = (P) => {
+            const d2 = P.x * P.x + P.y * P.y;
+            if (d2 < 1e-6) return { x: 1e4, y: 0 };
+            return { x: (R2 * P.x) / d2, y: (R2 * P.y) / d2 };
+          };
+
+          // 1. 點 P 及其反演像 P'
+          const P = tf.invP;
+          const P_inv = invertPt(P);
+          drawLineWorld(O, dist(O, P) > dist(O, P_inv) ? P : P_inv, 'rgba(99, 94, 86, 0.35)', 1, [3, 3]);
+          drawPointWorld(P, 'P', COLORS.ink, 5.5, true);
+          drawPointWorld(P_inv, "P'", COLORS.prussian, 5.5);
+
+          // 2. 直線 L1-L2 及其反演像 (不過 O 之直線 -> 過 O 之圓)
+          drawInfiniteLine(tf.invL1, tf.invL2, COLORS.ink, 1.6);
+          drawPointWorld(tf.invL1, 'L₁', COLORS.ink, 5, true);
+          drawPointWorld(tf.invL2, 'L₂', COLORS.ink, 5, true);
+
+          const lDir = sub(tf.invL2, tf.invL1);
+          const lLen2 = dot(lDir, lDir) || 1;
+          const projT = -dot(tf.invL1, lDir) / lLen2;
+          const foot = add(tf.invL1, scalePt(lDir, projT));
+          const footDist = Math.hypot(foot.x, foot.y);
+          if (footDist > 0.05) {
+            const footInv = invertPt(foot);
+            const cCenter = mid(O, footInv);
+            drawCircleWorld(cCenter, dist(O, cCenter), COLORS.prussian, 1.8);
+          } else {
+            drawInfiniteLine(tf.invL1, tf.invL2, COLORS.prussian, 1.8);
+          }
+
+          // 3. 圓 C (半徑 rC) 及其反演像
+          const C = tf.invC;
+          const rC = dist(C, tf.invCr);
+          drawCircleWorld(C, rC, COLORS.forest, 1.6);
+          drawPointWorld(C, 'C', COLORS.forest, 5, true);
+          drawPointWorld(tf.invCr, 'Cᵣ', COLORS.forest, 4.5, true);
+
+          // 取圓上三點求反演像 (若過原點則映成直線)
+          const dOC = Math.hypot(C.x, C.y);
+          if (Math.abs(dOC - rC) < 0.08) {
+            // 過圓心 -> 直線
+            const q1 = invertPt(add(C, { x: rC, y: 0 }));
+            const q2 = invertPt(add(C, { x: 0, y: rC }));
+            drawInfiniteLine(q1, q2, COLORS.prussian, 1.8, [5, 3]);
+          } else {
+            const k = R2 / (dOC * dOC - rC * rC);
+            const cImg = scalePt(C, k);
+            const rImg = Math.abs(k) * rC;
+            drawCircleWorld(cImg, rImg, COLORS.prussian, 1.8, [5, 3]);
+          }
+
+          const dOP = dist(O, P);
+          const dOPi = dist(O, P_inv);
+          document.getElementById('invInfoBox').innerHTML = `
+            <div>OP = ${dOP.toFixed(4)} · OP' = ${dOPi.toFixed(4)}</div>
+            <div class="text-hermes font-semibold">OP · OP' = ${(dOP * dOPi).toFixed(4)}</div>
+            <div class="text-forest">R² = ${R2.toFixed(4)} (驗證相等 ✓)</div>
+            <div class="pt-1 border-t border-hairline text-muted">藍線/藍圓即為反演變換像</div>
+          `;
+          tel.textContent = `圓反演驗證：OP · OP' = ${(dOP * dOPi).toFixed(3)} = R² (${R2.toFixed(3)})`;
+        }
+      }
+
+      // =========================================================================
+      // 7. 模組 4：非歐幾何：龐加萊圓盤 (Poincaré Disk)
+      // =========================================================================
+      function drawHyperbolicGeodesic(u, v, color = COLORS.prussian, width = 2.0) {
+        // 若共線過原點則為直徑
+        const det = u.x * v.y - u.y * v.x;
+        if (Math.abs(det) < 1e-4) {
+          drawLineWorld(u, v, color, width);
+          return;
+        }
+        // 計算正交圓心 (cx, cy)：滿足 2*u·c = |u|^2 + 1 與 2*v·c = |v|^2 + 1
+        const b1 = (u.x * u.x + u.y * u.y + 1) / 2;
+        const b2 = (v.x * v.x + v.y * v.y + 1) / 2;
+        const cx = (b1 * v.y - b2 * u.y) / det;
+        const cy = (u.x * b2 - v.x * b1) / det;
+        const r = Math.hypot(u.x - cx, u.y - cy);
+
+        let a1 = Math.atan2(u.y - cy, u.x - cx);
+        let a2 = Math.atan2(v.y - cy, v.x - cx);
+        let diff = a2 - a1;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+
+        const steps = 40;
+        let prev = u;
+        for (let i = 1; i <= steps; i++) {
+          const ang = a1 + (diff * i) / steps;
+          const pt = { x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) };
+          drawLineWorld(prev, pt, color, width);
+          prev = pt;
+        }
+      }
+
+      function hyperbolicDist(u, v) {
+        const d2 = (u.x - v.x) ** 2 + (u.y - v.y) ** 2;
+        const u2 = u.x * u.x + u.y * u.y;
+        const v2 = v.x * v.x + v.y * v.y;
+        const val = 1 + (2 * d2) / Math.max(1e-9, (1 - u2) * (1 - v2));
+        return Math.acosh(Math.max(1, val));
+      }
+
+      function hyperbolicAngle(P, A, B) {
+        // 透過莫比烏斯變換將 P 映至原點，兩測地線成為過原點直線，夾角即歐氏夾角
+        const mobiusToOrigin = (z) => {
+          // w = (z - P) / (1 - conj(P)*z)
+          const numR = z.x - P.x, numI = z.y - P.y;
+          const denR = 1 - (P.x * z.x + P.y * z.y);
+          const denI = -(P.x * z.y - P.y * z.x);
+          const d2 = denR * denR + denI * denI || 1e-9;
+          return {
+            x: (numR * denR + numI * denI) / d2,
+            y: (numI * denR - numR * denI) / d2,
+          };
+        };
+        const aM = mobiusToOrigin(A);
+        const bM = mobiusToOrigin(B);
+        return angleAt({ x: 0, y: 0 }, aM, bM);
+      }
+
+      function renderPoincare() {
+        const pc = state.poincare;
+        // 龐加萊圓盤單位圓放大顯示
+        const prevScale = state.view.scale;
+        const diskScale = Math.min(canvasWrapper.clientWidth, canvasWrapper.clientHeight) * 0.41;
+        state.view.scale = diskScale;
+
+        // 單位圓邊界 ∂D
+        drawCircleWorld({ x: 0, y: 0 }, 1.0, COLORS.ink, 2.2, [], '#FAF8F4');
+
+        // 雙曲等距同心圓格線 (r_E = tanh(d_H / 2))
+        if (pc.showGrid) {
+          for (const dH of [0.5, 1.0, 1.5, 2.0, 2.6, 3.2]) {
+            drawCircleWorld({ x: 0, y: 0 }, Math.tanh(dH / 2), 'rgba(221, 215, 204, 0.85)', 1, [3, 3]);
+          }
+          for (let k = 0; k < 6; k++) {
+            const ang = (k * Math.PI) / 6;
+            drawLineWorld({ x: -Math.cos(ang), y: -Math.sin(ang) }, { x: Math.cos(ang), y: Math.sin(ang) }, 'rgba(221, 215, 204, 0.65)', 1);
+          }
+        }
+
+        // 額外雙曲測地線
+        for (const [i1, i2] of pc.extraGeodesics) {
+          drawHyperbolicGeodesic(pc.extraPts[i1], pc.extraPts[i2], COLORS.forest, 1.6);
+        }
+        pc.extraPts.forEach((pt, i) => drawPointWorld(pt, `P${i + 1}`, COLORS.forest, 4.5));
+
+        // 雙曲三角形 ABC
+        const { A, B, C } = pc;
+        drawHyperbolicGeodesic(A, B, COLORS.prussian, 2.4);
+        drawHyperbolicGeodesic(B, C, COLORS.prussian, 2.4);
+        drawHyperbolicGeodesic(C, A, COLORS.prussian, 2.4);
+
+        drawPointWorld(A, 'A', COLORS.hermes, 6, true);
+        drawPointWorld(B, 'B', COLORS.hermes, 6, true);
+        drawPointWorld(C, 'C', COLORS.hermes, 6, true);
+
+        const dAB = hyperbolicDist(A, B);
+        const dBC = hyperbolicDist(B, C);
+        const dCA = hyperbolicDist(C, A);
+        const alpha = hyperbolicAngle(A, B, C);
+        const beta = hyperbolicAngle(B, C, A);
+        const gamma = hyperbolicAngle(C, A, B);
+        const sumRad = alpha + beta + gamma;
+        const sumDeg = (sumRad * 180) / Math.PI;
+        const area = Math.max(0, Math.PI - sumRad);
+
+        document.getElementById('poincareInfoBox').innerHTML = `
+          <div>d_H(A,B) = ${dAB.toFixed(3)} · d_H(B,C) = ${dBC.toFixed(3)}</div>
+          <div>d_H(C,A) = ${dCA.toFixed(3)}</div>
+          <div class="pt-1 border-t border-hairline">α = ${((alpha * 180) / Math.PI).toFixed(1)}° · β = ${((beta * 180) / Math.PI).toFixed(1)}° · γ = ${((gamma * 180) / Math.PI).toFixed(1)}°</div>
+          <div class="text-hermes font-semibold">內角和 α+β+γ = ${sumDeg.toFixed(2)}° &lt; 180° ✓</div>
+          <div class="text-forest font-semibold">雙曲面積 Area = π - Σ = ${area.toFixed(4)}</div>
+        `;
+        document.getElementById('telSummary').textContent = `龐加萊圓盤：內角和 ${sumDeg.toFixed(1)}° < 180° · Area = ${area.toFixed(4)}`;
+
+        state.view.scale = prevScale;
+      }
+
+      // =========================================================================
+      // 8. 統一渲染迴圈與高 DPI 畫布管理
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function render(bgColor = COLORS.paper) {
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        if (bgColor === 'transparent') {
+          ctx.clearRect(0, 0, w, h);
+        } else {
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        if (state.module === 'euclidean') renderEuclidean();
+        else if (state.module === 'conics') renderConics();
+        else if (state.module === 'transform') renderTransform();
+        else if (state.module === 'poincare') renderPoincare();
+
+        document.getElementById('telZoom').textContent = `${Math.round((state.view.scale / 56) * 100)}%`;
+      }
+
+      // 動畫迴圈（圓錐曲線光點 + 仿射變換插值）
+      function animationLoop() {
+        let needRender = false;
+        if (state.module === 'conics' && state.conics.animatePulse) {
+          state.conics.pulseT = (state.conics.pulseT + 0.008) % 1;
+          needRender = true;
+        }
+        if (state.module === 'transform' && state.transform.animating) {
+          state.transform.animT += 0.016;
+          if (state.transform.animT >= 1) {
+            state.transform.animT = 1;
+            state.transform.animating = false;
+          }
+          document.getElementById('tfAnimSlider').value = state.transform.animT;
+          document.getElementById('tfAnimVal').textContent = `${Math.round(state.transform.animT * 100)}%`;
+          needRender = true;
+        }
+        if (needRender) render();
+        requestAnimationFrame(animationLoop);
+      }
+
+      // =========================================================================
+      // 9. 畫布滑鼠互動（拖曳頂點、自由作圖、平移縮放）
+      // =========================================================================
+      let activeDrag = null; // { targetObj, kind }
+      let isPanning = false;
+      let panStart = { x: 0, y: 0, px: 0, py: 0 };
+
+      function getWorldFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        if (state.module === 'poincare') {
+          const diskScale = Math.min(rect.width, rect.height) * 0.41;
+          return {
+            x: (sx - rect.width / 2 - state.view.panX) / diskScale,
+            y: (rect.height / 2 + state.view.panY - sy) / diskScale,
+          };
+        }
+        return s2w(sx, sy);
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        const wp = getWorldFromEvent(e);
+        const hitR = state.module === 'poincare' ? 0.08 : 16 / state.view.scale;
+
+        if (state.module === 'euclidean') {
+          const euc = state.euclidean;
+          if (euc.tool === 'select') {
+            const keys = euc.preset === 'ptolemy' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C'];
+            for (const k of keys) {
+              if (dist(wp, euc.pts[k]) < hitR) {
+                activeDrag = { kind: 'eucPt', key: k };
+                return;
+              }
+            }
+            for (const up of euc.userPoints) {
+              if (dist(wp, up) < hitR) {
+                activeDrag = { kind: 'ptObj', obj: up };
+                return;
+              }
+            }
+            isPanning = true;
+            panStart = { x: e.clientX, y: e.clientY, px: state.view.panX, py: state.view.panY };
+          } else if (euc.tool === 'point') {
+            euc.userPoints.push({ x: wp.x, y: wp.y, label: `P${euc.userPoints.length + 1}` });
+            render();
+          } else {
+            // 尺規作圖工具需要 2 點（角平分線需要 3 點）
+            euc.pendingPts.push({ x: wp.x, y: wp.y });
+            const need = euc.tool === 'angleBisector' ? 3 : 2;
+            if (euc.pendingPts.length >= need) {
+              euc.userShapes.push({
+                type: euc.tool,
+                p1: euc.pendingPts[0],
+                p2: euc.pendingPts[1],
+                p3: euc.pendingPts[2],
+              });
+              euc.pendingPts = [];
+              render();
+            } else {
+              showToast(`請再點擊 ${need - euc.pendingPts.length} 個點以完成作圖`);
+            }
+          }
+        } else if (state.module === 'conics') {
+          const c = state.conics;
+          const th = (c.thetaDeg * Math.PI) / 180;
+          const V1 = rot({ x: c.a, y: 0 }, th);
+          if (c.type !== 'parabola' && dist(wp, V1) < hitR * 1.4) {
+            activeDrag = { kind: 'conicVertex' };
+            return;
+          }
+          isPanning = true;
+          panStart = { x: e.clientX, y: e.clientY, px: state.view.panX, py: state.view.panY };
+        } else if (state.module === 'transform') {
+          const tf = state.transform;
+          if (tf.sub === 'affine') {
+            for (const v of tf.vertices) {
+              if (dist(wp, v) < hitR) {
+                activeDrag = { kind: 'ptObj', obj: v };
+                return;
+              }
+            }
+          } else {
+            for (const obj of [tf.invP, tf.invL1, tf.invL2, tf.invC, tf.invCr]) {
+              if (dist(wp, obj) < hitR) {
+                activeDrag = { kind: 'ptObj', obj };
+                return;
+              }
+            }
+          }
+          isPanning = true;
+          panStart = { x: e.clientX, y: e.clientY, px: state.view.panX, py: state.view.panY };
+        } else if (state.module === 'poincare') {
+          const pc = state.poincare;
+          if (pc.mode === 'drag') {
+            for (const k of ['A', 'B', 'C']) {
+              if (dist(wp, pc[k]) < hitR) {
+                activeDrag = { kind: 'poincarePt', key: k };
+                return;
+              }
+            }
+          } else if (Math.hypot(wp.x, wp.y) < 0.96) {
+            pc.extraPts.push({ x: wp.x, y: wp.y });
+            const idx = pc.extraPts.length - 1;
+            if (pc.pendingIdx >= 0) {
+              pc.extraGeodesics.push([pc.pendingIdx, idx]);
+              pc.pendingIdx = -1;
+            } else {
+              pc.pendingIdx = idx;
+              showToast('請點擊圓盤內第二個點以繪製雙曲測地線');
+            }
+            render();
+          }
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        const wp = getWorldFromEvent(e);
+        document.getElementById('telCursor').textContent = `(${wp.x.toFixed(2)}, ${wp.y.toFixed(2)})`;
+
+        if (activeDrag) {
+          if (activeDrag.kind === 'eucPt') {
+            if (state.euclidean.preset === 'ptolemy') {
+              const ang = Math.atan2(wp.y, wp.x);
+              const R = state.euclidean.ptolemyR;
+              state.euclidean.pts[activeDrag.key] = { x: R * Math.cos(ang), y: R * Math.sin(ang) };
+            } else {
+              state.euclidean.pts[activeDrag.key] = wp;
+            }
+          } else if (activeDrag.kind === 'ptObj') {
+            activeDrag.obj.x = wp.x;
+            activeDrag.obj.y = wp.y;
+          } else if (activeDrag.kind === 'conicVertex') {
+            state.conics.a = Math.max(1.2, Math.min(6.5, Math.hypot(wp.x, wp.y)));
+            state.conics.thetaDeg = Math.round((Math.atan2(wp.y, wp.x) * 180) / Math.PI);
+            syncConicUI();
+          } else if (activeDrag.kind === 'poincarePt') {
+            const r = Math.hypot(wp.x, wp.y);
+            const clamped = r > 0.95 ? scalePt(wp, 0.95 / r) : wp;
+            state.poincare[activeDrag.key] = clamped;
+          }
+          render();
+        } else if (isPanning) {
+          state.view.panX = panStart.px + (e.clientX - panStart.x);
+          state.view.panY = panStart.py + (e.clientY - panStart.y);
+          render();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        activeDrag = null;
+        isPanning = false;
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (state.module === 'poincare') return;
+        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        state.view.scale = Math.max(18, Math.min(200, state.view.scale * factor));
+        render();
+      }, { passive: false });
+
+      // =========================================================================
+      // 10. UI 切換、控制綁定與 SVG / PNG / JSON 匯出
+      // =========================================================================
+      function switchModule(mod) {
+        state.module = mod;
+        state.view.panX = 0;
+        state.view.panY = 0;
+
+        document.querySelectorAll('.mod-tab').forEach((btn) => {
+          const active = btn.dataset.mod === mod;
+          btn.className = active
+            ? 'mod-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-colors bg-ink text-paper'
+            : 'mod-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-colors text-muted hover:text-ink';
+        });
+        document.querySelectorAll('.mod-panel').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `panel-${mod}`);
+        });
+
+        const meta = {
+          euclidean: ['歐氏尺規與經典定理', 'EUCLIDEAN', '三角形五心與歐拉線', '拖曳頂點觀察定理不變量'],
+          conics: ['解析幾何與圓錐曲線', 'CONICS & OPTICS', '圓錐曲線與光學反射', '拖曳頂點或調整滑桿觀察焦點反射'],
+          transform: ['變換幾何與圓反演', 'TRANSFORMATIONS', '2D 仿射變換與圓反演', '編輯矩陣或拖曳圖形頂點觀察連續變形'],
+          poincare: ['非歐幾何：龐加萊圓盤', 'HYPERBOLIC', '龐加萊圓盤雙曲三角形', '拖曳頂點驗證內角和 < 180° 與高斯-博內面積'],
+        };
+        document.getElementById('panelHeading').textContent = meta[mod][0];
+        document.getElementById('panelTag').textContent = meta[mod][1];
+        document.getElementById('canvasStatusTitle').textContent = meta[mod][2];
+        document.getElementById('canvasStatusHint').textContent = meta[mod][3];
+        render();
+      }
+
+      function syncConicUI() {
+        const c = state.conics;
+        document.getElementById('conicA').value = c.a;
+        document.getElementById('conicAVal').textContent = c.a.toFixed(2);
+        document.getElementById('conicB').value = c.b;
+        document.getElementById('conicBVal').textContent = c.b.toFixed(2);
+        document.getElementById('conicP').value = c.p;
+        document.getElementById('conicPVal').textContent = c.p.toFixed(2);
+        document.getElementById('conicTheta').value = c.thetaDeg;
+        document.getElementById('conicThetaVal').textContent = `${c.thetaDeg}°`;
+        document.getElementById('conicRowA').classList.toggle('hidden', c.type === 'parabola');
+        document.getElementById('conicRowB').classList.toggle('hidden', c.type === 'parabola');
+        document.getElementById('conicRowP').classList.toggle('hidden', c.type !== 'parabola');
+      }
+
+      function syncMatrixUI() {
+        const m = state.transform.matrix;
+        document.getElementById('matA').value = m.a;
+        document.getElementById('matB').value = m.b;
+        document.getElementById('matC').value = m.c;
+        document.getElementById('matD').value = m.d;
+        document.getElementById('matTx').value = m.tx;
+        document.getElementById('matTy').value = m.ty;
+      }
+
+      function bindUI() {
+        document.querySelectorAll('.mod-tab').forEach((b) => b.addEventListener('click', () => switchModule(b.dataset.mod)));
+
+        // 畫布顯示開關
+        document.getElementById('chkSnapGrid').addEventListener('change', (e) => { state.snapGrid = e.target.checked; });
+        document.getElementById('chkShowGrid').addEventListener('change', (e) => { state.showGrid = e.target.checked; render(); });
+        document.getElementById('chkShowLabels').addEventListener('change', (e) => { state.showLabels = e.target.checked; render(); });
+        document.getElementById('btnZoomIn').addEventListener('click', () => { state.view.scale = Math.min(200, state.view.scale * 1.2); render(); });
+        document.getElementById('btnZoomOut').addEventListener('click', () => { state.view.scale = Math.max(18, state.view.scale / 1.2); render(); });
+        document.getElementById('btnCenter').addEventListener('click', () => { state.view = { panX: 0, panY: 0, scale: 56 }; render(); });
+
+        // 模組 1：歐氏預設與工具
+        document.querySelectorAll('.euc-preset').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.euclidean.preset = btn.dataset.preset;
+            if (btn.dataset.preset === 'ptolemy') {
+              const R = state.euclidean.ptolemyR;
+              state.euclidean.pts.A = { x: R * Math.cos(0.4), y: R * Math.sin(0.4) };
+              state.euclidean.pts.B = { x: R * Math.cos(1.9), y: R * Math.sin(1.9) };
+              state.euclidean.pts.C = { x: R * Math.cos(3.5), y: R * Math.sin(3.5) };
+              state.euclidean.pts.D = { x: R * Math.cos(5.2), y: R * Math.sin(5.2) };
+            }
+            document.querySelectorAll('.euc-preset').forEach((b) => {
+              b.classList.toggle('border-hermes', b === btn);
+              b.classList.toggle('border-hairline', b !== btn);
+            });
+            document.getElementById('eulerToggles').classList.toggle('hidden', btn.dataset.preset !== 'euler');
+            render();
+          });
+        });
+
+        ['G', 'O', 'H', 'I', 'N9'].forEach((k) => {
+          document.getElementById(`chkEuler${k}`).addEventListener('change', (e) => {
+            state.euclidean.eulerOpts[k] = e.target.checked;
+            render();
+          });
+        });
+
+        document.querySelectorAll('.euc-tool').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.euclidean.tool = btn.dataset.tool;
+            state.euclidean.pendingPts = [];
+            document.querySelectorAll('.euc-tool').forEach((b) => {
+              const active = b === btn;
+              b.className = active
+                ? 'euc-tool py-1.5 px-2 rounded bg-ink text-paper font-medium'
+                : 'euc-tool py-1.5 px-2 rounded border border-hairline bg-white hover:border-hermes';
+            });
+          });
+        });
+
+        document.getElementById('btnClearUserEuc').addEventListener('click', () => {
+          state.euclidean.userPoints = [];
+          state.euclidean.userShapes = [];
+          render();
+        });
+
+        // 模組 2：圓錐曲線
+        document.querySelectorAll('.conic-type').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.conics.type = btn.dataset.conic;
+            document.querySelectorAll('.conic-type').forEach((b) => {
+              b.className = b === btn
+                ? 'conic-type py-1.5 rounded bg-ink text-paper font-medium'
+                : 'conic-type py-1.5 rounded text-muted hover:text-ink font-medium';
+            });
+            syncConicUI();
+            render();
+          });
+        });
+        document.getElementById('conicA').addEventListener('input', (e) => { state.conics.a = parseFloat(e.target.value); syncConicUI(); render(); });
+        document.getElementById('conicB').addEventListener('input', (e) => { state.conics.b = parseFloat(e.target.value); syncConicUI(); render(); });
+        document.getElementById('conicP').addEventListener('input', (e) => { state.conics.p = parseFloat(e.target.value); syncConicUI(); render(); });
+        document.getElementById('conicTheta').addEventListener('input', (e) => { state.conics.thetaDeg = parseInt(e.target.value, 10); syncConicUI(); render(); });
+        document.getElementById('conicRayAngle').addEventListener('input', (e) => {
+          state.conics.rayAngleDeg = parseInt(e.target.value, 10);
+          document.getElementById('conicRayVal').textContent = `${state.conics.rayAngleDeg}°`;
+          render();
+        });
+        document.getElementById('chkConicPulse').addEventListener('change', (e) => { state.conics.animatePulse = e.target.checked; });
+
+        // 模組 3：變換幾何與圓反演
+        document.querySelectorAll('.tf-sub').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.transform.sub = btn.dataset.sub;
+            document.querySelectorAll('.tf-sub').forEach((b) => {
+              b.className = b === btn
+                ? 'tf-sub py-1.5 rounded bg-ink text-paper font-medium'
+                : 'tf-sub py-1.5 rounded text-muted hover:text-ink font-medium';
+            });
+            document.getElementById('sub-affine').classList.toggle('hidden', btn.dataset.sub !== 'affine');
+            document.getElementById('sub-inversion').classList.toggle('hidden', btn.dataset.sub !== 'inversion');
+            render();
+          });
+        });
+
+        const shapeLib = {
+          arrow: [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: -0.6 }, { x: 3.2, y: 0.5 }, { x: 2, y: 1.6 }, { x: 2, y: 1 }, { x: 0, y: 1 }],
+          lshape: [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 0.7 }, { x: 0.7, y: 0.7 }, { x: 0.7, y: 2.6 }, { x: 0, y: 2.6 }],
+          square: [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 2 }, { x: 0, y: 2 }],
+          triangle: [{ x: 0, y: 0 }, { x: 2.5, y: 0 }, { x: 1.0, y: 2.2 }],
+        };
+        document.querySelectorAll('.tf-shape').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.transform.vertices = shapeLib[btn.dataset.shape].map((p) => ({ ...p }));
+            document.querySelectorAll('.tf-shape').forEach((b) => {
+              b.classList.toggle('border-hermes', b === btn);
+              b.classList.toggle('border-hairline', b !== btn);
+            });
+            render();
+          });
+        });
+
+        ['A', 'B', 'C', 'D', 'Tx', 'Ty'].forEach((k) => {
+          const key = k.charAt(0).toLowerCase() + k.slice(1);
+          document.getElementById(`mat${k}`).addEventListener('input', (e) => {
+            state.transform.matrix[key] = parseFloat(e.target.value) || 0;
+            render();
+          });
+        });
+
+        const matPresets = {
+          rotate: { a: 0.71, b: -0.71, c: 0.71, d: 0.71, tx: 0, ty: 0 },
+          reflect: { a: 1, b: 0, c: 0, d: -1, tx: 0, ty: 0 },
+          shear: { a: 1, b: 0.8, c: 0, d: 1, tx: 0, ty: 0 },
+          scale: { a: 1.5, b: 0, c: 0, d: 0.7, tx: 0, ty: 0 },
+          project: { a: 1, b: 0, c: 0, d: 0, tx: 0, ty: 0 },
+        };
+        document.querySelectorAll('.mat-preset').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.transform.matrix = { ...matPresets[btn.dataset.mp] };
+            syncMatrixUI();
+            render();
+          });
+        });
+
+        document.getElementById('tfAnimSlider').addEventListener('input', (e) => {
+          state.transform.animT = parseFloat(e.target.value);
+          document.getElementById('tfAnimVal').textContent = `${Math.round(state.transform.animT * 100)}%`;
+          render();
+        });
+        document.getElementById('btnTfPlay').addEventListener('click', () => {
+          state.transform.animT = 0;
+          state.transform.animating = true;
+        });
+
+        document.getElementById('invRadius').addEventListener('input', (e) => {
+          state.transform.invR = parseFloat(e.target.value);
+          document.getElementById('invRVal').textContent = state.transform.invR.toFixed(2);
+          render();
+        });
+
+        // 模組 4：龐加萊圓盤
+        document.getElementById('chkPoincareGrid').addEventListener('change', (e) => { state.poincare.showGrid = e.target.checked; render(); });
+        document.getElementById('btnPoincareDrag').addEventListener('click', () => {
+          state.poincare.mode = 'drag';
+          document.getElementById('btnPoincareDrag').className = 'py-1.5 rounded bg-ink text-paper font-medium';
+          document.getElementById('btnPoincareAdd').className = 'py-1.5 rounded border border-hairline bg-paper hover:border-hermes';
+        });
+        document.getElementById('btnPoincareAdd').addEventListener('click', () => {
+          state.poincare.mode = 'add';
+          document.getElementById('btnPoincareAdd').className = 'py-1.5 rounded bg-ink text-paper font-medium';
+          document.getElementById('btnPoincareDrag').className = 'py-1.5 rounded border border-hairline bg-paper hover:border-hermes';
+        });
+        document.getElementById('btnPoincareClearExtra').addEventListener('click', () => {
+          state.poincare.extraPts = [];
+          state.poincare.extraGeodesics = [];
+          state.poincare.pendingIdx = -1;
+          render();
+        });
+
+        // 重置當前模組
+        document.getElementById('btnResetModule').addEventListener('click', () => {
+          state.view = { panX: 0, panY: 0, scale: 56 };
+          if (state.module === 'euclidean') {
+            state.euclidean.pts = { A: { x: -3.2, y: -1.8 }, B: { x: 3.6, y: -1.6 }, C: { x: 0.9, y: 2.9 }, D: { x: -2.4, y: 2.0 } };
+            state.euclidean.userPoints = [];
+            state.euclidean.userShapes = [];
+          } else if (state.module === 'poincare') {
+            state.poincare.A = { x: -0.52, y: -0.28 };
+            state.poincare.B = { x: 0.56, y: -0.22 };
+            state.poincare.C = { x: 0.08, y: 0.62 };
+          }
+          render();
+          showToast('已重置當前實驗室視角與初始幾何');
+        });
+
+        // SVG 匯出
+        document.getElementById('btnExportSvg').addEventListener('click', () => {
+          const w = canvasWrapper.clientWidth;
+          const h = canvasWrapper.clientHeight;
+          svgRecorder = [`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="${COLORS.paper}"/>`];
+          render();
+          svgRecorder.push('</svg>');
+          const blob = new Blob([svgRecorder.join('\n')], { type: 'image/svg+xml;charset=utf-8' });
+          svgRecorder = null;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `geometry-atelier-${state.module}-${Date.now()}.svg`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('已匯出向量 SVG 檔案');
+        });
+
+        // PNG 匯出彈窗
+        const pngModal = document.getElementById('pngModal');
+        document.getElementById('btnOpenPng').addEventListener('click', () => pngModal.classList.remove('hidden'));
+        document.getElementById('btnClosePng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnCancelPng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnConfirmPng').addEventListener('click', () => {
+          const bg = document.querySelector('input[name="pngBg"]:checked').value;
+          render(bg === 'paper' ? COLORS.paper : 'transparent');
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `geometry-atelier-${state.module}-${Date.now()}.png`;
+          a.click();
+          render();
+          pngModal.classList.add('hidden');
+          showToast('已匯出高解析 PNG');
+        });
+
+        // JSON 分享彈窗
+        const jsonModal = document.getElementById('jsonModal');
+        const jsonTa = document.getElementById('jsonTextarea');
+        const jsonErr = document.getElementById('jsonError');
+        document.getElementById('btnOpenJson').addEventListener('click', () => {
+          jsonTa.value = JSON.stringify({ module: state.module, data: state[state.module] }, null, 2);
+          jsonErr.classList.add('hidden');
+          jsonModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.add('hidden'));
+        document.getElementById('btnCopyJson').addEventListener('click', () => {
+          jsonTa.select();
+          document.execCommand('copy');
+          showToast('已複製 JSON 狀態至剪貼簿');
+        });
+        document.getElementById('btnApplyJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(jsonTa.value);
+            if (!parsed.module || !state[parsed.module] || !parsed.data) throw new Error('JSON 結構不符');
+            state[parsed.module] = { ...state[parsed.module], ...parsed.data };
+            jsonModal.classList.add('hidden');
+            switchModule(parsed.module);
+            syncConicUI();
+            syncMatrixUI();
+            render();
+            showToast('已成功還原幾何狀態');
+          } catch (err) {
+            jsonErr.textContent = `解析失敗：${err.message}`;
+            jsonErr.classList.remove('hidden');
+          }
+        });
+
+        window.addEventListener('resize', () => { resizeCanvas(); render(); });
+      }
+
+      // =========================================================================
+      // 11. 啟動初始化
+      // =========================================================================
+      window.addEventListener('load', () => {
+        bindUI();
+        resizeCanvas();
+        syncConicUI();
+        syncMatrixUI();
+        render();
+        requestAnimationFrame(animationLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

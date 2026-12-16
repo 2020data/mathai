@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>離散數學實驗室 · Discrete Math Atelier</title>
+  <!-- 選用 Google Fonts：優雅襯線、無襯線與等寬字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       典藏學術出版風格設計系統 (Archival Academic Publishing Theme)
+       ========================================================================= */
+    :root {
+      --paper: #F6F4EF;
+      --card: #FCFBF8;
+      --ink: #1A1A1A;
+      --muted: #5A5750;
+      --hairline: #D8D3C8;
+      --hermes: #F37021;
+      --hermes-dark: #D65C13;
+      --prussian: #1D4E89;
+      --forest: #2D6A4F;
+      --crimson: #A63228;
+      --font-serif: "Noto Serif TC", Georgia, "Times New Roman", serif;
+      --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 細緻捲軸 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #EFECE5; }
+    ::-webkit-scrollbar-thumb { background: #C8C1B4; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9E978B; }
+
+    /* 頂部出版風格標頭 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 244, 239, 0.96);
+      backdrop-filter: blur(4px);
+      border-bottom: 1px solid var(--hairline);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+    }
+    .brand-title .dot { color: var(--hermes); margin: 0 4px; }
+    .brand-title .en { font-weight: 600; font-size: 14px; color: var(--muted); }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* 五大模組分頁 */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 3px;
+      gap: 2px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    /* 工具列按鈕 */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-accent {
+      background: var(--hermes);
+      border-color: var(--hermes);
+      color: #FFFFFF;
+    }
+    .btn-accent:hover {
+      background: var(--hermes-dark);
+      border-color: var(--hermes-dark);
+      color: #FFFFFF;
+    }
+    .btn-ink {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .btn-ink:hover { opacity: 0.9; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* 雙欄主工作區 */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    aside {
+      width: 420px;
+      min-width: 340px;
+      max-width: 450px;
+      background: var(--card);
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 60px);
+    }
+    .aside-header {
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--hairline);
+      background: #F2EFE8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .aside-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      color: var(--muted);
+    }
+    .aside-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 右側視覺化區域 */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 60px);
+      background: var(--paper);
+      min-width: 0;
+    }
+    .stage-top {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stage-canvas-wrap {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(90, 87, 80, 0.22) 1px, transparent 1px);
+      background-size: 22px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    #mainSvg {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      display: block;
+    }
+    .stage-bottom {
+      padding: 8px 16px;
+      border-top: 1px solid var(--hairline);
+      background: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* 卡片與表單元素 */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--ink);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--hermes);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: var(--hairline);
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--hermes);
+      border: 2px solid var(--paper);
+      cursor: pointer;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .flex-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    /* 表格樣式 */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--hairline);
+      padding: 4px 6px;
+      text-align: center;
+    }
+    table.data-table th {
+      background: #F2EFE8;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .cell-btn {
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s;
+    }
+    .cell-btn:hover { background: rgba(243, 112, 33, 0.15); }
+    .cell-one { background: rgba(29, 78, 137, 0.14); color: var(--prussian); font-weight: 600; }
+    .cell-zero { color: #9E978B; }
+    .cell-highlight { background: rgba(243, 112, 33, 0.25) !important; color: var(--ink) !important; font-weight: 700; }
+
+    /* 推演日誌區 */
+    .log-box {
+      max-height: 180px;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-ok { background: rgba(45, 106, 79, 0.14); color: var(--forest); }
+    .pill-warn { background: rgba(243, 112, 33, 0.16); color: var(--hermes-dark); }
+    .pill-err { background: rgba(166, 50, 40, 0.14); color: var(--crimson); }
+    .pill-info { background: rgba(29, 78, 137, 0.12); color: var(--prussian); }
+
+    /* 紙帶樣式 (DFA) */
+    .tape-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px;
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+    }
+    .tape-cell {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tape-cell.current {
+      background: var(--hermes);
+      color: #FFFFFF;
+      border-color: var(--hermes);
+    }
+    .tape-cell.done {
+      background: #EAE6DD;
+      color: var(--muted);
+    }
+
+    /* 彈窗與吐司 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(26, 26, 26, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(26, 26, 26, 0.18);
+    }
+    .modal-head {
+      padding: 12px 18px;
+      background: var(--card);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    #toast.show { opacity: 1; }
+
+    /* 響應式調整 */
+    @media (max-width: 960px) {
+      main { flex-direction: column; overflow: visible; }
+      aside { width: 100%; max-width: none; height: auto; border-right: none; border-bottom: 1px solid var(--hairline); }
+      .stage { height: 640px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 頂部出版風格標頭 ==================== -->
+  <header>
+    <div class="brand">
+      <div class="brand-mark">離</div>
+      <div>
+        <div class="brand-title">
+          離散數學實驗室<span class="dot">·</span><span class="en">Discrete Math Atelier</span>
+        </div>
+        <div class="brand-sub">LABORATORIUM MATHEMATICAE DISCRETAE</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="moduleTabs">
+      <button class="nav-tab active" data-mod="logic">1. 命題邏輯</button>
+      <button class="nav-tab" data-mod="relations">2. 關係與偏序</button>
+      <button class="nav-tab" data-mod="number">3. 數論與模算術</button>
+      <button class="nav-tab" data-mod="combo">4. 組合與帕斯卡</button>
+      <button class="nav-tab" data-mod="dfa">5. 自動機 DFA</button>
+    </nav>
+
+    <div class="toolbar">
+      <button class="btn" id="btnRandom">✦ 隨機範例</button>
+      <button class="btn" id="btnJson">分享 JSON</button>
+      <button class="btn" id="btnExportSvg">匯出 SVG</button>
+      <button class="btn btn-accent" id="btnExportPng">匯出 PNG</button>
+    </div>
+  </header>
+
+  <!-- ==================== 雙欄主工作區 ==================== -->
+  <main>
+    <!-- 左欄：參數控制與互動輸入面板 -->
+    <aside>
+      <div class="aside-header">
+        <div class="aside-title" id="asideTitle">命題邏輯與布林代數</div>
+        <span class="badge" id="asideBadge">PROPOSITIONAL</span>
+      </div>
+
+      <div class="aside-body">
+
+        <!-- ==================== 模組 1：命題邏輯與布林代數 ==================== -->
+        <section id="panel-logic" class="mod-panel" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="card-title">
+              <span>邏輯公式輸入 (P, Q, R, S)</span>
+              <span id="logicClassBadge" class="pill pill-info">偶真式</span>
+            </div>
+            <input type="text" id="logicInput" value="(P -> Q) <-> (!P | Q)" />
+            <div class="flex-row" style="margin-top:8px;">
+              <button class="btn btn-sm logic-sym" data-sym="¬">¬</button>
+              <button class="btn btn-sm logic-sym" data-sym="∧">∧</button>
+              <button class="btn btn-sm logic-sym" data-sym="∨">∨</button>
+              <button class="btn btn-sm logic-sym" data-sym="→">→</button>
+              <button class="btn btn-sm logic-sym" data-sym="↔">↔</button>
+              <button class="btn btn-sm logic-sym" data-sym="⊕">⊕</button>
+              <button class="btn btn-sm logic-sym" data-sym="(">(</button>
+              <button class="btn btn-sm logic-sym" data-sym=")">)</button>
+            </div>
+            <div id="logicError" class="mono hidden" style="color:var(--crimson);font-size:11px;margin-top:6px;"></div>
+            <div class="grid-2" style="margin-top:8px;">
+              <button class="btn btn-sm logic-preset" data-expr="!(P & Q) <-> (!P | !Q)">笛摩根定律</button>
+              <button class="btn btn-sm logic-preset" data-expr="((P -> Q) & P) -> Q">肯定前件</button>
+              <button class="btn btn-sm logic-preset" data-expr="((P -> Q) -> P) -> P">皮爾斯定律</button>
+              <button class="btn btn-sm logic-preset" data-expr="(P ^ Q) <-> ((P | Q) & !(P & Q))">異或等價</button>
+              <button class="btn btn-sm logic-preset" style="grid-column:span 2;" data-expr="(P & Q) | (!P & R)">三變數電路 (P∧Q)∨(¬P∧R)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>右側畫布視圖</span>
+              <div class="flex-row">
+                <button class="btn btn-sm btn-ink logic-view" data-view="kmap">卡諾圖 K-Map</button>
+                <button class="btn btn-sm logic-view" data-view="venn">文氏圖 Venn</button>
+              </div>
+            </div>
+            <div class="mono" style="font-size:11px;line-height:1.6;">
+              <div><strong>化簡式 (SOP):</strong> <span id="logicMinSop" style="color:var(--hermes);">—</span></div>
+              <div><strong>主析取範式 (DNF):</strong> <span id="logicDnf" style="color:var(--prussian);">—</span></div>
+              <div><strong>主合取範式 (CNF):</strong> <span id="logicCnf" style="color:var(--muted);">—</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>真值表 (Truth Table)</span><span class="mono" style="font-size:10px;color:var(--muted);">點擊結果列可反轉</span></div>
+            <div id="truthTableWrap" style="max-height:220px;overflow:auto;"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 2：集合、關係與偏序集 ==================== -->
+        <section id="panel-relations" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="card-title"><span>經典關係預設</span></div>
+            <div class="grid-2">
+              <button class="btn btn-sm rel-preset" data-preset="d12">整除偏序 D₁₂</button>
+              <button class="btn btn-sm rel-preset" data-preset="powerset">冪集 P({a,b})</button>
+              <button class="btn btn-sm rel-preset" data-preset="mod3">同餘等價 mod 3</button>
+              <button class="btn btn-sm rel-preset" data-preset="random">隨機二元關係</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>布林關係矩陣 M_R (點擊切換 0/1)</span>
+              <div class="flex-row">
+                <button class="btn btn-sm btn-ink rel-view" data-view="digraph">有向圖</button>
+                <button class="btn btn-sm rel-view" data-view="hasse">哈斯圖</button>
+              </div>
+            </div>
+            <div id="relMatrixWrap" style="overflow-x:auto;"></div>
+            <div class="flex-row" style="margin-top:10px;">
+              <button class="btn btn-sm" id="btnClosureRef">自反閉包</button>
+              <button class="btn btn-sm" id="btnClosureSym">對稱閉包</button>
+              <button class="btn btn-sm" id="btnClosureTrans">遞移閉包</button>
+              <button class="btn btn-sm btn-accent" id="btnWarshallPlay">▶ Warshall 步進</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>即時性質檢驗與反例</span></div>
+            <div id="relPropsBox" class="mono" style="font-size:11px;line-height:1.7;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>等價類 / 偏序極值分析</span></div>
+            <div id="relStructBox" class="mono" style="font-size:11px;line-height:1.7;"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 3：數論與模算術 ==================== -->
+        <section id="panel-number" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="card-title"><span>模算術圓環 (x → k·x mod n)</span></div>
+            <div style="margin-bottom:8px;">
+              <div class="flex-row" style="justify-content:space-between;font-size:11px;">
+                <span style="color:var(--muted);">模數 n (3 ~ 60)</span>
+                <strong class="mono" id="ntNVal" style="color:var(--hermes);">24</strong>
+              </div>
+              <input type="range" id="ntN" min="3" max="60" value="24" />
+            </div>
+            <div style="margin-bottom:8px;">
+              <div class="flex-row" style="justify-content:space-between;font-size:11px;">
+                <span style="color:var(--muted);">乘數 k</span>
+                <strong class="mono" id="ntKVal" style="color:var(--prussian);">2</strong>
+              </div>
+              <input type="range" id="ntK" min="2" max="30" value="2" />
+            </div>
+            <div id="ntGroupInfo" class="mono" style="font-size:11px;color:var(--muted);line-height:1.6;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>擴展歐幾里得演算法 (Extended GCD)</span></div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div><label class="label">整數 a</label><input type="number" id="egcdA" value="107" /></div>
+              <div><label class="label">整數 b</label><input type="number" id="egcdB" value="42" /></div>
+            </div>
+            <div id="egcdResult" class="log-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>中國剩餘定理 (CRT) 求解器</span></div>
+            <div class="grid-2" style="margin-bottom:6px;">
+              <div><label class="label">x ≡ r₁ (mod m₁)</label><div class="flex-row"><input type="number" id="crtR1" value="2" style="width:45%" /><input type="number" id="crtM1" value="3" style="width:45%" /></div></div>
+              <div><label class="label">x ≡ r₂ (mod m₂)</label><div class="flex-row"><input type="number" id="crtR2" value="3" style="width:45%" /><input type="number" id="crtM2" value="5" style="width:45%" /></div></div>
+              <div style="grid-column:span 2;"><label class="label">x ≡ r₃ (mod m₃)</label><div class="flex-row"><input type="number" id="crtR3" value="2" style="width:45%" /><input type="number" id="crtM3" value="7" style="width:45%" /></div></div>
+            </div>
+            <div id="crtResult" class="log-box" style="max-height:120px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>微型 RSA 加解密實驗</span></div>
+            <div class="grid-3" style="margin-bottom:8px;">
+              <div><label class="label">質數 p</label><input type="number" id="rsaP" value="11" /></div>
+              <div><label class="label">質數 q</label><input type="number" id="rsaQ" value="17" /></div>
+              <div><label class="label">明文 M</label><input type="number" id="rsaM" value="42" /></div>
+            </div>
+            <div id="rsaResult" class="log-box" style="max-height:130px;"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 4：組合計數與遞迴 ==================== -->
+        <section id="panel-combo" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="card-title">
+              <span>畫布視覺化切換</span>
+              <div class="flex-row">
+                <button class="btn btn-sm btn-ink combo-view" data-view="pascal">帕斯卡三角形</button>
+                <button class="btn btn-sm combo-view" data-view="dyck">Dyck 路徑</button>
+              </div>
+            </div>
+            <div id="pascalControls">
+              <div style="margin-bottom:8px;">
+                <div class="flex-row" style="justify-content:space-between;font-size:11px;">
+                  <span style="color:var(--muted);">層數 (5 ~ 16)</span>
+                  <strong class="mono" id="pascalRowsVal" style="color:var(--hermes);">12</strong>
+                </div>
+                <input type="range" id="pascalRows" min="5" max="16" value="12" />
+              </div>
+              <div class="grid-2" style="margin-bottom:8px;">
+                <div>
+                  <label class="label">模數著色 mod m</label>
+                  <select id="pascalMod">
+                    <option value="0">無模數著色</option>
+                    <option value="2" selected>mod 2 (謝爾賓斯基)</option>
+                    <option value="3">mod 3</option>
+                    <option value="5">mod 5</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label">恆等式高亮</label>
+                  <select id="pascalHighlight">
+                    <option value="none">無</option>
+                    <option value="fib">費氏數列對角線和</option>
+                    <option value="hockey">曲棍球桿恆等式</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div id="dyckControls" class="hidden">
+              <label class="label">卡塔蘭數階數 n (1 ~ 4)</label>
+              <select id="dyckN">
+                <option value="1">n = 1 (C₁ = 1 條路徑)</option>
+                <option value="2">n = 2 (C₂ = 2 條路徑)</option>
+                <option value="3" selected>n = 3 (C₃ = 5 條路徑)</option>
+                <option value="4">n = 4 (C₄ = 14 條路徑)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>組合計數工具箱 (BigInt 精確計算)</span></div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div><label class="label">總數 n (0~30)</label><input type="number" id="comboN" min="0" max="30" value="8" /></div>
+              <div><label class="label">選取 k (0~30)</label><input type="number" id="comboK" min="0" max="30" value="3" /></div>
+            </div>
+            <div id="comboStatsBox" class="mono" style="font-size:11px;line-height:1.75;"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 5：有限狀態自動機 DFA ==================== -->
+        <section id="panel-dfa" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="card-title"><span>經典 DFA 預設範例</span></div>
+            <div class="grid-2">
+              <button class="btn btn-sm dfa-preset" data-preset="mod3">二進位 3 的倍數</button>
+              <button class="btn btn-sm dfa-preset" data-preset="end01">以 01 結尾</button>
+              <button class="btn btn-sm dfa-preset" data-preset="even01">偶數 0 且偶數 1</button>
+              <button class="btn btn-sm dfa-preset" data-preset="subaba">包含子字串 aba</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>輸入紙帶模擬器 (Tape Simulator)</span>
+              <span id="dfaVerdict" class="pill pill-info">READY</span>
+            </div>
+            <label class="label">輸入字串 w</label>
+            <input type="text" id="dfaInput" value="1001" />
+            <div class="tape-strip" id="dfaTape" style="margin-top:8px;"></div>
+            <div class="flex-row" style="margin-top:10px;">
+              <button class="btn btn-sm btn-accent" id="btnDfaPlay" style="flex:1;">▶ 播放 / 暫停</button>
+              <button class="btn btn-sm" id="btnDfaStep">單步 ⏭</button>
+              <button class="btn btn-sm" id="btnDfaReset">重設</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>狀態轉移表 δ(q, σ) (可編輯)</span></div>
+            <div id="dfaTableWrap" style="overflow-x:auto;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>轉移軌跡紀錄 (Execution Trace)</span></div>
+            <div id="dfaTraceBox" class="log-box">尚未開始模擬。</div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- 右欄：建築點陣格線視覺化畫布與數據列 -->
+    <section class="stage">
+      <div class="stage-top">
+        <div id="stageTopLeft">MODULE: PROPOSITIONAL LOGIC · KARNAUGH MAP</div>
+        <div id="stageTopRight">點擊卡諾圖格子可直接反轉布林值</div>
+      </div>
+
+      <div class="stage-canvas-wrap">
+        <svg id="mainSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 560"></svg>
+      </div>
+
+      <div class="stage-bottom">
+        <div id="stageBottomLeft">狀態：就緒</div>
+        <div id="stageBottomRight" style="color:var(--ink);">Discrete Math Atelier · Archival Edition</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== JSON 分享 / 匯入彈窗 ==================== -->
+  <div id="jsonModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>分享或還原實驗室參數 (JSON)</span>
+        <button class="btn btn-sm" id="btnCloseJson">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted);">複製下方 JSON 即可分享當前模組設定；或貼上 JSON 並點擊「套用」。</p>
+        <textarea id="jsonTextarea" rows="10"></textarea>
+        <div id="jsonErr" class="mono hidden" style="color:var(--crimson);font-size:11px;"></div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCopyJson">複製 JSON</button>
+          <button class="btn btn-accent" id="btnApplyJson">套用參數</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司 -->
+  <div id="toast"></div>
+
+  <script>
+    /**
+     * 離散數學實驗室 · Discrete Math Atelier
+     * 純 Vanilla JS 單頁應用：五大模組精確數學核心 + 統一 SVG 渲染引擎 + 匯出工具
+     */
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const mainSvg = document.getElementById('mainSvg');
+
+      const COLORS = {
+        paper: '#F6F4EF',
+        card: '#FCFBF8',
+        ink: '#1A1A1A',
+        muted: '#5A5750',
+        hairline: '#D8D3C8',
+        hermes: '#F37021',
+        prussian: '#1D4E89',
+        forest: '#2D6A4F',
+        crimson: '#A63228',
+      };
+
+      // 全域狀態
+      const state = {
+        module: 'logic', // 'logic' | 'relations' | 'number' | 'combo' | 'dfa'
+        logic: {
+          expr: '(P -> Q) <-> (!P | Q)',
+          view: 'kmap', // 'kmap' | 'venn'
+          vars: ['P', 'Q'],
+          table: [], // { env, val }
+        },
+        relations: {
+          elements: ['1', '2', '3', '4', '6', '12'],
+          matrix: [],
+          view: 'hasse', // 'digraph' | 'hasse'
+          warshallTimer: null,
+          warshallHighlight: null, // { k, i, j }
+        },
+        number: {
+          n: 24,
+          k: 2,
+          egcdA: 107,
+          egcdB: 42,
+          crt: [[2, 3], [3, 5], [2, 7]],
+          rsaP: 11,
+          rsaQ: 17,
+          rsaM: 42,
+        },
+        combo: {
+          view: 'pascal', // 'pascal' | 'dyck'
+          rows: 12,
+          mod: 2,
+          highlight: 'none',
+          dyckN: 3,
+          n: 8,
+          k: 3,
+          hoverCell: null,
+        },
+        dfa: {
+          preset: 'mod3',
+          alphabet: ['0', '1'],
+          states: ['q0', 'q1', 'q2'],
+          start: 'q0',
+          accept: ['q0'],
+          transitions: {
+            q0: { '0': 'q0', '1': 'q1' },
+            q1: { '0': 'q2', '1': 'q0' },
+            q2: { '0': 'q1', '1': 'q2' },
+          },
+          input: '1001',
+          stepIdx: -1,
+          curState: 'q0',
+          lastEdge: null,
+          playing: false,
+          timer: null,
+        },
+      };
+
+      // =========================================================================
+      // 通用 SVG 與 UI 工具
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function clearSvg(w = 820, h = 560) {
+        mainSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        mainSvg.innerHTML = '';
+        // 定義箭頭 marker
+        const defs = svgEl('defs');
+        const makeMarker = (id, color) => {
+          const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' });
+          m.appendChild(svgEl('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: color }));
+          return m;
+        };
+        defs.appendChild(makeMarker('arrow-ink', COLORS.ink));
+        defs.appendChild(makeMarker('arrow-hermes', COLORS.hermes));
+        defs.appendChild(makeMarker('arrow-prussian', COLORS.prussian));
+        mainSvg.appendChild(defs);
+      }
+
+      function svgEl(tag, attrs = {}, text = null) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        if (text !== null) el.textContent = text;
+        return el;
+      }
+
+      // =========================================================================
+      // 模組 1：命題邏輯與布林代數 (解析器 + Quine-McCluskey + K-Map / Venn)
+      // =========================================================================
+      function parseLogicFormula(raw) {
+        const s = raw.trim();
+        if (!s) throw new Error('公式不可為空');
+        const tokens = [];
+        let i = 0;
+        while (i < s.length) {
+          const ch = s[i];
+          if (/\s/.test(ch)) { i++; continue; }
+          if (s.slice(i, i + 3) === '<->') { tokens.push({ t: 'IFF' }); i += 3; continue; }
+          if (s.slice(i, i + 2) === '->') { tokens.push({ t: 'IMP' }); i += 2; continue; }
+          if (s.slice(i, i + 3).toLowerCase() === 'xor') { tokens.push({ t: 'XOR' }); i += 3; continue; }
+          if (ch === '↔') { tokens.push({ t: 'IFF' }); i++; continue; }
+          if (ch === '→') { tokens.push({ t: 'IMP' }); i++; continue; }
+          if (ch === '⊕' || ch === '^') { tokens.push({ t: 'XOR' }); i++; continue; }
+          if (ch === '∧' || ch === '&') { tokens.push({ t: 'AND' }); i++; continue; }
+          if (ch === '∨' || ch === '|') { tokens.push({ t: 'OR' }); i++; continue; }
+          if (ch === '¬' || ch === '!' || ch === '~') { tokens.push({ t: 'NOT' }); i++; continue; }
+          if (ch === '(') { tokens.push({ t: 'LP' }); i++; continue; }
+          if (ch === ')') { tokens.push({ t: 'RP' }); i++; continue; }
+          if (/[PQRS]/i.test(ch)) { tokens.push({ t: 'VAR', v: ch.toUpperCase() }); i++; continue; }
+          if (ch === '0' || ch === '1') { tokens.push({ t: 'CONST', v: ch === '1' }); i++; continue; }
+          throw new Error(`不支援的符號 "${ch}"（僅支援變數 P, Q, R, S）`);
+        }
+
+        let pos = 0;
+        const peek = () => tokens[pos];
+        const next = () => tokens[pos++];
+
+        function pIff() {
+          let left = pImp();
+          while (peek() && peek().t === 'IFF') { next(); left = { op: 'IFF', l: left, r: pImp() }; }
+          return left;
+        }
+        function pImp() {
+          let left = pOr();
+          if (peek() && peek().t === 'IMP') { next(); return { op: 'IMP', l: left, r: pImp() }; }
+          return left;
+        }
+        function pOr() {
+          let left = pXor();
+          while (peek() && peek().t === 'OR') { next(); left = { op: 'OR', l: left, r: pXor() }; }
+          return left;
+        }
+        function pXor() {
+          let left = pAnd();
+          while (peek() && peek().t === 'XOR') { next(); left = { op: 'XOR', l: left, r: pAnd() }; }
+          return left;
+        }
+        function pAnd() {
+          let left = pNot();
+          while (peek() && peek().t === 'AND') { next(); left = { op: 'AND', l: left, r: pNot() }; }
+          return left;
+        }
+        function pNot() {
+          if (peek() && peek().t === 'NOT') { next(); return { op: 'NOT', a: pNot() }; }
+          return pAtom();
+        }
+        function pAtom() {
+          const tk = peek();
+          if (!tk) throw new Error('公式語法不完整');
+          if (tk.t === 'VAR') { next(); return { op: 'VAR', v: tk.v }; }
+          if (tk.t === 'CONST') { next(); return { op: 'CONST', v: tk.v }; }
+          if (tk.t === 'LP') {
+            next();
+            const e = pIff();
+            if (!peek() || peek().t !== 'RP') throw new Error('缺少右括號 )');
+            next();
+            return e;
+          }
+          throw new Error('非預期的語法符號');
+        }
+
+        const ast = pIff();
+        if (pos < tokens.length) throw new Error('公式尾端有多餘符號');
+
+        const varSet = new Set();
+        (function collect(n) {
+          if (!n) return;
+          if (n.op === 'VAR') varSet.add(n.v);
+          collect(n.l); collect(n.r); collect(n.a);
+        })(ast);
+
+        const vars = ['P', 'Q', 'R', 'S'].filter((v) => varSet.has(v));
+        if (vars.length === 0) vars.push('P', 'Q');
+
+        function evalAst(n, env) {
+          switch (n.op) {
+            case 'VAR': return !!env[n.v];
+            case 'CONST': return n.v;
+            case 'NOT': return !evalAst(n.a, env);
+            case 'AND': return evalAst(n.l, env) && evalAst(n.r, env);
+            case 'OR': return evalAst(n.l, env) || evalAst(n.r, env);
+            case 'XOR': return evalAst(n.l, env) !== evalAst(n.r, env);
+            case 'IMP': return !evalAst(n.l, env) || evalAst(n.r, env);
+            case 'IFF': return evalAst(n.l, env) === evalAst(n.r, env);
+          }
+        }
+        return { vars, evalFn: (env) => evalAst(ast, env) };
+      }
+
+      // Quine-McCluskey 化簡 (2~4 變數)
+      function simplifyBooleanQM(vars, minterms) {
+        const n = vars.length;
+        const total = 1 << n;
+        if (minterms.length === 0) return { expr: '0 (False)', implicants: [] };
+        if (minterms.length === total) return { expr: '1 (True)', implicants: [{ mask: '-'.repeat(n), terms: minterms }] };
+
+        let groups = new Map();
+        const toBin = (m) => m.toString(2).padStart(n, '0');
+        let current = minterms.map((m) => ({ mask: toBin(m), terms: [m], used: false }));
+        const primes = [];
+
+        while (current.length) {
+          const nextMap = new Map();
+          for (let i = 0; i < current.length; i++) {
+            for (let j = i + 1; j < current.length; j++) {
+              const a = current[i].mask, b = current[j].mask;
+              let diff = 0, idx = -1;
+              for (let k = 0; k < n; k++) {
+                if (a[k] !== b[k]) { diff++; idx = k; }
+              }
+              if (diff === 1) {
+                current[i].used = true;
+                current[j].used = true;
+                const nm = a.slice(0, idx) + '-' + a.slice(idx + 1);
+                if (!nextMap.has(nm)) {
+                  const merged = [...new Set([...current[i].terms, ...current[j].terms])].sort((x, y) => x - y);
+                  nextMap.set(nm, { mask: nm, terms: merged, used: false });
+                }
+              }
+            }
+          }
+          for (const item of current) {
+            if (!item.used && !primes.some((p) => p.mask === item.mask)) primes.push(item);
+          }
+          current = [...nextMap.values()];
+        }
+
+        // 貪婪選取必選質蘊含項與覆蓋剩餘最小項
+        const uncovered = new Set(minterms);
+        const chosen = [];
+        while (uncovered.size > 0) {
+          let best = null, bestCov = -1;
+          for (const p of primes) {
+            let cov = 0;
+            for (const t of p.terms) if (uncovered.has(t)) cov++;
+            if (cov > bestCov) { bestCov = cov; best = p; }
+          }
+          if (!best || bestCov <= 0) break;
+          chosen.push(best);
+          best.terms.forEach((t) => uncovered.delete(t));
+        }
+
+        const maskToTerm = (mask) => {
+          const parts = [];
+          for (let k = 0; k < n; k++) {
+            if (mask[k] === '1') parts.push(vars[k]);
+            else if (mask[k] === '0') parts.push('¬' + vars[k]);
+          }
+          return parts.length ? parts.join('∧') : '1';
+        };
+        return { expr: chosen.map((c) => maskToTerm(c.mask)).join(' ∨ '), implicants: chosen };
+      }
+
+      function computeLogicFromInput() {
+        const errEl = document.getElementById('logicError');
+        errEl.classList.add('hidden');
+        try {
+          const { vars, evalFn } = parseLogicFormula(state.logic.expr);
+          state.logic.vars = vars;
+          const rows = 1 << vars.length;
+          state.logic.table = [];
+          for (let m = 0; m < rows; m++) {
+            const env = {};
+            vars.forEach((v, idx) => { env[v] = Boolean((m >> (vars.length - 1 - idx)) & 1); });
+            state.logic.table.push({ m, env, val: evalFn(env) });
+          }
+          updateLogicOutputs();
+        } catch (err) {
+          errEl.textContent = `解析錯誤：${err.message}`;
+          errEl.classList.remove('hidden');
+        }
+      }
+
+      function updateLogicOutputs() {
+        const { vars, table } = state.logic;
+        const minterms = table.filter((r) => r.val).map((r) => r.m);
+        const maxterms = table.filter((r) => !r.val).map((r) => r.m);
+
+        // 判定恆真/矛盾/偶真
+        const badge = document.getElementById('logicClassBadge');
+        if (minterms.length === table.length) {
+          badge.textContent = '恆真式 (Tautology)';
+          badge.className = 'pill pill-ok';
+        } else if (minterms.length === 0) {
+          badge.textContent = '矛盾式 (Contradiction)';
+          badge.className = 'pill pill-err';
+        } else {
+          badge.textContent = '偶真式 (Contingency)';
+          badge.className = 'pill pill-info';
+        }
+
+        // DNF & CNF
+        const dnf = minterms.length === 0 ? '0' : minterms.map((m) => {
+          const lits = vars.map((v, i) => ((m >> (vars.length - 1 - i)) & 1) ? v : '¬' + v);
+          return `(${lits.join('∧')})`;
+        }).join(' ∨ ');
+        const cnf = maxterms.length === 0 ? '1' : maxterms.map((m) => {
+          const lits = vars.map((v, i) => ((m >> (vars.length - 1 - i)) & 1) ? '¬' + v : v);
+          return `(${lits.join('∨')})`;
+        }).join(' ∧ ');
+
+        const qm = simplifyBooleanQM(vars, minterms);
+        document.getElementById('logicMinSop').textContent = qm.expr;
+        document.getElementById('logicDnf').textContent = dnf.length > 90 ? `Σm(${minterms.join(',')})` : dnf;
+        document.getElementById('logicCnf').textContent = cnf.length > 90 ? `ΠM(${maxterms.join(',')})` : cnf;
+
+        // 繪製左側真值表
+        let html = '<table class="data-table"><thead><tr>';
+        vars.forEach((v) => { html += `<th>${v}</th>`; });
+        html += '<th>f</th></tr></thead><tbody>';
+        table.forEach((row, idx) => {
+          html += '<tr>';
+          vars.forEach((v) => { html += `<td>${row.env[v] ? '1' : '0'}</td>`; });
+          html += `<td class="cell-btn ${row.val ? 'cell-one' : 'cell-zero'}" data-tidx="${idx}">${row.val ? '1' : '0'}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        const wrap = document.getElementById('truthTableWrap');
+        wrap.innerHTML = html;
+        wrap.querySelectorAll('[data-tidx]').forEach((td) => {
+          td.addEventListener('click', () => {
+            const idx = parseInt(td.dataset.tidx, 10);
+            state.logic.table[idx].val = !state.logic.table[idx].val;
+            updateLogicOutputs();
+          });
+        });
+
+        if (state.module === 'logic') renderLogicSvg(qm);
+      }
+
+      function renderLogicSvg(qm) {
+        clearSvg(820, 560);
+        const { vars, table, view } = state.logic;
+        document.getElementById('stageTopLeft').textContent = `MODULE: PROPOSITIONAL LOGIC · ${view === 'kmap' ? 'KARNAUGH MAP' : 'VENN DIAGRAM'}`;
+        document.getElementById('stageBottomLeft').textContent = `變數：{${vars.join(', ')}} · 最小項個數：${table.filter((r) => r.val).length}/${table.length}`;
+
+        if (view === 'kmap') {
+          document.getElementById('stageTopRight').textContent = '點擊卡諾圖格子可直接反轉 0 / 1 並即時化簡';
+          const n = vars.length;
+          const rowBits = n <= 2 ? 1 : (n === 3 ? 1 : 2);
+          const colBits = n - rowBits;
+          const gray1 = [0, 1];
+          const gray2 = [0, 1, 3, 2];
+          const rGray = rowBits === 1 ? gray1 : gray2;
+          const cGray = colBits === 1 ? gray1 : gray2;
+          const rVars = vars.slice(0, rowBits).join('');
+          const cVars = vars.slice(rowBits).join('');
+
+          const cellW = 105, cellH = 85;
+          const gridW = cGray.length * cellW;
+          const gridH = rGray.length * cellH;
+          const ox = (820 - gridW) / 2 + 20;
+          const oy = (560 - gridH) / 2 + 10;
+
+          // 標題與軸標籤
+          mainSvg.appendChild(svgEl('text', { x: 410, y: 48, 'text-anchor': 'middle', 'font-family': 'Noto Serif TC, serif', 'font-size': 18, 'font-weight': 700, fill: COLORS.ink }, `卡諾圖 Karnaugh Map (${n} 變數)`));
+          mainSvg.appendChild(svgEl('text', { x: ox - 18, y: oy - 16, 'text-anchor': 'end', 'font-family': 'JetBrains Mono, monospace', 'font-size': 13, 'font-weight': 600, fill: COLORS.prussian }, `${rVars} \\ ${cVars}`));
+          mainSvg.appendChild(svgEl('line', { x1: ox - 55, y1: oy - 34, x2: ox, y2: oy, stroke: COLORS.hairline, 'stroke-width': 1.2 }));
+
+          cGray.forEach((g, ci) => {
+            mainSvg.appendChild(svgEl('text', { x: ox + ci * cellW + cellW / 2, y: oy - 14, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 13, fill: COLORS.muted }, g.toString(2).padStart(colBits, '0')));
+          });
+          rGray.forEach((g, ri) => {
+            mainSvg.appendChild(svgEl('text', { x: ox - 16, y: oy + ri * cellH + cellH / 2 + 5, 'text-anchor': 'end', 'font-family': 'JetBrains Mono, monospace', 'font-size': 13, fill: COLORS.muted }, g.toString(2).padStart(rowBits, '0')));
+          });
+
+          // 繪製格子
+          rGray.forEach((rg, ri) => {
+            cGray.forEach((cg, ci) => {
+              const m = (rg << colBits) | cg;
+              const row = table[m];
+              const x = ox + ci * cellW, y = oy + ri * cellH;
+              const g = svgEl('g', { style: 'cursor:pointer;' });
+              g.appendChild(svgEl('rect', {
+                x, y, width: cellW, height: cellH,
+                fill: row.val ? 'rgba(29, 78, 137, 0.11)' : '#FCFBF8',
+                stroke: COLORS.ink, 'stroke-width': 1.3,
+              }));
+              g.appendChild(svgEl('text', { x: x + 8, y: y + 17, 'font-family': 'JetBrains Mono, monospace', 'font-size': 10, fill: COLORS.muted }, `m${m}`));
+              g.appendChild(svgEl('text', {
+                x: x + cellW / 2, y: y + cellH / 2 + 9, 'text-anchor': 'middle',
+                'font-family': 'JetBrains Mono, monospace', 'font-size': 26, 'font-weight': 600,
+                fill: row.val ? COLORS.prussian : '#B0A99D',
+              }, row.val ? '1' : '0'));
+
+              g.addEventListener('click', () => {
+                state.logic.table[m].val = !state.logic.table[m].val;
+                updateLogicOutputs();
+              });
+              mainSvg.appendChild(g);
+            });
+          });
+
+          // 標示簡化後質蘊含項群組色框
+          const grpColors = [COLORS.hermes, COLORS.forest, COLORS.prussian, COLORS.crimson];
+          qm.implicants.slice(0, 4).forEach((imp, gi) => {
+            const col = grpColors[gi % grpColors.length];
+            imp.terms.forEach((m) => {
+              const rg = m >> colBits;
+              const cg = m & ((1 << colBits) - 1);
+              const ri = rGray.indexOf(rg), ci = cGray.indexOf(cg);
+              if (ri >= 0 && ci >= 0) {
+                const pad = 6 + gi * 4;
+                mainSvg.appendChild(svgEl('rect', {
+                  x: ox + ci * cellW + pad, y: oy + ri * cellH + pad,
+                  width: cellW - pad * 2, height: cellH - pad * 2,
+                  rx: 8, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-dasharray': gi % 2 ? '5,3' : 'none',
+                  'pointer-events': 'none',
+                }));
+              }
+            });
+          });
+
+          mainSvg.appendChild(svgEl('text', { x: 410, y: oy + gridH + 42, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 14, 'font-weight': 600, fill: COLORS.hermes }, `化簡結果 f = ${qm.expr}`));
+        } else {
+          // 文氏圖 (支援 2~3 變數區域著色)
+          document.getElementById('stageTopRight').textContent = '互動文氏圖：橘色點陣標示為真 (1) 的邏輯區域';
+          const n = Math.min(3, vars.length);
+          const cx = 410, cy = 290, r = 125;
+          const centers = n <= 2
+            ? [{ x: cx - 72, y: cy }, { x: cx + 72, y: cy }]
+            : [{ x: cx, y: cy - 68 }, { x: cx - 76, y: cy + 56 }, { x: cx + 76, y: cy + 56 }];
+
+          mainSvg.appendChild(svgEl('text', { x: 410, y: 44, 'text-anchor': 'middle', 'font-family': 'Noto Serif TC, serif', 'font-size': 18, 'font-weight': 700, fill: COLORS.ink }, `文氏圖 Venn Diagram (${vars.slice(0, n).join(', ')})`));
+          mainSvg.appendChild(svgEl('rect', { x: 140, y: 72, width: 540, height: 430, rx: 6, fill: '#FCFBF8', stroke: COLORS.ink, 'stroke-width': 1.5 }));
+
+          // 以網格點採樣方式精準著色真值區域（支援任意布林函數）
+          for (let px = 152; px <= 668; px += 12) {
+            for (let py = 84; py <= 490; py += 12) {
+              let m = 0;
+              for (let i = 0; i < n; i++) {
+                const inside = Math.hypot(px - centers[i].x, py - centers[i].y) <= r;
+                if (inside) m |= (1 << (vars.length - 1 - i));
+              }
+              if (table[m] && table[m].val) {
+                mainSvg.appendChild(svgEl('circle', { cx: px, cy: py, r: 2.3, fill: 'rgba(243, 112, 33, 0.55)' }));
+              }
+            }
+          }
+
+          centers.forEach((c, i) => {
+            mainSvg.appendChild(svgEl('circle', { cx: c.x, cy: c.y, r, fill: 'none', stroke: COLORS.ink, 'stroke-width': 2 }));
+            const lx = i === 0 && n === 3 ? c.x : (c.x < cx ? c.x - r - 18 : c.x + r + 18);
+            const ly = i === 0 && n === 3 ? c.y - r - 12 : c.y;
+            mainSvg.appendChild(svgEl('text', { x: lx, y: ly, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 16, 'font-weight': 700, fill: COLORS.prussian }, vars[i]));
+          });
+        }
+      }
+
+      // =========================================================================
+      // 模組 2：集合、關係與偏序集 (Relations, Hasse Diagram & Warshall)
+      // =========================================================================
+      function loadRelationPreset(name) {
+        stopWarshall();
+        if (name === 'd12') {
+          const el = ['1', '2', '3', '4', '6', '12'];
+          const nums = el.map(Number);
+          state.relations.elements = el;
+          state.relations.matrix = nums.map((a) => nums.map((b) => (b % a === 0 ? 1 : 0)));
+          state.relations.view = 'hasse';
+        } else if (name === 'powerset') {
+          const el = ['∅', '{a}', '{b}', '{a,b}'];
+          const bits = [0, 1, 2, 3];
+          state.relations.elements = el;
+          state.relations.matrix = bits.map((a) => bits.map((b) => ((a & b) === a ? 1 : 0)));
+          state.relations.view = 'hasse';
+        } else if (name === 'mod3') {
+          const el = ['0', '1', '2', '3', '4', '5'];
+          const nums = el.map(Number);
+          state.relations.elements = el;
+          state.relations.matrix = nums.map((a) => nums.map((b) => (a % 3 === b % 3 ? 1 : 0)));
+          state.relations.view = 'digraph';
+        } else {
+          const el = ['a', 'b', 'c', 'd', 'e'];
+          state.relations.elements = el;
+          state.relations.matrix = el.map(() => el.map(() => (Math.random() < 0.35 ? 1 : 0)));
+          state.relations.view = 'digraph';
+        }
+        syncRelViewButtons();
+        updateRelationsUI();
+      }
+
+      function analyzeRelation() {
+        const el = state.relations.elements;
+        const M = state.relations.matrix;
+        const n = el.length;
+        let ref = true, refEx = null;
+        let irref = true, irrefEx = null;
+        let sym = true, symEx = null;
+        let antisym = true, antisymEx = null;
+        let trans = true, transEx = null;
+
+        for (let i = 0; i < n; i++) {
+          if (!M[i][i]) { ref = false; if (!refEx) refEx = `(${el[i]},${el[i]})∉R`; }
+          if (M[i][i]) { irref = false; if (!irrefEx) irrefEx = `(${el[i]},${el[i]})∈R`; }
+          for (let j = 0; j < n; j++) {
+            if (M[i][j] && !M[j][i]) { sym = false; if (!symEx) symEx = `(${el[i]},${el[j]})∈R 但 (${el[j]},${el[i]})∉R`; }
+            if (i !== j && M[i][j] && M[j][i]) { antisym = false; if (!antisymEx) antisymEx = `(${el[i]},${el[j]}) 與 (${el[j]},${el[i]}) 皆在 R 中`; }
+            if (M[i][j]) {
+              for (let k = 0; k < n; k++) {
+                if (M[j][k] && !M[i][k]) {
+                  trans = false;
+                  if (!transEx) transEx = `(${el[i]},${el[j]}),(${el[j]},${el[k]})∈R 但 (${el[i]},${el[k]})∉R`;
+                }
+              }
+            }
+          }
+        }
+        return { ref, refEx, irref, irrefEx, sym, symEx, antisym, antisymEx, trans, transEx, isEquiv: ref && sym && trans, isPoset: ref && antisym && trans };
+      }
+
+      function updateRelationsUI() {
+        const el = state.relations.elements;
+        const M = state.relations.matrix;
+        const n = el.length;
+
+        // 繪製布林矩陣
+        let html = '<table class="data-table"><thead><tr><th>R</th>';
+        el.forEach((e) => { html += `<th>${e}</th>`; });
+        html += '</tr></thead><tbody>';
+        for (let i = 0; i < n; i++) {
+          html += `<tr><th>${el[i]}</th>`;
+          for (let j = 0; j < n; j++) {
+            const hl = state.relations.warshallHighlight && state.relations.warshallHighlight.i === i && state.relations.warshallHighlight.j === j;
+            html += `<td class="cell-btn ${M[i][j] ? 'cell-one' : 'cell-zero'} ${hl ? 'cell-highlight' : ''}" data-ri="${i}" data-rj="${j}">${M[i][j]}</td>`;
+          }
+          html += '</tr>';
+        }
+        html += '</tbody></table>';
+        const wrap = document.getElementById('relMatrixWrap');
+        wrap.innerHTML = html;
+        wrap.querySelectorAll('[data-ri]').forEach((td) => {
+          td.addEventListener('click', () => {
+            stopWarshall();
+            const i = +td.dataset.ri, j = +td.dataset.rj;
+            state.relations.matrix[i][j] = state.relations.matrix[i][j] ? 0 : 1;
+            updateRelationsUI();
+          });
+        });
+
+        // 性質儀表板
+        const p = analyzeRelation();
+        const rowFmt = (name, ok, ex) => `<div><span class="pill ${ok ? 'pill-ok' : 'pill-err'}">${ok ? '✓' : '✕'}</span> <strong>${name}</strong>${ok ? '' : ` <span style="color:var(--crimson);">— ${ex}</span>`}</div>`;
+        document.getElementById('relPropsBox').innerHTML =
+          rowFmt('自反 Reflexive', p.ref, p.refEx) +
+          rowFmt('反自反 Irreflexive', p.irref, p.irrefEx) +
+          rowFmt('對稱 Symmetric', p.sym, p.symEx) +
+          rowFmt('反對稱 Antisymmetric', p.antisym, p.antisymEx) +
+          rowFmt('遞移 Transitive', p.trans, p.transEx);
+
+        // 等價類 / 偏序極值
+        const structBox = document.getElementById('relStructBox');
+        if (p.isEquiv) {
+          const seen = new Set();
+          const classes = [];
+          for (let i = 0; i < n; i++) {
+            if (seen.has(i)) continue;
+            const cls = [];
+            for (let j = 0; j < n; j++) if (M[i][j]) { seen.add(j); cls.push(el[j]); }
+            classes.push(`{${cls.join(', ')}}`);
+          }
+          structBox.innerHTML = `<div class="pill pill-ok" style="margin-bottom:4px;">等價關係 (Equivalence Relation)</div><div>等價類分割 A/R = { ${classes.join(', ')} }</div>`;
+        } else if (p.isPoset) {
+          const minimal = [], maximal = [];
+          for (let i = 0; i < n; i++) {
+            let hasLess = false, hasMore = false;
+            for (let j = 0; j < n; j++) {
+              if (i !== j && M[j][i]) hasLess = true;
+              if (i !== j && M[i][j]) hasMore = true;
+            }
+            if (!hasLess) minimal.push(el[i]);
+            if (!hasMore) maximal.push(el[i]);
+          }
+          const least = minimal.length === 1 ? minimal[0] : '無';
+          const greatest = maximal.length === 1 ? maximal[0] : '無';
+          structBox.innerHTML = `
+            <div class="pill pill-info" style="margin-bottom:4px;">偏序關係 (Poset)</div>
+            <div>極小元 Minimal: {${minimal.join(', ')}} · 最小元 Least: <strong>${least}</strong></div>
+            <div>極大元 Maximal: {${maximal.join(', ')}} · 最大元 Greatest: <strong>${greatest}</strong></div>
+          `;
+        } else {
+          structBox.innerHTML = '<div style="color:var(--muted);">目前非等價關係亦非偏序關係。可點擊上方「閉包計算」或修改矩陣。</div>';
+        }
+
+        if (state.module === 'relations') renderRelationsSvg(p);
+      }
+
+      function renderRelationsSvg(p) {
+        clearSvg(820, 560);
+        const el = state.relations.elements;
+        const M = state.relations.matrix;
+        const n = el.length;
+        const useHasse = state.relations.view === 'hasse' && p.isPoset;
+
+        document.getElementById('stageTopLeft').textContent = `MODULE: RELATIONS & POSET · ${useHasse ? 'HASSE DIAGRAM' : 'DIRECTED GRAPH'}`;
+        document.getElementById('stageTopRight').textContent = state.relations.view === 'hasse' && !p.isPoset ? '目前非偏序關係，暫以有向圖顯示' : '雙向同步：點擊左側矩陣即可即時更新圖形';
+        document.getElementById('stageBottomLeft').textContent = `|A| = ${n} · |R| = ${M.flat().reduce((a, b) => a + b, 0)}`;
+
+        const pos = [];
+        if (useHasse) {
+          // 計算哈斯圖覆蓋邊 (去除自環與遞移邊)
+          const cover = Array.from({ length: n }, () => Array(n).fill(0));
+          for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+              if (i !== j && M[i][j]) {
+                let isCovered = true;
+                for (let k = 0; k < n; k++) {
+                  if (k !== i && k !== j && M[i][k] && M[k][j]) { isCovered = false; break; }
+                }
+                if (isCovered) cover[i][j] = 1;
+              }
+            }
+          }
+          // 依最長路徑計算層級 (底部為極小元)
+          const level = Array(n).fill(0);
+          for (let iter = 0; iter < n; iter++) {
+            for (let i = 0; i < n; i++) {
+              for (let j = 0; j < n; j++) {
+                if (cover[i][j] && level[j] < level[i] + 1) level[j] = level[i] + 1;
+              }
+            }
+          }
+          const maxL = Math.max(1, ...level);
+          const buckets = Array.from({ length: maxL + 1 }, () => []);
+          level.forEach((l, i) => buckets[l].push(i));
+
+          buckets.forEach((b, l) => {
+            const y = 470 - (l / maxL) * 380;
+            b.forEach((idx, bi) => {
+              const x = 410 + (bi - (b.length - 1) / 2) * 140;
+              pos[idx] = { x, y };
+            });
+          });
+
+          // 繪製哈斯圖無箭頭邊
+          for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+              if (cover[i][j]) {
+                mainSvg.appendChild(svgEl('line', { x1: pos[i].x, y1: pos[i].y, x2: pos[j].x, y2: pos[j].y, stroke: COLORS.ink, 'stroke-width': 2 }));
+              }
+            }
+          }
+        } else {
+          // 圓形排版有向圖
+          const r = 190;
+          for (let i = 0; i < n; i++) {
+            const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+            pos.push({ x: 410 + Math.cos(ang) * r, y: 280 + Math.sin(ang) * r });
+          }
+          for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+              if (!M[i][j]) continue;
+              const isHl = state.relations.warshallHighlight && state.relations.warshallHighlight.i === i && state.relations.warshallHighlight.j === j;
+              const col = isHl ? COLORS.hermes : COLORS.ink;
+              const marker = isHl ? 'url(#arrow-hermes)' : 'url(#arrow-ink)';
+              if (i === j) {
+                const ang = Math.atan2(pos[i].y - 280, pos[i].x - 410);
+                const lx = pos[i].x + Math.cos(ang) * 32, ly = pos[i].y + Math.sin(ang) * 32;
+                mainSvg.appendChild(svgEl('circle', { cx: lx, cy: ly, r: 18, fill: 'none', stroke: col, 'stroke-width': 1.5 }));
+              } else {
+                const dx = pos[j].x - pos[i].x, dy = pos[j].y - pos[i].y;
+                const d = Math.hypot(dx, dy) || 1;
+                const sx = pos[i].x + (dx / d) * 24, sy = pos[i].y + (dy / d) * 24;
+                const ex = pos[j].x - (dx / d) * 24, ey = pos[j].y - (dy / d) * 24;
+                if (M[j][i]) {
+                  // 雙向邊微彎
+                  const mx = (sx + ex) / 2 - (dy / d) * 22;
+                  const my = (sy + ey) / 2 + (dx / d) * 22;
+                  mainSvg.appendChild(svgEl('path', { d: `M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`, fill: 'none', stroke: col, 'stroke-width': isHl ? 2.5 : 1.5, 'marker-end': marker }));
+                } else {
+                  mainSvg.appendChild(svgEl('line', { x1: sx, y1: sy, x2: ex, y2: ey, stroke: col, 'stroke-width': isHl ? 2.5 : 1.5, 'marker-end': marker }));
+                }
+              }
+            }
+          }
+        }
+
+        // 繪製節點
+        for (let i = 0; i < n; i++) {
+          mainSvg.appendChild(svgEl('circle', { cx: pos[i].x, cy: pos[i].y, r: 22, fill: COLORS.card, stroke: COLORS.ink, 'stroke-width': 2 }));
+          mainSvg.appendChild(svgEl('text', { x: pos[i].x, y: pos[i].y + 5, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 13, 'font-weight': 600, fill: COLORS.ink }, el[i]));
+        }
+      }
+
+      function stopWarshall() {
+        clearInterval(state.relations.warshallTimer);
+        state.relations.warshallTimer = null;
+        state.relations.warshallHighlight = null;
+      }
+
+      function runWarshallAnimation() {
+        stopWarshall();
+        const M = state.relations.matrix;
+        const n = M.length;
+        const steps = [];
+        const tmp = M.map((r) => r.slice());
+        for (let k = 0; k < n; k++) {
+          for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+              if (!tmp[i][j] && tmp[i][k] && tmp[k][j]) {
+                tmp[i][j] = 1;
+                steps.push({ k, i, j });
+              }
+            }
+          }
+        }
+        if (steps.length === 0) {
+          showToast('此關係已滿足遞移性，無需新增邊');
+          return;
+        }
+        let idx = 0;
+        state.relations.view = 'digraph';
+        syncRelViewButtons();
+        state.relations.warshallTimer = setInterval(() => {
+          if (idx >= steps.length) {
+            stopWarshall();
+            updateRelationsUI();
+            showToast('Warshall 遞移閉包計算完成');
+            return;
+          }
+          const st = steps[idx++];
+          state.relations.matrix[st.i][st.j] = 1;
+          state.relations.warshallHighlight = st;
+          updateRelationsUI();
+        }, 450);
+      }
+
+      function syncRelViewButtons() {
+        document.querySelectorAll('.rel-view').forEach((b) => {
+          b.classList.toggle('btn-ink', b.dataset.view === state.relations.view);
+        });
+      }
+
+      // =========================================================================
+      // 模組 3：數論與模算術 (Modular Circle, Extended GCD, CRT, Mini RSA)
+      // =========================================================================
+      function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b) { const t = a % b; a = b; b = t; }
+        return a;
+      }
+
+      function extGcdSteps(a, b) {
+        const steps = [];
+        let oldR = Math.abs(a), r = Math.abs(b);
+        let oldS = 1, s = 0;
+        let oldT = 0, t = 1;
+        while (r !== 0) {
+          const q = Math.floor(oldR / r);
+          steps.push({ oldR, r, q, rem: oldR - q * r, s: oldS, t: oldT });
+          [oldR, r] = [r, oldR - q * r];
+          [oldS, s] = [s, oldS - q * s];
+          [oldT, t] = [t, oldT - q * t];
+        }
+        return { g: oldR, x: a < 0 ? -oldS : oldS, y: b < 0 ? -oldT : oldT, steps };
+      }
+
+      function modPow(base, exp, mod) {
+        let res = 1n, b = BigInt(base) % BigInt(mod), e = BigInt(exp), m = BigInt(mod);
+        while (e > 0n) {
+          if (e & 1n) res = (res * b) % m;
+          b = (b * b) % m;
+          e >>= 1n;
+        }
+        return res;
+      }
+
+      function updateNumberTheory() {
+        const { n, k, egcdA, egcdB, crt, rsaP, rsaQ, rsaM } = state.number;
+
+        // 1. 單位群 Z_n* 與歐拉函數 φ(n)
+        const units = [];
+        for (let i = 1; i < n; i++) if (gcd(i, n) === 1) units.push(i);
+        document.getElementById('ntGroupInfo').innerHTML =
+          `φ(${n}) = <strong style="color:var(--hermes);">${units.length}</strong> · Z_${n}* = {${units.slice(0, 14).join(', ')}${units.length > 14 ? ', ...' : ''}}`;
+
+        // 2. Extended GCD
+        const eg = extGcdSteps(egcdA, egcdB);
+        let egHtml = eg.steps.map((st) => `${st.oldR} = ${st.q} × ${st.r} + ${st.rem}`).join('<br>');
+        egHtml += `<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--hairline);color:var(--prussian);font-weight:600;">gcd(${egcdA}, ${egcdB}) = ${eg.g}<br>貝祖等式：${egcdA}·(${eg.x}) + ${egcdB}·(${eg.y}) = ${eg.g}</div>`;
+        if (eg.g === 1 && egcdB > 1) {
+          const inv = ((eg.x % egcdB) + egcdB) % egcdB;
+          egHtml += `<div style="color:var(--forest);font-weight:600;">模反元素：${egcdA}⁻¹ ≡ ${inv} (mod ${egcdB})</div>`;
+        }
+        document.getElementById('egcdResult').innerHTML = egHtml;
+
+        // 3. CRT 求解
+        let crtOk = true;
+        for (let i = 0; i < 3; i++) {
+          if (crt[i][1] < 2) crtOk = false;
+          for (let j = i + 1; j < 3; j++) if (gcd(crt[i][1], crt[j][1]) !== 1) crtOk = false;
+        }
+        const crtBox = document.getElementById('crtResult');
+        if (!crtOk) {
+          crtBox.innerHTML = '<span style="color:var(--crimson);">模數 m₁, m₂, m₃ 必須大於 1 且兩兩互質。</span>';
+        } else {
+          const M = crt[0][1] * crt[1][1] * crt[2][1];
+          let sum = 0;
+          const lines = crt.map(([ri, mi], idx) => {
+            const Mi = M / mi;
+            const yi = ((extGcdSteps(Mi, mi).x % mi) + mi) % mi;
+            sum += ri * Mi * yi;
+            return `M${idx + 1}=${Mi}, y${idx + 1}=${yi} (${Mi}·${yi}≡1 mod ${mi})`;
+          });
+          const x = ((sum % M) + M) % M;
+          crtBox.innerHTML = lines.join('<br>') + `<div style="margin-top:4px;color:var(--hermes);font-weight:600;">唯一解：x ≡ ${x} (mod ${M})</div>`;
+        }
+
+        // 4. 微型 RSA
+        const isPrime = (num) => {
+          if (num < 2) return false;
+          for (let i = 2; i * i <= num; i++) if (num % i === 0) return false;
+          return true;
+        };
+        const rsaBox = document.getElementById('rsaResult');
+        if (!isPrime(rsaP) || !isPrime(rsaQ) || rsaP === rsaQ) {
+          rsaBox.innerHTML = '<span style="color:var(--crimson);">請輸入兩個相異質數 p 與 q。</span>';
+        } else {
+          const N = rsaP * rsaQ;
+          const phi = (rsaP - 1) * (rsaQ - 1);
+          let e = 3;
+          while (e < phi && gcd(e, phi) !== 1) e += 2;
+          const d = ((extGcdSteps(e, phi).x % phi) + phi) % phi;
+          const mVal = ((rsaM % N) + N) % N;
+          const C = modPow(mVal, e, N);
+          const dec = modPow(C, d, N);
+          rsaBox.innerHTML = `
+            n = ${N}, φ(n) = ${phi}<br>
+            公鑰 (e, n) = (${e}, ${N}) · 私鑰 d = ${d}<br>
+            <span style="color:var(--prussian);">加密：C = ${mVal}^${e} mod ${N} = <strong>${C}</strong></span><br>
+            <span style="color:var(--forest);">解密：M' = ${C}^${d} mod ${N} = <strong>${dec}</strong> ✓</span>
+          `;
+        }
+
+        if (state.module === 'number') renderNumberSvg();
+      }
+
+      function renderNumberSvg() {
+        clearSvg(820, 560);
+        const { n, k } = state.number;
+        document.getElementById('stageTopLeft').textContent = `MODULE: NUMBER THEORY · MODULAR MULTIPLICATION CIRCLE`;
+        document.getElementById('stageTopRight').textContent = `映射規則：x ↦ (${k} · x) mod ${n}`;
+        document.getElementById('stageBottomLeft').textContent = `模數 n = ${n} · 乘數 k = ${k}`;
+
+        const cx = 410, cy = 285, r = 215;
+        mainSvg.appendChild(svgEl('text', { x: 410, y: 38, 'text-anchor': 'middle', 'font-family': 'Noto Serif TC, serif', 'font-size': 17, 'font-weight': 700, fill: COLORS.ink }, `模算術圓環弦線圖 · x → ${k}x (mod ${n})`));
+        mainSvg.appendChild(svgEl('circle', { cx, cy, r, fill: '#FCFBF8', stroke: COLORS.ink, 'stroke-width': 1.5 }));
+
+        const pt = (i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          return { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r, ang };
+        };
+
+        // 繪製弦線
+        for (let i = 0; i < n; i++) {
+          const j = (i * k) % n;
+          const p1 = pt(i), p2 = pt(j);
+          const col = gcd(i, n) === 1 ? COLORS.hermes : COLORS.prussian;
+          mainSvg.appendChild(svgEl('line', {
+            x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
+            stroke: col, 'stroke-width': n > 40 ? 1.0 : 1.4, 'stroke-opacity': 0.72,
+          }));
+        }
+
+        // 圓周刻度點
+        for (let i = 0; i < n; i++) {
+          const p = pt(i);
+          mainSvg.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: n > 40 ? 2.5 : 3.5, fill: gcd(i, n) === 1 ? COLORS.hermes : COLORS.ink }));
+          if (n <= 36) {
+            const lx = cx + Math.cos(p.ang) * (r + 18);
+            const ly = cy + Math.sin(p.ang) * (r + 18) + 4;
+            mainSvg.appendChild(svgEl('text', { x: lx, y: ly, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 10, fill: COLORS.muted }, String(i)));
+          }
+        }
+      }
+
+      // =========================================================================
+      // 模組 4：組合計數與遞迴 (Pascal's Triangle, BigInt Toolbox, Dyck Paths)
+      // =========================================================================
+      function factBI(n) {
+        let r = 1n;
+        for (let i = 2n; i <= BigInt(n); i++) r *= i;
+        return r;
+      }
+      function combBI(n, k) {
+        if (k < 0 || k > n) return 0n;
+        return factBI(n) / (factBI(k) * factBI(n - k));
+      }
+      function permBI(n, k) {
+        if (k < 0 || k > n) return 0n;
+        return factBI(n) / factBI(n - k);
+      }
+      function stirling2BI(n, k) {
+        if (n === 0 && k === 0) return 1n;
+        if (k <= 0 || k > n) return 0n;
+        const dp = Array.from({ length: n + 1 }, () => Array(k + 1).fill(0n));
+        dp[0][0] = 1n;
+        for (let i = 1; i <= n; i++) {
+          for (let j = 1; j <= Math.min(i, k); j++) {
+            dp[i][j] = BigInt(j) * dp[i - 1][j] + dp[i - 1][j - 1];
+          }
+        }
+        return dp[n][k];
+      }
+      function bellBI(n) {
+        let sum = 0n;
+        for (let k = 0; k <= n; k++) sum += stirling2BI(n, k);
+        return sum;
+      }
+      function derangementBI(n) {
+        if (n === 0) return 1n;
+        if (n === 1) return 0n;
+        let d0 = 1n, d1 = 0n;
+        for (let i = 2; i <= n; i++) {
+          const d2 = BigInt(i - 1) * (d1 + d0);
+          d0 = d1; d1 = d2;
+        }
+        return d1;
+      }
+      function catalanBI(n) {
+        return combBI(2 * n, n) / BigInt(n + 1);
+      }
+
+      function updateComboToolbox() {
+        const n = Math.max(0, Math.min(30, state.combo.n));
+        const k = Math.max(0, Math.min(30, state.combo.k));
+        document.getElementById('comboStatsBox').innerHTML = `
+          <div>排列數 P(${n},${k}) = <strong>${permBI(n, k).toLocaleString()}</strong></div>
+          <div>組合數 C(${n},${k}) = <strong style="color:var(--hermes);">${combBI(n, k).toLocaleString()}</strong></div>
+          <div>重複組合 H(${n},${k}) = <strong>${n === 0 && k > 0 ? '0' : combBI(n + k - 1, k).toLocaleString()}</strong></div>
+          <div>第二類史特林數 S(${n},${k}) = <strong style="color:var(--prussian);">${stirling2BI(n, k).toLocaleString()}</strong></div>
+          <div>貝爾數 B_${n} = <strong>${bellBI(n).toLocaleString()}</strong></div>
+          <div>錯排數 D_${n} = <strong>${derangementBI(n).toLocaleString()}</strong></div>
+          <div>卡塔蘭數 C_${n} = <strong style="color:var(--forest);">${catalanBI(n).toLocaleString()}</strong></div>
+        `;
+        if (state.module === 'combo') renderComboSvg();
+      }
+
+      function generateDyckPaths(n) {
+        const res = [];
+        function bt(open, close, cur) {
+          if (cur.length === 2 * n) { res.push(cur); return; }
+          if (open < n) bt(open + 1, close, cur + '(');
+          if (close < open) bt(open, close + 1, cur + ')');
+        }
+        bt(0, 0, '');
+        return res;
+      }
+
+      function renderComboSvg() {
+        clearSvg(820, 560);
+        if (state.combo.view === 'pascal') {
+          const rows = state.combo.rows;
+          const mod = state.combo.mod;
+          const hl = state.combo.highlight;
+          document.getElementById('stageTopLeft').textContent = `MODULE: COMBINATORICS · PASCAL'S TRIANGLE (ROWS=${rows})`;
+          document.getElementById('stageTopRight').textContent = '滑鼠懸停格子可查看 C(n,k) 數值';
+          document.getElementById('stageBottomLeft').textContent = mod > 0 ? `模數著色：mod ${mod}` : '標準帕斯卡三角形';
+
+          const cellS = Math.min(34, Math.floor(470 / rows));
+          const oy = 56;
+          const modPalette = ['#FCFBF8', COLORS.hermes, COLORS.prussian, COLORS.forest, '#B7791F'];
+
+          // 預計算帕斯卡數值
+          const tri = [];
+          for (let r = 0; r < rows; r++) {
+            tri[r] = [];
+            for (let c = 0; c <= r; c++) {
+              tri[r][c] = (c === 0 || c === r) ? 1 : tri[r - 1][c - 1] + tri[r - 1][c];
+            }
+          }
+
+          for (let r = 0; r < rows; r++) {
+            const rowW = (r + 1) * cellS;
+            const startX = 410 - rowW / 2;
+            for (let c = 0; c <= r; c++) {
+              const x = startX + c * cellS;
+              const y = oy + r * cellS;
+              const val = tri[r][c];
+              let fill = '#FCFBF8', textCol = COLORS.ink;
+
+              if (mod > 0) {
+                const rem = val % mod;
+                fill = rem === 0 ? '#EFECE5' : modPalette[rem % modPalette.length];
+                textCol = rem === 0 ? '#A09A8E' : '#FFFFFF';
+              }
+              // 費氏數列對角線 (r + c = 6)
+              if (hl === 'fib' && r + c === Math.min(rows - 1, 7)) {
+                fill = COLORS.forest; textCol = '#FFFFFF';
+              }
+              // 曲棍球桿恆等式：C(2,2)+C(3,2)+...+C(r0,2) = C(r0+1,3)
+              const hEnd = Math.min(rows - 2, 7);
+              if (hl === 'hockey' && ((c === 2 && r >= 2 && r <= hEnd) || (r === hEnd + 1 && c === 3))) {
+                fill = (r === hEnd + 1) ? COLORS.hermes : COLORS.prussian;
+                textCol = '#FFFFFF';
+              }
+
+              const g = svgEl('g', { style: 'cursor:pointer;' });
+              g.appendChild(svgEl('rect', { x: x + 1, y: y + 1, width: cellS - 2, height: cellS - 2, rx: 3, fill, stroke: COLORS.hairline, 'stroke-width': 1 }));
+              if (cellS >= 24) {
+                g.appendChild(svgEl('text', { x: x + cellS / 2, y: y + cellS / 2 + 4, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': val > 999 ? 8 : 10, 'font-weight': 600, fill: textCol }, String(val)));
+              }
+              g.addEventListener('mouseenter', () => {
+                document.getElementById('stageBottomRight').textContent = `C(${r}, ${c}) = ${val.toLocaleString()}`;
+              });
+              mainSvg.appendChild(g);
+            }
+          }
+        } else {
+          // Dyck 路徑視覺化
+          const n = state.combo.dyckN;
+          const paths = generateDyckPaths(n);
+          document.getElementById('stageTopLeft').textContent = `MODULE: COMBINATORICS · CATALAN DYCK PATHS (n=${n})`;
+          document.getElementById('stageTopRight').textContent = `共 C_${n} = ${paths.length} 條合法 Dyck 路徑`;
+          document.getElementById('stageBottomLeft').textContent = `卡塔蘭數 C_${n} = ${paths.length}`;
+
+          const cols = n <= 2 ? paths.length : (n === 3 ? 3 : 5);
+          const rows = Math.ceil(paths.length / cols);
+          const boxW = 760 / cols, boxH = Math.min(165, 480 / rows);
+
+          paths.forEach((seq, idx) => {
+            const col = idx % cols, row = Math.floor(idx / cols);
+            const ox = 30 + col * boxW + 14;
+            const oy = 46 + row * boxH + 14;
+            const w = boxW - 28, h = boxH - 42;
+            const stepX = w / (2 * n), stepY = h / n;
+
+            mainSvg.appendChild(svgEl('rect', { x: ox - 6, y: oy - 6, width: w + 12, height: h + 32, rx: 4, fill: '#FCFBF8', stroke: COLORS.hairline, 'stroke-width': 1 }));
+            // 基準線 y=0
+            mainSvg.appendChild(svgEl('line', { x1: ox, y1: oy + h, x2: ox + w, y2: oy + h, stroke: COLORS.hairline, 'stroke-width': 1, 'stroke-dasharray': '3,3' }));
+
+            let cx = ox, cy = oy + h;
+            let d = `M ${cx} ${cy}`;
+            for (const ch of seq) {
+              cx += stepX;
+              cy += (ch === '(' ? -stepY : stepY);
+              d += ` L ${cx} ${cy}`;
+            }
+            mainSvg.appendChild(svgEl('path', { d, fill: 'none', stroke: COLORS.hermes, 'stroke-width': 2.2 }));
+            mainSvg.appendChild(svgEl('text', { x: ox + w / 2, y: oy + h + 18, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 11, fill: COLORS.ink }, seq));
+          });
+        }
+      }
+
+      // =========================================================================
+      // 模組 5：有限狀態自動機 (DFA)
+      // =========================================================================
+      const DFA_PRESETS = {
+        mod3: {
+          alphabet: ['0', '1'], states: ['q0', 'q1', 'q2'], start: 'q0', accept: ['q0'], input: '1001',
+          transitions: { q0: { '0': 'q0', '1': 'q1' }, q1: { '0': 'q2', '1': 'q0' }, q2: { '0': 'q1', '1': 'q2' } },
+        },
+        end01: {
+          alphabet: ['0', '1'], states: ['q0', 'q1', 'q2'], start: 'q0', accept: ['q2'], input: '1101',
+          transitions: { q0: { '0': 'q1', '1': 'q0' }, q1: { '0': 'q1', '1': 'q2' }, q2: { '0': 'q1', '1': 'q0' } },
+        },
+        even01: {
+          alphabet: ['0', '1'], states: ['EE', 'OE', 'EO', 'OO'], start: 'EE', accept: ['EE'], input: '0110',
+          transitions: { EE: { '0': 'OE', '1': 'EO' }, OE: { '0': 'EE', '1': 'OO' }, EO: { '0': 'OO', '1': 'EE' }, OO: { '0': 'EO', '1': 'OE' } },
+        },
+        subaba: {
+          alphabet: ['a', 'b'], states: ['q0', 'q1', 'q2', 'q3'], start: 'q0', accept: ['q3'], input: 'baba',
+          transitions: { q0: { a: 'q1', b: 'q0' }, q1: { a: 'q1', b: 'q2' }, q2: { a: 'q3', b: 'q0' }, q3: { a: 'q3', b: 'q3' } },
+        },
+      };
+
+      function loadDfaPreset(name) {
+        stopDfa();
+        const p = DFA_PRESETS[name];
+        state.dfa.preset = name;
+        state.dfa.alphabet = [...p.alphabet];
+        state.dfa.states = [...p.states];
+        state.dfa.start = p.start;
+        state.dfa.accept = [...p.accept];
+        state.dfa.transitions = JSON.parse(JSON.stringify(p.transitions));
+        state.dfa.input = p.input;
+        document.getElementById('dfaInput').value = p.input;
+        resetDfaSim();
+        renderDfaTable();
+      }
+
+      function stopDfa() {
+        state.dfa.playing = false;
+        clearInterval(state.dfa.timer);
+        state.dfa.timer = null;
+      }
+
+      function resetDfaSim() {
+        stopDfa();
+        state.dfa.stepIdx = -1;
+        state.dfa.curState = state.dfa.start;
+        state.dfa.lastEdge = null;
+        document.getElementById('dfaVerdict').textContent = 'READY';
+        document.getElementById('dfaVerdict').className = 'pill pill-info';
+        document.getElementById('dfaTraceBox').innerHTML = `初始狀態：${state.dfa.start}，等待讀取輸入紙帶。`;
+        renderDfaTape();
+        if (state.module === 'dfa') renderDfaSvg();
+      }
+
+      function stepDfa() {
+        const w = state.dfa.input.trim();
+        const nextIdx = state.dfa.stepIdx + 1;
+        if (nextIdx >= w.length) {
+          stopDfa();
+          const acc = state.dfa.accept.includes(state.dfa.curState);
+          const v = document.getElementById('dfaVerdict');
+          v.textContent = acc ? 'ACCEPT ✓' : 'REJECT ✕';
+          v.className = acc ? 'pill pill-ok' : 'pill pill-err';
+          return;
+        }
+        const ch = w[nextIdx];
+        const from = state.dfa.curState;
+        const to = state.dfa.transitions[from]?.[ch];
+        const log = document.getElementById('dfaTraceBox');
+        if (!to) {
+          stopDfa();
+          const v = document.getElementById('dfaVerdict');
+          v.textContent = 'INVALID CHAR';
+          v.className = 'pill pill-err';
+          log.innerHTML += `<br><span style="color:var(--crimson);">字元 "${ch}" 不在字母表 {${state.dfa.alphabet.join(',')}} 中！</span>`;
+          return;
+        }
+        state.dfa.stepIdx = nextIdx;
+        state.dfa.curState = to;
+        state.dfa.lastEdge = { from, to, sym: ch };
+        log.innerHTML += `<br>[${nextIdx + 1}] δ(${from}, '${ch}') = <strong>${to}</strong>`;
+        log.scrollTop = log.scrollHeight;
+        renderDfaTape();
+        if (state.module === 'dfa') renderDfaSvg();
+
+        if (nextIdx === w.length - 1) {
+          const acc = state.dfa.accept.includes(to);
+          const v = document.getElementById('dfaVerdict');
+          v.textContent = acc ? 'ACCEPT ✓' : 'REJECT ✕';
+          v.className = acc ? 'pill pill-ok' : 'pill pill-err';
+          stopDfa();
+        }
+      }
+
+      function renderDfaTape() {
+        const box = document.getElementById('dfaTape');
+        const w = state.dfa.input.trim();
+        box.innerHTML = '';
+        if (!w) { box.innerHTML = '<span class="mono" style="font-size:11px;color:var(--muted);">ε (空字串)</span>'; return; }
+        for (let i = 0; i < w.length; i++) {
+          const div = document.createElement('div');
+          div.className = 'tape-cell' + (i === state.dfa.stepIdx ? ' current' : (i < state.dfa.stepIdx ? ' done' : ''));
+          div.textContent = w[i];
+          box.appendChild(div);
+        }
+      }
+
+      function renderDfaTable() {
+        const { states, alphabet, transitions, accept } = state.dfa;
+        let html = '<table class="data-table"><thead><tr><th>狀態</th>';
+        alphabet.forEach((a) => { html += `<th>${a}</th>`; });
+        html += '<th>接受</th></tr></thead><tbody>';
+        states.forEach((st) => {
+          html += `<tr><th>${st}</th>`;
+          alphabet.forEach((a) => {
+            html += `<td><select data-st="${st}" data-sym="${a}" style="padding:2px 4px;font-size:11px;">`;
+            states.forEach((opt) => {
+              html += `<option value="${opt}" ${transitions[st][a] === opt ? 'selected' : ''}>${opt}</option>`;
+            });
+            html += '</select></td>';
+          });
+          html += `<td><input type="checkbox" data-acc="${st}" ${accept.includes(st) ? 'checked' : ''} /></td></tr>`;
+        });
+        html += '</tbody></table>';
+        const wrap = document.getElementById('dfaTableWrap');
+        wrap.innerHTML = html;
+        wrap.querySelectorAll('select').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            state.dfa.transitions[sel.dataset.st][sel.dataset.sym] = sel.value;
+            resetDfaSim();
+          });
+        });
+        wrap.querySelectorAll('[data-acc]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const st = chk.dataset.acc;
+            if (chk.checked) { if (!state.dfa.accept.includes(st)) state.dfa.accept.push(st); }
+            else state.dfa.accept = state.dfa.accept.filter((x) => x !== st);
+            resetDfaSim();
+          });
+        });
+      }
+
+      function renderDfaSvg() {
+        clearSvg(820, 560);
+        const { states, alphabet, transitions, start, accept, curState, lastEdge } = state.dfa;
+        document.getElementById('stageTopLeft').textContent = `MODULE: FINITE AUTOMATA · DFA (${states.length} STATES)`;
+        document.getElementById('stageTopRight').textContent = `字母表 Σ = {${alphabet.join(', ')}} · 雙圈為接受狀態`;
+        document.getElementById('stageBottomLeft').textContent = `目前狀態：${curState} · 初始狀態：${start}`;
+
+        const n = states.length;
+        const pos = {};
+        const r = n <= 3 ? 165 : 175;
+        states.forEach((st, i) => {
+          const ang = Math.PI + (i * 2 * Math.PI) / n;
+          pos[st] = { x: 410 + Math.cos(ang) * r, y: 280 + Math.sin(ang) * r };
+        });
+
+        // 合併相同起終點之轉移標籤
+        const edgeMap = new Map();
+        states.forEach((u) => {
+          alphabet.forEach((sym) => {
+            const v = transitions[u][sym];
+            const key = `${u}->${v}`;
+            if (!edgeMap.has(key)) edgeMap.set(key, { u, v, syms: [] });
+            edgeMap.get(key).syms.push(sym);
+          });
+        });
+
+        // 繪製轉移邊
+        edgeMap.forEach(({ u, v, syms }) => {
+          const isHl = lastEdge && lastEdge.from === u && lastEdge.to === v && syms.includes(lastEdge.sym);
+          const col = isHl ? COLORS.hermes : COLORS.ink;
+          const marker = isHl ? 'url(#arrow-hermes)' : 'url(#arrow-ink)';
+          const label = syms.join(', ');
+
+          if (u === v) {
+            const p = pos[u];
+            const ang = Math.atan2(p.y - 280, p.x - 410);
+            const lx = p.x + Math.cos(ang) * 44, ly = p.y + Math.sin(ang) * 44;
+            mainSvg.appendChild(svgEl('circle', { cx: lx, cy: ly, r: 22, fill: 'none', stroke: col, 'stroke-width': isHl ? 2.5 : 1.5 }));
+            mainSvg.appendChild(svgEl('text', { x: lx + Math.cos(ang) * 28, y: ly + Math.sin(ang) * 28 + 4, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 12, 'font-weight': 600, fill: col }, label));
+          } else {
+            const p1 = pos[u], p2 = pos[v];
+            const dx = p2.x - p1.x, dy = p2.y - p1.y;
+            const d = Math.hypot(dx, dy) || 1;
+            const sx = p1.x + (dx / d) * 30, sy = p1.y + (dy / d) * 30;
+            const ex = p2.x - (dx / d) * 30, ey = p2.y - (dy / d) * 30;
+            const rev = edgeMap.has(`${v}->${u}`);
+            const curve = rev ? 34 : 0;
+            const mx = (sx + ex) / 2 - (dy / d) * curve;
+            const my = (sy + ey) / 2 + (dx / d) * curve;
+            mainSvg.appendChild(svgEl('path', { d: `M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`, fill: 'none', stroke: col, 'stroke-width': isHl ? 2.6 : 1.6, 'marker-end': marker }));
+            mainSvg.appendChild(svgEl('rect', { x: mx - 14, y: my - 10, width: 28, height: 18, rx: 3, fill: COLORS.paper }));
+            mainSvg.appendChild(svgEl('text', { x: mx, y: my + 3, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 12, 'font-weight': 600, fill: col }, label));
+          }
+        });
+
+        // 初始箭頭
+        const sp = pos[start];
+        mainSvg.appendChild(svgEl('line', { x1: sp.x - 66, y1: sp.y, x2: sp.x - 32, y2: sp.y, stroke: COLORS.prussian, 'stroke-width': 2.2, 'marker-end': 'url(#arrow-prussian)' }));
+
+        // 狀態節點
+        states.forEach((st) => {
+          const p = pos[st];
+          const isCur = st === curState;
+          const isAcc = accept.includes(st);
+          mainSvg.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 28, fill: isCur ? COLORS.hermes : COLORS.card, stroke: COLORS.ink, 'stroke-width': 2 }));
+          if (isAcc) {
+            mainSvg.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 22, fill: 'none', stroke: isCur ? '#FFFFFF' : COLORS.ink, 'stroke-width': 1.5 }));
+          }
+          mainSvg.appendChild(svgEl('text', { x: p.x, y: p.y + 5, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 14, 'font-weight': 700, fill: isCur ? '#FFFFFF' : COLORS.ink }, st));
+        });
+      }
+
+      // =========================================================================
+      // 模組切換、匯出 SVG/PNG、JSON 分享與事件綁定
+      // =========================================================================
+      function switchModule(mod) {
+        state.module = mod;
+        stopWarshall();
+        stopDfa();
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.mod === mod));
+        document.querySelectorAll('.mod-panel').forEach((sec) => sec.classList.toggle('hidden', sec.id !== `panel-${mod}`));
+
+        const meta = {
+          logic: ['命題邏輯與布林代數', 'PROPOSITIONAL'],
+          relations: ['集合、關係與偏序集', 'RELATIONS & POSET'],
+          number: ['數論與模算術', 'NUMBER THEORY'],
+          combo: ['組合計數與遞迴', 'COMBINATORICS'],
+          dfa: ['有限狀態自動機 · DFA', 'AUTOMATA'],
+        };
+        document.getElementById('asideTitle').textContent = meta[mod][0];
+        document.getElementById('asideBadge').textContent = meta[mod][1];
+
+        if (mod === 'logic') computeLogicFromInput();
+        else if (mod === 'relations') updateRelationsUI();
+        else if (mod === 'number') updateNumberTheory();
+        else if (mod === 'combo') updateComboToolbox();
+        else if (mod === 'dfa') renderDfaSvg();
+      }
+
+      function exportSvg() {
+        const clone = mainSvg.cloneNode(true);
+        const bg = svgEl('rect', { x: 0, y: 0, width: 820, height: 560, fill: COLORS.paper });
+        clone.insertBefore(bg, clone.firstChild);
+        const serializer = new XMLSerializer();
+        const blob = new Blob([serializer.serializeToString(clone)], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `discrete-math-${state.module}-${Date.now()}.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已匯出向量 SVG');
+      }
+
+      function exportPng() {
+        const clone = mainSvg.cloneNode(true);
+        const bg = svgEl('rect', { x: 0, y: 0, width: 820, height: 560, fill: COLORS.paper });
+        clone.insertBefore(bg, clone.firstChild);
+        const svgStr = new XMLSerializer().serializeToString(clone);
+        const img = new Image();
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 1640; c.height = 1120;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = COLORS.paper;
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          const a = document.createElement('a');
+          a.href = c.toDataURL('image/png');
+          a.download = `discrete-math-${state.module}-${Date.now()}.png`;
+          a.click();
+          showToast('已匯出高解析 PNG');
+        };
+        img.src = url;
+      }
+
+      function bindEvents() {
+        // 模組切換
+        document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchModule(b.dataset.mod)));
+
+        // 模組 1 事件
+        const logicInput = document.getElementById('logicInput');
+        logicInput.addEventListener('input', () => { state.logic.expr = logicInput.value; computeLogicFromInput(); });
+        document.querySelectorAll('.logic-sym').forEach((b) => b.addEventListener('click', () => {
+          logicInput.value += b.dataset.sym;
+          state.logic.expr = logicInput.value;
+          computeLogicFromInput();
+        }));
+        document.querySelectorAll('.logic-preset').forEach((b) => b.addEventListener('click', () => {
+          logicInput.value = b.dataset.expr;
+          state.logic.expr = b.dataset.expr;
+          computeLogicFromInput();
+        }));
+        document.querySelectorAll('.logic-view').forEach((b) => b.addEventListener('click', () => {
+          state.logic.view = b.dataset.view;
+          document.querySelectorAll('.logic-view').forEach((x) => x.classList.toggle('btn-ink', x === b));
+          updateLogicOutputs();
+        }));
+
+        // 模組 2 事件
+        document.querySelectorAll('.rel-preset').forEach((b) => b.addEventListener('click', () => loadRelationPreset(b.dataset.preset)));
+        document.querySelectorAll('.rel-view').forEach((b) => b.addEventListener('click', () => {
+          state.relations.view = b.dataset.view;
+          syncRelViewButtons();
+          updateRelationsUI();
+        }));
+        document.getElementById('btnClosureRef').addEventListener('click', () => {
+          state.relations.matrix.forEach((r, i) => { r[i] = 1; });
+          updateRelationsUI(); showToast('已套用自反閉包');
+        });
+        document.getElementById('btnClosureSym').addEventListener('click', () => {
+          const M = state.relations.matrix;
+          for (let i = 0; i < M.length; i++) for (let j = 0; j < M.length; j++) if (M[i][j]) M[j][i] = 1;
+          updateRelationsUI(); showToast('已套用對稱閉包');
+        });
+        document.getElementById('btnClosureTrans').addEventListener('click', () => {
+          const M = state.relations.matrix, n = M.length;
+          for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (M[i][k] && M[k][j]) M[i][j] = 1;
+          updateRelationsUI(); showToast('已套用遞移閉包');
+        });
+        document.getElementById('btnWarshallPlay').addEventListener('click', runWarshallAnimation);
+
+        // 模組 3 事件
+        document.getElementById('ntN').addEventListener('input', (e) => { state.number.n = +e.target.value; document.getElementById('ntNVal').textContent = state.number.n; updateNumberTheory(); });
+        document.getElementById('ntK').addEventListener('input', (e) => { state.number.k = +e.target.value; document.getElementById('ntKVal').textContent = state.number.k; updateNumberTheory(); });
+        ['egcdA', 'egcdB', 'rsaP', 'rsaQ', 'rsaM'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', (e) => { state.number[id] = parseInt(e.target.value, 10) || 1; updateNumberTheory(); });
+        });
+        [['crtR1', 'crtM1', 0], ['crtR2', 'crtM2', 1], ['crtR3', 'crtM3', 2]].forEach(([rId, mId, idx]) => {
+          document.getElementById(rId).addEventListener('input', (e) => { state.number.crt[idx][0] = parseInt(e.target.value, 10) || 0; updateNumberTheory(); });
+          document.getElementById(mId).addEventListener('input', (e) => { state.number.crt[idx][1] = parseInt(e.target.value, 10) || 2; updateNumberTheory(); });
+        });
+
+        // 模組 4 事件
+        document.querySelectorAll('.combo-view').forEach((b) => b.addEventListener('click', () => {
+          state.combo.view = b.dataset.view;
+          document.querySelectorAll('.combo-view').forEach((x) => x.classList.toggle('btn-ink', x === b));
+          document.getElementById('pascalControls').classList.toggle('hidden', state.combo.view !== 'pascal');
+          document.getElementById('dyckControls').classList.toggle('hidden', state.combo.view !== 'dyck');
+          renderComboSvg();
+        }));
+        document.getElementById('pascalRows').addEventListener('input', (e) => { state.combo.rows = +e.target.value; document.getElementById('pascalRowsVal').textContent = state.combo.rows; renderComboSvg(); });
+        document.getElementById('pascalMod').addEventListener('change', (e) => { state.combo.mod = +e.target.value; renderComboSvg(); });
+        document.getElementById('pascalHighlight').addEventListener('change', (e) => { state.combo.highlight = e.target.value; renderComboSvg(); });
+        document.getElementById('dyckN').addEventListener('change', (e) => { state.combo.dyckN = +e.target.value; renderComboSvg(); });
+        document.getElementById('comboN').addEventListener('input', (e) => { state.combo.n = parseInt(e.target.value, 10) || 0; updateComboToolbox(); });
+        document.getElementById('comboK').addEventListener('input', (e) => { state.combo.k = parseInt(e.target.value, 10) || 0; updateComboToolbox(); });
+
+        // 模組 5 事件
+        document.querySelectorAll('.dfa-preset').forEach((b) => b.addEventListener('click', () => loadDfaPreset(b.dataset.preset)));
+        document.getElementById('dfaInput').addEventListener('input', (e) => { state.dfa.input = e.target.value; resetDfaSim(); });
+        document.getElementById('btnDfaStep').addEventListener('click', () => { stopDfa(); stepDfa(); });
+        document.getElementById('btnDfaReset').addEventListener('click', resetDfaSim);
+        document.getElementById('btnDfaPlay').addEventListener('click', () => {
+          if (state.dfa.playing) { stopDfa(); return; }
+          if (state.dfa.stepIdx >= state.dfa.input.trim().length - 1) resetDfaSim();
+          state.dfa.playing = true;
+          stepDfa();
+          state.dfa.timer = setInterval(stepDfa, 650);
+        });
+
+        // 全域隨機範例
+        document.getElementById('btnRandom').addEventListener('click', () => {
+          if (state.module === 'logic') {
+            const list = ['(P & Q) | !R', '(P -> Q) & (Q -> R)', 'P ^ Q ^ R', '(P | Q) & (!P | R)'];
+            const pick = list[Math.floor(Math.random() * list.length)];
+            logicInput.value = pick; state.logic.expr = pick; computeLogicFromInput();
+          } else if (state.module === 'relations') {
+            loadRelationPreset('random');
+          } else if (state.module === 'number') {
+            state.number.n = 12 + Math.floor(Math.random() * 40);
+            state.number.k = 2 + Math.floor(Math.random() * 12);
+            document.getElementById('ntN').value = state.number.n; document.getElementById('ntNVal').textContent = state.number.n;
+            document.getElementById('ntK').value = state.number.k; document.getElementById('ntKVal').textContent = state.number.k;
+            updateNumberTheory();
+          } else if (state.module === 'combo') {
+            state.combo.n = 5 + Math.floor(Math.random() * 12);
+            state.combo.k = 1 + Math.floor(Math.random() * Math.min(state.combo.n, 6));
+            document.getElementById('comboN').value = state.combo.n;
+            document.getElementById('comboK').value = state.combo.k;
+            updateComboToolbox();
+          } else if (state.module === 'dfa') {
+            const keys = Object.keys(DFA_PRESETS);
+            loadDfaPreset(keys[Math.floor(Math.random() * keys.length)]);
+          }
+          showToast('已載入隨機離散數學範例');
+        });
+
+        // 匯出與 JSON 分享
+        document.getElementById('btnExportSvg').addEventListener('click', exportSvg);
+        document.getElementById('btnExportPng').addEventListener('click', exportPng);
+
+        const jsonModal = document.getElementById('jsonModal');
+        const jsonTa = document.getElementById('jsonTextarea');
+        const jsonErr = document.getElementById('jsonErr');
+        document.getElementById('btnJson').addEventListener('click', () => {
+          jsonTa.value = JSON.stringify({ module: state.module, data: state[state.module] }, null, 2);
+          jsonErr.classList.add('hidden');
+          jsonModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.add('hidden'));
+        document.getElementById('btnCopyJson').addEventListener('click', () => {
+          jsonTa.select();
+          document.execCommand('copy');
+          showToast('已複製 JSON 至剪貼簿');
+        });
+        document.getElementById('btnApplyJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(jsonTa.value);
+            if (!parsed.module || !state[parsed.module] || !parsed.data) throw new Error('JSON 結構不符');
+            state[parsed.module] = { ...state[parsed.module], ...parsed.data };
+            jsonModal.classList.add('hidden');
+            switchModule(parsed.module);
+            showToast('已成功還原參數');
+          } catch (err) {
+            jsonErr.textContent = `解析失敗：${err.message}`;
+            jsonErr.classList.remove('hidden');
+          }
+        });
+      }
+
+      // 初始化啟動
+      window.addEventListener('load', () => {
+        bindEvents();
+        loadRelationPreset('d12');
+        loadDfaPreset('mod3');
+        updateNumberTheory();
+        updateComboToolbox();
+        switchModule('logic');
+      });
+    })();
+  </script>
+</body>
+</html>

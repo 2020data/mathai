@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深度學習實驗室 · Deep Learning Atelier</title>
+  <style>
+    /* =========================================================================
+       典藏學術出版風格設計系統 (Museum-Archive Academic Publication Theme)
+       零外部依賴：純內嵌 CSS 與經典襯線 / 無襯線 / 等寬字體堆疊
+       ========================================================================= */
+    :root {
+      --paper: #F8F5EE;
+      --paper-alt: #F1ECE1;
+      --card: #FFFFFF;
+      --ink: #1E1D1B;
+      --muted: #6B655C;
+      --hairline: #D8D1C3;
+      --hermes: #C85A17;
+      --hermes-dark: #A6470F;
+      --prussian: #1F4E79;
+      --emerald: #2C6E49;
+      --crimson: #9E2A2B;
+      --ochre: #B0892B;
+      --font-serif: Georgia, "Noto Serif TC", "PMingLiU", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, ui-monospace, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--paper-alt); }
+    ::-webkit-scrollbar-thumb { background: #C8C0B2; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9F9687; }
+
+    /* ==================== 頂部出版刊頭與導覽 ==================== */
+    header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--hairline);
+      padding: 10px 20px 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-seal {
+      width: 36px; height: 36px; border-radius: 4px;
+      background: var(--ink); color: var(--paper);
+      font-family: var(--font-serif); font-weight: 700; font-size: 18px;
+      display: flex; align-items: center; justify-content: center; user-select: none;
+    }
+    .brand-title {
+      font-family: var(--font-serif); font-size: 18px; font-weight: 700;
+      letter-spacing: 0.03em; color: var(--ink); line-height: 1.2;
+    }
+    .brand-title .dot { color: var(--hermes); margin: 0 5px; }
+    .brand-title .en { font-weight: 400; font-size: 14px; color: var(--muted); }
+    .brand-sub {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.07em;
+      color: var(--muted); margin-top: 2px;
+    }
+
+    .utility-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .nav-tabs {
+      display: flex; align-items: flex-end; gap: 4px; overflow-x: auto;
+      border-top: 1px solid rgba(216, 209, 195, 0.7); padding-top: 2px;
+    }
+    .nav-tab {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      padding: 8px 13px; font-family: var(--font-serif); font-size: 13px; font-weight: 600;
+      color: var(--muted); cursor: pointer; white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active { color: var(--ink); border-bottom-color: var(--hermes); }
+
+    .btn {
+      font-family: var(--font-sans); font-size: 12px; font-weight: 500;
+      padding: 6px 10px; border-radius: 4px; border: 1px solid var(--hairline);
+      background: var(--card); color: var(--ink); cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-accent { background: var(--hermes); border-color: var(--hermes); color: #FFFFFF; }
+    .btn-accent:hover { background: var(--hermes-dark); border-color: var(--hermes-dark); }
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* ==================== 主雙欄工作區 ==================== */
+    main {
+      flex: 1; display: flex; flex-direction: row;
+      width: 100%; max-width: 1920px; margin: 0 auto; overflow: hidden;
+    }
+
+    aside {
+      width: 345px; min-width: 320px; max-width: 360px;
+      background: var(--paper-alt); border-right: 1px solid var(--hairline);
+      display: flex; flex-direction: column; height: calc(100vh - 94px);
+    }
+    .aside-scroll {
+      flex: 1; overflow-y: auto; padding: 13px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .stage {
+      flex: 1; display: flex; flex-direction: column;
+      height: calc(100vh - 94px); background: var(--paper); min-width: 0;
+    }
+
+    .telemetry-bar {
+      padding: 7px 16px; border-bottom: 1px solid var(--hairline); background: var(--card);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--muted);
+    }
+
+    .canvas-container {
+      flex: 1; position: relative; overflow: hidden;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(107, 101, 92, 0.18) 1px, transparent 1px);
+      background-size: 24px 24px; touch-action: none;
+    }
+    #mainCanvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    .bottom-panel {
+      border-top: 1px solid var(--hairline); background: var(--card);
+      padding: 8px 14px; max-height: 175px; overflow: auto;
+    }
+
+    .readout-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px;
+    }
+    .metric-card {
+      background: var(--paper); border: 1px solid var(--hairline);
+      border-radius: 5px; padding: 6px 9px;
+    }
+    .metric-label { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+    .metric-val {
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 12.5px; font-weight: 700; color: var(--ink); margin-top: 2px;
+    }
+    .metric-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+    /* 面板卡片與表單元素 */
+    .card {
+      background: var(--card); border: 1px solid var(--hairline);
+      border-radius: 6px; padding: 11px 12px;
+    }
+    .card-title {
+      font-family: var(--font-serif); font-size: 12px; font-weight: 700; color: var(--ink);
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+
+    .seg-group {
+      display: flex; background: var(--paper-alt); border: 1px solid var(--hairline);
+      border-radius: 5px; padding: 2px; gap: 2px;
+    }
+    .seg-btn {
+      flex: 1; border: none; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 500; padding: 5px 4px; border-radius: 3px;
+      cursor: pointer; transition: background 0.12s, color 0.12s;
+    }
+    .seg-btn.active { background: var(--ink); color: var(--paper); }
+
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px; }
+    .field-label { color: var(--muted); }
+    .field-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 3px;
+      background: var(--hairline); border-radius: 2px; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: var(--hermes); border: 2px solid var(--paper); cursor: pointer;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; padding: 5px 7px; border: 1px solid var(--hairline); border-radius: 4px;
+      background: #FFFFFF; color: var(--ink); font-family: var(--font-mono); font-size: 12px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--hermes); }
+
+    .formula-box {
+      background: var(--paper); border: 1px solid var(--hairline); border-radius: 4px;
+      padding: 7px 9px; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 11px; color: var(--ink); line-height: 1.6; word-break: break-word;
+    }
+
+    .kernel-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 6px 0;
+    }
+    .kernel-grid input { text-align: center; padding: 4px 2px; font-weight: 600; }
+
+    table.data-table {
+      width: 100%; border-collapse: collapse; font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums; font-size: 10.5px;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--hairline); padding: 3px 6px; text-align: right;
+    }
+    table.data-table th { background: var(--paper-alt); color: var(--muted); text-align: center; font-weight: 600; }
+    table.data-table td:first-child { text-align: left; font-weight: 600; }
+
+    .badge {
+      display: inline-block; padding: 2px 6px; border-radius: 3px;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    }
+    .badge-ok { background: rgba(44, 110, 73, 0.14); color: var(--emerald); }
+    .badge-err { background: rgba(158, 42, 43, 0.14); color: var(--crimson); }
+    .badge-info { background: rgba(31, 78, 121, 0.14); color: var(--prussian); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .flex-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+
+    /* 彈窗與吐司 */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(30, 29, 27, 0.38);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--paper); border: 1px solid var(--hairline); border-radius: 8px;
+      width: 100%; max-width: 500px; overflow: hidden;
+      box-shadow: 0 12px 30px rgba(30, 29, 27, 0.2);
+    }
+    .modal-head {
+      padding: 12px 18px; background: var(--card); border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-serif); font-weight: 700; font-size: 15px;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 60;
+      background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 4px;
+      font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    #toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      main { flex-direction: column; overflow: visible; }
+      aside { width: 100%; max-width: none; height: auto; border-right: none; border-bottom: 1px solid var(--hairline); }
+      .stage { height: 720px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 頂部出版刊頭與導覽 ==================== -->
+  <header>
+    <div class="masthead">
+      <div class="brand">
+        <div class="brand-seal">深</div>
+        <div>
+          <div class="brand-title">
+            深度學習實驗室<span class="dot">·</span><span class="en">Deep Learning Atelier</span>
+          </div>
+          <div class="brand-sub">MLP BACKPROP · OPTIMIZERS · CNN CONVOLUTION · TRANSFORMER ATTENTION · GRADIENT FLOW</div>
+        </div>
+      </div>
+
+      <div class="utility-bar">
+        <button class="btn" id="btnJson">JSON 狀態分享</button>
+        <button class="btn btn-accent" id="btnPng">匯出 PNG</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="moduleTabs">
+      <button class="nav-tab active" data-mod="mlp">1. 神經網路與反向傳播</button>
+      <button class="nav-tab" data-mod="opt">2. 最佳化器與損失地形</button>
+      <button class="nav-tab" data-mod="cnn">3. 卷積神經網路與特徵圖</button>
+      <button class="nav-tab" data-mod="attn">4. 注意力機制與 Transformer</button>
+      <button class="nav-tab" data-mod="grad">5. 梯度流動與正則化</button>
+    </nav>
+  </header>
+
+  <!-- ==================== 主雙欄工作區 ==================== -->
+  <main>
+    <!-- 左欄：參數與實驗控制面板 -->
+    <aside>
+      <div class="aside-scroll">
+
+        <!-- ==================== 模組 1：神經網路與反向傳播 (MLP) ==================== -->
+        <section id="panel-mlp" class="mod-panel" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>訓練控制 (Training Loop)</span></div>
+            <div class="grid-2" style="margin-bottom:6px;">
+              <button class="btn btn-sm btn-accent" id="btnMlpPlay">▶ 播放訓練</button>
+              <button class="btn btn-sm" id="btnMlpStep">單步 (+1 Epoch)</button>
+              <button class="btn btn-sm" id="btnMlpResetW">重置權重</button>
+              <button class="btn btn-sm" id="btnMlpResample">重新生成資料</button>
+            </div>
+            <div class="seg-group" id="mlpEdgeMode">
+              <button class="seg-btn active" data-m="w">邊線：權重 W</button>
+              <button class="seg-btn" data-m="g">邊線：梯度 ∂L/∂W</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>資料集與手動新增樣本</span></div>
+            <select id="mlpDataset" style="margin-bottom:6px;">
+              <option value="circles" selected>同心圓 (Concentric Circles)</option>
+              <option value="spirals">雙螺旋 (Two Spirals)</option>
+              <option value="xor">XOR 象限</option>
+              <option value="moons">雙月牙 (Two Moons)</option>
+              <option value="gauss">高斯群集 (Gaussian)</option>
+            </select>
+            <div class="seg-group" id="mlpAddClass">
+              <button class="seg-btn active" data-c="1">點擊新增 Class +1 (藍)</button>
+              <button class="seg-btn" data-c="0">點擊新增 Class -1 (橘)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>網路架構與超參數</span></div>
+            <div class="grid-2">
+              <div class="field"><div class="field-head"><span class="field-label">隱藏層數</span><span class="field-val" id="mlpLayersVal">2</span></div><input type="range" id="mlpLayers" min="1" max="3" step="1" value="2" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">每層神經元</span><span class="field-val" id="mlpWidthVal">6</span></div><input type="range" id="mlpWidth" min="2" max="8" step="1" value="6" /></div>
+            </div>
+            <div class="grid-2" style="margin-bottom:6px;">
+              <div>
+                <label class="field-label">激活函數</label>
+                <select id="mlpAct">
+                  <option value="tanh" selected>Tanh</option>
+                  <option value="relu">ReLU</option>
+                  <option value="sigmoid">Sigmoid</option>
+                  <option value="silu">SiLU (Swish)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">最佳化器</label>
+                <select id="mlpOpt">
+                  <option value="adam" selected>Adam</option>
+                  <option value="momentum">Momentum</option>
+                  <option value="sgd">SGD</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><div class="field-head"><span class="field-label">學習率 η</span><span class="field-val" id="mlpLrVal">0.05</span></div><input type="range" id="mlpLr" min="0.005" max="0.3" step="0.005" value="0.05" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">L2 正則 λ</span><span class="field-val" id="mlpL2Val">0.001</span></div><input type="range" id="mlpL2" min="0" max="0.02" step="0.001" value="0.001" /></div>
+            </div>
+            <p style="font-size:11px;color:var(--muted);margin-top:4px;">提示：滑鼠懸停於左側任一隱藏神經元，右側即時預覽該神經元的單獨特徵激活圖！</p>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 2：最佳化器與損失地形 ==================== -->
+        <section id="panel-opt" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>非凸與病態損失函數地形</span></div>
+            <select id="optSurface" style="margin-bottom:8px;">
+              <option value="rosenbrock" selected>Rosenbrock 香蕉谷</option>
+              <option value="ravine">狹長峽谷 (Ill-Conditioned Ravine)</option>
+              <option value="saddle">鞍點 (Saddle Point x² - y²)</option>
+              <option value="himmelblau">Himmelblau 多極小值</option>
+              <option value="beale">Beale 函數</option>
+            </select>
+            <div class="grid-3">
+              <button class="btn btn-sm btn-accent" id="btnOptPlay">▶ 競速</button>
+              <button class="btn btn-sm" id="btnOptStep">單步</button>
+              <button class="btn btn-sm" id="btnOptReset">重置起點</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>啟用最佳化器與超參數</span></div>
+            <div class="grid-2" style="font-size:11.5px;margin-bottom:8px;">
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkOptSgd" checked /><span style="color:var(--ink);">SGD</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkOptMom" checked /><span style="color:var(--prussian);">Momentum</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkOptRms" checked /><span style="color:var(--emerald);">RMSProp</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkOptAdam" checked /><span style="color:var(--hermes);">Adam</span></label>
+            </div>
+            <div class="field"><div class="field-head"><span class="field-label">學習率 η</span><span class="field-val" id="optLrVal">0.05</span></div><input type="range" id="optLr" min="0.002" max="0.25" step="0.002" value="0.05" /></div>
+            <div class="grid-2">
+              <div class="field"><div class="field-head"><span class="field-label">動量 β₁</span><span class="field-val" id="optB1Val">0.90</span></div><input type="range" id="optB1" min="0.5" max="0.99" step="0.01" value="0.90" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">二階 β₂</span><span class="field-val" id="optB2Val">0.99</span></div><input type="range" id="optB2" min="0.8" max="0.999" step="0.005" value="0.99" /></div>
+            </div>
+            <div class="flex-row" style="margin-top:6px;font-size:11.5px;">
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkOptVec" checked /><span>梯度向量場</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkOptLogC" checked /><span>對數等高線</span></label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 3：卷積神經網路與特徵圖 ==================== -->
+        <section id="panel-cnn" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>16×16 灰階輸入影像 (可直接繪製)</span></div>
+            <div class="grid-3" style="margin-bottom:6px;">
+              <button class="btn btn-sm cnn-img" data-p="d0">數字 0</button>
+              <button class="btn btn-sm cnn-img" data-p="d4">數字 4</button>
+              <button class="btn btn-sm cnn-img" data-p="d7">數字 7</button>
+              <button class="btn btn-sm cnn-img" data-p="cross">十字幾何</button>
+              <button class="btn btn-sm cnn-img" data-p="ring">圓環</button>
+              <button class="btn btn-sm cnn-img" data-p="check">棋盤格</button>
+            </div>
+            <div class="seg-group" id="cnnBrushGroup">
+              <button class="seg-btn active" data-b="1">畫筆 (白)</button>
+              <button class="seg-btn" data-b="0">橡皮擦 (黑)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>3×3 卷積核 (Convolution Kernel)</span></div>
+            <select id="cnnKernelPreset" style="margin-bottom:6px;">
+              <option value="sobelV" selected>Sobel 垂直邊緣</option>
+              <option value="sobelH">Sobel 水平邊緣</option>
+              <option value="laplacian">Laplacian 銳化</option>
+              <option value="gauss">高斯模糊 (Gaussian)</option>
+              <option value="emboss">浮雕 (Emboss)</option>
+              <option value="diag">對角線偵測</option>
+            </select>
+            <div id="cnnKernelGrid" class="kernel-grid"></div>
+            <div class="grid-2" style="margin-top:6px;">
+              <div>
+                <label class="field-label">步長 Stride</label>
+                <select id="cnnStride"><option value="1" selected>1</option><option value="2">2</option></select>
+              </div>
+              <div>
+                <label class="field-label">填充 Padding</label>
+                <select id="cnnPad"><option value="same" selected>Same (補零)</option><option value="valid">Valid (無補零)</option></select>
+              </div>
+              <div>
+                <label class="field-label">激活 Activation</label>
+                <select id="cnnAct"><option value="relu" selected>ReLU</option><option value="none">None</option></select>
+              </div>
+              <div>
+                <label class="field-label">池化 Pooling 2×2</label>
+                <select id="cnnPool"><option value="max" selected>Max Pooling</option><option value="avg">Avg Pooling</option></select>
+              </div>
+            </div>
+            <div class="field" style="margin-top:6px;">
+              <div class="field-head"><span class="field-label">偏置 Bias b</span><span class="field-val" id="cnnBiasVal">0.0</span></div>
+              <input type="range" id="cnnBias" min="-2" max="2" step="0.1" value="0" />
+            </div>
+            <button class="btn btn-sm btn-accent" id="btnCnnScan" style="width:100%;margin-top:4px;">▶ 播放滑動視窗掃描動畫</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>感受野內積檢視 ∑ I·K + b</span></div>
+            <div id="cnnDotBox" class="formula-box">懸停或點擊特徵圖格子以檢視精確內積運算。</div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 4：注意力機制與 Transformer ==================== -->
+        <section id="panel-attn" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>輸入序列 Tokens (最多 8 個，以空白分隔)</span></div>
+            <select id="attnPreset" style="margin-bottom:6px;">
+              <option value="zh1" selected>深度 學習 模型 理解 複雜 的 語意</option>
+              <option value="en1">The animal didn't cross the street because it</option>
+              <option value="zh2">數學 是 科學 之 母 也是 AI 核心</option>
+            </select>
+            <input type="text" id="attnInput" value="深度 學習 模型 理解 複雜 的 語意" />
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>多頭注意力與縮放控制</span></div>
+            <div class="field">
+              <label class="field-label">選擇注意力頭 (Multi-Head)</label>
+              <select id="attnHead">
+                <option value="0" selected>Head 1：語法與結構 (Syntax)</option>
+                <option value="1">Head 2：語意關聯 (Semantic)</option>
+                <option value="2">Head 3：局部鄰近 (Local Window)</option>
+                <option value="3">Head 4：全域聚焦 (Global Sink)</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">溫度係數 τ (Temperature)</span><span class="field-val" id="attnTempVal">1.00</span></div>
+              <input type="range" id="attnTemp" min="0.15" max="3.0" step="0.05" value="1.0" />
+            </div>
+            <label class="flex-row" style="font-size:12px;cursor:pointer;margin-top:4px;">
+              <input type="checkbox" id="chkAttnScale" checked /><span>啟用 √d_k 縮放 (防止 Softmax 飽和)</span>
+            </label>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>選取 Token 權重與夏農熵 H(α)</span></div>
+            <div id="attnInspectBox" class="formula-box">點擊畫布上任一 Token 或熱圖列檢視 Q·Kᵀ 與 α_ij。</div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 5：梯度流動、初始化與正則化 ==================== -->
+        <section id="panel-grad" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>子實驗切換</span></div>
+            <div class="seg-group" id="gradSubGroup">
+              <button class="seg-btn active" data-sub="flow">A. 深度梯度流動</button>
+              <button class="seg-btn" data-sub="overfit">B. 過擬合與正則化</button>
+            </div>
+          </div>
+
+          <!-- 5A: Gradient Flow -->
+          <div id="gradFlowPanel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div class="card-title"><span>深度網路配置 (Width = 16, Batch = 64)</span></div>
+              <div class="field"><div class="field-head"><span class="field-label">網路深度 L (2 ~ 12 層)</span><span class="field-val" id="gfDepthVal">8</span></div><input type="range" id="gfDepth" min="2" max="12" step="1" value="8" /></div>
+              <div class="field">
+                <label class="field-label">激活函數</label>
+                <select id="gfAct">
+                  <option value="sigmoid" selected>Sigmoid (易梯度消失)</option>
+                  <option value="tanh">Tanh</option>
+                  <option value="relu">ReLU (易死亡神經元)</option>
+                  <option value="lrelu">Leaky ReLU</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">權重初始化策略</label>
+                <select id="gfInit">
+                  <option value="xavier">Xavier / Glorot</option>
+                  <option value="he">He / Kaiming</option>
+                  <option value="small" selected>過小標準差 (σ = 0.1)</option>
+                  <option value="large">過大標準差 (σ = 2.0)</option>
+                </select>
+              </div>
+              <div class="flex-row" style="margin-top:8px;font-size:11.5px;">
+                <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkGfBn" /><span>BatchNorm</span></label>
+                <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkGfRes" /><span>殘差連接 x+F(x)</span></label>
+              </div>
+              <button class="btn btn-sm btn-accent" id="btnGfRun" style="width:100%;margin-top:8px;">重新前向與反向傳播模擬</button>
+            </div>
+          </div>
+
+          <!-- 5B: Overfitting & Regularization -->
+          <div id="gradOverfitPanel" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div class="card-title"><span>1D 含噪正弦迴歸與正則化</span></div>
+              <div class="field"><div class="field-head"><span class="field-label">模型容量 (隱藏神經元)</span><span class="field-val" id="ovWidthVal">16</span></div><input type="range" id="ovWidth" min="4" max="32" step="4" value="16" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">L2 權重衰減 λ</span><span class="field-val" id="ovL2Val">0.000</span></div><input type="range" id="ovL2" min="0" max="0.03" step="0.001" value="0" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">Dropout 比率 p</span><span class="field-val" id="ovDropVal">0.00</span></div><input type="range" id="ovDrop" min="0" max="0.5" step="0.05" value="0" /></div>
+              <div class="grid-2" style="margin-top:8px;">
+                <button class="btn btn-sm btn-accent" id="btnOvPlay">▶ 訓練模型</button>
+                <button class="btn btn-sm" id="btnOvReset">重置實驗</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- 右欄：遙測列、HiDPI 主畫布與底部數據列 -->
+    <section class="stage">
+      <div class="telemetry-bar">
+        <div id="telLeft" style="color:var(--ink);font-weight:600;">MLP PLAYGROUND · REAL BACKPROPAGATION</div>
+        <div id="telRight">懸停神經元預覽單一特徵圖 · 點擊右側決策邊界新增樣本</div>
+      </div>
+
+      <div class="canvas-container" id="canvasWrap">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+
+      <div class="bottom-panel" id="bottomPanel"></div>
+    </section>
+  </main>
+
+  <!-- ==================== JSON 分享 / 還原彈窗 ==================== -->
+  <div id="jsonModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>分享或還原深度學習實驗室狀態 (JSON)</span>
+        <button class="btn btn-sm" id="btnCloseJson">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted);">複製下方 JSON 即可分享當前超參數與設定；或貼上 JSON 並點擊「套用狀態」。</p>
+        <textarea id="jsonTextarea" rows="10"></textarea>
+        <div id="jsonErr" class="mono hidden" style="color:var(--crimson);font-size:11px;"></div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCopyJson">複製 JSON</button>
+          <button class="btn btn-accent" id="btnApplyJson">套用狀態</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PNG 匯出彈窗 ==================== -->
+  <div id="pngModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <span>匯出高解析 PNG</span>
+        <button class="btn btn-sm" id="btnClosePng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="pngBg" value="paper" checked /><span>米白紙底</span>
+          </label>
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="pngBg" value="transparent" /><span>透明背景</span>
+          </label>
+        </div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCancelPng">取消</button>
+          <button class="btn btn-accent" id="btnConfirmPng">立即下載</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /**
+     * 深度學習實驗室 · Deep Learning Atelier
+     * 零外部依賴 Vanilla JS 單頁應用：五大深度學習核心引擎與即時視覺化
+     */
+    (function () {
+      'use strict';
+
+      const COLORS = {
+        paper: '#F8F5EE',
+        paperAlt: '#F1ECE1',
+        card: '#FFFFFF',
+        ink: '#1E1D1B',
+        muted: '#6B655C',
+        hairline: '#D8D1C3',
+        hermes: '#C85A17',
+        prussian: '#1F4E79',
+        emerald: '#2C6E49',
+        crimson: '#9E2A2B',
+        ochre: '#B0892B',
+      };
+
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const bottomPanel = document.getElementById('bottomPanel');
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function randNorm() {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      function actFn(x, type) {
+        if (type === 'tanh') return Math.tanh(x);
+        if (type === 'relu') return x > 0 ? x : 0;
+        if (type === 'lrelu') return x > 0 ? x : 0.1 * x;
+        if (type === 'sigmoid') return 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, x))));
+        // silu
+        const s = 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, x))));
+        return x * s;
+      }
+
+      function actDeriv(x, a, type) {
+        if (type === 'tanh') return 1 - a * a;
+        if (type === 'relu') return x > 0 ? 1 : 0;
+        if (type === 'lrelu') return x > 0 ? 1 : 0.1;
+        if (type === 'sigmoid') return a * (1 - a);
+        const s = 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, x))));
+        return s * (1 + x * (1 - s));
+      }
+
+      // =========================================================================
+      // 1. 全域狀態定義
+      // =========================================================================
+      const state = {
+        module: 'mlp',
+        mlp: {
+          dataset: 'circles', addClass: 1,
+          layers: 2, width: 6, act: 'tanh', opt: 'adam', lr: 0.05, l2: 0.001,
+          edgeMode: 'w', playing: false, epoch: 0,
+          trainPts: [], valPts: [], net: null,
+          lossHist: [], valHist: [], gradNorm: 0,
+          hoverNeuron: null, // { l, i }
+        },
+        opt: {
+          surface: 'rosenbrock',
+          x0: -1.4, y0: 1.6,
+          lr: 0.05, b1: 0.90, b2: 0.99,
+          showSgd: true, showMom: true, showRms: true, showAdam: true,
+          showVec: true, showLogC: true,
+          playing: false, step: 0, runners: {},
+        },
+        cnn: {
+          img: Array.from({ length: 16 }, () => new Float32Array(16)),
+          brush: 1,
+          kernel: [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]],
+          stride: 1, pad: 'same', act: 'relu', pool: 'max', bias: 0,
+          hoverOut: { r: 6, c: 6 }, scanning: false, scanIdx: 0,
+        },
+        attn: {
+          tokens: ['深度', '學習', '模型', '理解', '複雜', '的', '語意'],
+          head: 0, temp: 1.0, scaleOn: true, selectedTok: 2,
+        },
+        grad: {
+          sub: 'flow', // 'flow' | 'overfit'
+          depth: 8, act: 'sigmoid', init: 'small', bn: false, res: false, flowRes: null,
+          ovWidth: 16, ovL2: 0, ovDrop: 0, ovPlaying: false, ovEpoch: 0,
+          ovTrain: [], ovVal: [], ovNet: null, ovTrainHist: [], ovValHist: [],
+        },
+      };
+
+      // =========================================================================
+      // 2. HiDPI 畫布與基礎框線
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        optBgDirty = true;
+      }
+
+      function clearCanvas(bg = COLORS.paper) {
+        const w = canvasWrap.clientWidth || 740, h = canvasWrap.clientHeight || 480;
+        if (bg === 'transparent') ctx.clearRect(0, 0, w, h);
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); }
+        return { w, h };
+      }
+
+      // =========================================================================
+      // 3. 模組 1：神經網路與反向傳播 (Real MLP Engine in Vanilla JS)
+      // =========================================================================
+      function buildMlpNet() {
+        const m = state.mlp;
+        const dims = [2];
+        for (let i = 0; i < m.layers; i++) dims.push(m.width);
+        dims.push(1);
+
+        const W = [], b = [], gW = [], gb = [], mW = [], vW = [], mb = [], vb = [];
+        for (let l = 0; l < dims.length - 1; l++) {
+          const fanIn = dims[l], fanOut = dims[l + 1];
+          const sc = Math.sqrt(2 / (fanIn + fanOut));
+          W.push(Array.from({ length: fanOut }, () => Array.from({ length: fanIn }, () => randNorm() * sc)));
+          b.push(new Array(fanOut).fill(0));
+          gW.push(Array.from({ length: fanOut }, () => new Array(fanIn).fill(0)));
+          gb.push(new Array(fanOut).fill(0));
+          mW.push(Array.from({ length: fanOut }, () => new Array(fanIn).fill(0)));
+          vW.push(Array.from({ length: fanOut }, () => new Array(fanIn).fill(0)));
+          mb.push(new Array(fanOut).fill(0));
+          vb.push(new Array(fanOut).fill(0));
+        }
+        m.net = { dims, W, b, gW, gb, mW, vW, mb, vb, t: 0 };
+        m.epoch = 0; m.lossHist = []; m.valHist = []; m.gradNorm = 0;
+      }
+
+      function mlpForward(net, x, y, actType) {
+        const zs = [], as = [[x, y]];
+        let cur = [x, y];
+        for (let l = 0; l < net.W.length; l++) {
+          const isLast = l === net.W.length - 1;
+          const z = [], a = [];
+          for (let i = 0; i < net.W[l].length; i++) {
+            let s = net.b[l][i];
+            for (let j = 0; j < cur.length; j++) s += net.W[l][i][j] * cur[j];
+            z.push(s);
+            a.push(isLast ? actFn(s, 'sigmoid') : actFn(s, actType));
+          }
+          zs.push(z); as.push(a); cur = a;
+        }
+        return { zs, as, out: cur[0] };
+      }
+
+      function trainMlpEpoch() {
+        const m = state.mlp, net = m.net, pts = m.trainPts;
+        if (!net || !pts.length) return;
+        const L = net.W.length, n = pts.length;
+
+        // 清零梯度
+        for (let l = 0; l < L; l++) {
+          for (let i = 0; i < net.W[l].length; i++) {
+            net.gb[l][i] = 0;
+            for (let j = 0; j < net.W[l][i].length; j++) net.gW[l][i][j] = 0;
+          }
+        }
+
+        let lossSum = 0;
+        for (const pt of pts) {
+          const { zs, as, out } = mlpForward(net, pt.x, pt.y, m.act);
+          const p = Math.max(1e-7, Math.min(1 - 1e-7, out));
+          lossSum += -(pt.c * Math.log(p) + (1 - pt.c) * Math.log(1 - p));
+
+          // 反向傳播 (BCE + Sigmoid 輸出層梯度為 out - target)
+          let delta = [out - pt.c];
+          for (let l = L - 1; l >= 0; l--) {
+            const aPrev = as[l];
+            for (let i = 0; i < net.W[l].length; i++) {
+              net.gb[l][i] += delta[i];
+              for (let j = 0; j < aPrev.length; j++) net.gW[l][i][j] += delta[i] * aPrev[j];
+            }
+            if (l > 0) {
+              const prevDelta = new Array(net.W[l][0].length).fill(0);
+              for (let j = 0; j < prevDelta.length; j++) {
+                let s = 0;
+                for (let i = 0; i < net.W[l].length; i++) s += net.W[l][i][j] * delta[i];
+                prevDelta[j] = s * actDeriv(zs[l - 1][j], as[l][j], m.act);
+              }
+              delta = prevDelta;
+            }
+          }
+        }
+
+        // 更新權重與計算梯度範數
+        net.t++;
+        let gSq = 0;
+        const lr = m.lr, l2 = m.l2, b1 = 0.9, b2 = 0.999, eps = 1e-8;
+        for (let l = 0; l < L; l++) {
+          for (let i = 0; i < net.W[l].length; i++) {
+            const gb = net.gb[l][i] / n;
+            net.gb[l][i] = gb; gSq += gb * gb;
+            if (m.opt === 'sgd') net.b[l][i] -= lr * gb;
+            else if (m.opt === 'momentum') { net.mb[l][i] = 0.9 * net.mb[l][i] + gb; net.b[l][i] -= lr * net.mb[l][i]; }
+            else {
+              net.mb[l][i] = b1 * net.mb[l][i] + (1 - b1) * gb;
+              net.vb[l][i] = b2 * net.vb[l][i] + (1 - b2) * gb * gb;
+              const mh = net.mb[l][i] / (1 - Math.pow(b1, net.t));
+              const vh = net.vb[l][i] / (1 - Math.pow(b2, net.t));
+              net.b[l][i] -= lr * mh / (Math.sqrt(vh) + eps);
+            }
+            for (let j = 0; j < net.W[l][i].length; j++) {
+              const gw = net.gW[l][i][j] / n + l2 * net.W[l][i][j];
+              net.gW[l][i][j] = gw; gSq += gw * gw;
+              if (m.opt === 'sgd') net.W[l][i][j] -= lr * gw;
+              else if (m.opt === 'momentum') { net.mW[l][i][j] = 0.9 * net.mW[l][i][j] + gw; net.W[l][i][j] -= lr * net.mW[l][i][j]; }
+              else {
+                net.mW[l][i][j] = b1 * net.mW[l][i][j] + (1 - b1) * gw;
+                net.vW[l][i][j] = b2 * net.vW[l][i][j] + (1 - b2) * gw * gw;
+                const mh = net.mW[l][i][j] / (1 - Math.pow(b1, net.t));
+                const vh = net.vW[l][i][j] / (1 - Math.pow(b2, net.t));
+                net.W[l][i][j] -= lr * mh / (Math.sqrt(vh) + eps);
+              }
+            }
+          }
+        }
+
+        // 驗證集損失
+        let valSum = 0;
+        for (const pt of m.valPts) {
+          const p = Math.max(1e-7, Math.min(1 - 1e-7, mlpForward(net, pt.x, pt.y, m.act).out));
+          valSum += -(pt.c * Math.log(p) + (1 - pt.c) * Math.log(1 - p));
+        }
+        m.epoch++;
+        m.gradNorm = Math.sqrt(gSq);
+        m.lossHist.push(lossSum / n);
+        m.valHist.push(valSum / Math.max(1, m.valPts.length));
+        if (m.lossHist.length > 200) { m.lossHist.shift(); m.valHist.shift(); }
+      }
+
+      function loadMlpDataset(key) {
+        const pts = [];
+        for (let i = 0; i < 110; i++) {
+          let x = 0, y = 0, c = 0;
+          if (key === 'circles') {
+            const inner = i < 55, r = inner ? (Math.random() * 0.85) : (1.25 + Math.random() * 0.75);
+            const a = Math.random() * Math.PI * 2;
+            x = r * Math.cos(a); y = r * Math.sin(a); c = inner ? 1 : 0;
+          } else if (key === 'spirals') {
+            const k = i % 55, t = (k / 55) * 3.1 * Math.PI;
+            const r = (k / 55) * 1.9 + 0.15;
+            c = i < 55 ? 1 : 0;
+            const ang = t + (c ? 0 : Math.PI);
+            x = r * Math.cos(ang) + 0.1 * randNorm(); y = r * Math.sin(ang) + 0.1 * randNorm();
+          } else if (key === 'xor') {
+            x = (Math.random() - 0.5) * 3.6; y = (Math.random() - 0.5) * 3.6;
+            if (Math.abs(x) < 0.2) x += 0.35; if (Math.abs(y) < 0.2) y += 0.35;
+            c = (x * y > 0) ? 1 : 0;
+          } else if (key === 'moons') {
+            const a = Math.random() * Math.PI;
+            c = i < 55 ? 1 : 0;
+            x = (c ? Math.cos(a) - 0.5 : 1 - Math.cos(a) - 0.5) + 0.15 * randNorm();
+            y = (c ? Math.sin(a) - 0.15 : -Math.sin(a) + 0.35) + 0.15 * randNorm();
+          } else {
+            c = i < 55 ? 1 : 0;
+            x = (c ? 0.9 : -0.9) + 0.65 * randNorm(); y = (c ? 0.8 : -0.8) + 0.65 * randNorm();
+          }
+          pts.push({ x, y, c });
+        }
+        // 80/20 切分訓練與驗證集
+        state.mlp.trainPts = pts.filter((_, i) => i % 5 !== 0);
+        state.mlp.valPts = pts.filter((_, i) => i % 5 === 0);
+      }
+
+      let mlpNodeCoords = [], mlpRightBox = null;
+      const mlpOff = document.createElement('canvas');
+      mlpOff.width = 44; mlpOff.height = 44;
+
+      function renderMlp(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const m = state.mlp, net = m.net;
+        const pad = 14, gap = 14;
+        const leftW = Math.floor((w - pad * 2 - gap) * 0.48);
+        const rightX = pad + leftW + gap, rightW = w - rightX - pad;
+        const ph = h - pad * 2;
+
+        // --- 左側：神經網路拓撲圖 ---
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(pad, pad, leftW, ph); ctx.strokeRect(pad, pad, leftW, ph);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText(`網路拓撲 (${m.edgeMode === 'w' ? '邊色=權重 W' : '邊色=梯度 ∂L/∂W'})`, pad + 10, pad + 20);
+
+        const dims = net.dims, L = dims.length;
+        mlpNodeCoords = [];
+        for (let l = 0; l < L; l++) {
+          const lx = pad + 42 + (l / (L - 1)) * (leftW - 84);
+          const count = dims[l], arr = [];
+          for (let i = 0; i < count; i++) {
+            const ly = pad + 46 + ((i + 0.5) / count) * (ph - 68);
+            arr.push({ x: lx, y: ly });
+          }
+          mlpNodeCoords.push(arr);
+        }
+
+        // 繪製權重或梯度邊
+        for (let l = 0; l < L - 1; l++) {
+          const mat = m.edgeMode === 'w' ? net.W[l] : net.gW[l];
+          const scale = m.edgeMode === 'w' ? 1.6 : 12.0;
+          for (let i = 0; i < mat.length; i++) {
+            for (let j = 0; j < mat[i].length; j++) {
+              const val = mat[i][j];
+              const p1 = mlpNodeCoords[l][j], p2 = mlpNodeCoords[l + 1][i];
+              ctx.strokeStyle = val >= 0
+                ? `rgba(31, 78, 121, ${Math.min(0.85, 0.12 + Math.abs(val) * scale * 0.35)})`
+                : `rgba(200, 90, 23, ${Math.min(0.85, 0.12 + Math.abs(val) * scale * 0.35)})`;
+              ctx.lineWidth = Math.min(4.2, 0.6 + Math.abs(val) * scale);
+              ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+            }
+          }
+        }
+
+        // 繪製神經元節點
+        for (let l = 0; l < L; l++) {
+          mlpNodeCoords[l].forEach((p, i) => {
+            const isHov = m.hoverNeuron && m.hoverNeuron.l === l && m.hoverNeuron.i === i;
+            ctx.fillStyle = isHov ? COLORS.hermes : COLORS.card;
+            ctx.strokeStyle = isHov ? COLORS.hermes : (l === 0 ? COLORS.emerald : (l === L - 1 ? COLORS.prussian : COLORS.ink));
+            ctx.lineWidth = isHov ? 2.8 : 1.8;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = isHov ? '#FFFFFF' : COLORS.ink;
+            ctx.font = '600 10px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const lbl = l === 0 ? (i === 0 ? 'x₁' : 'x₂') : (l === L - 1 ? 'ŷ' : `h${l}${i + 1}`);
+            ctx.fillText(lbl, p.x, p.y);
+          });
+        }
+        ctx.restore();
+
+        // --- 右側：2D 決策邊界熱圖 ---
+        const heatH = ph;
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(rightX, pad, rightW, heatH); ctx.strokeRect(rightX, pad, rightW, heatH);
+        const bx = rightX + 8, by = pad + 26, bw = rightW - 16, bh = heatH - 34;
+        mlpRightBox = { x: bx, y: by, w: bw, h: bh, min: -2.4, max: 2.4 };
+
+        // 渲染 44×44 熱圖 (若懸停某隱藏神經元，改畫該神經元單獨激活圖)
+        const octx = mlpOff.getContext('2d');
+        const img = octx.createImageData(44, 44);
+        const data = img.data;
+        let ptr = 0;
+        for (let py = 0; py < 44; py++) {
+          const vy = 2.4 - (py / 43) * 4.8;
+          for (let px = 0; px < 44; px++) {
+            const vx = -2.4 + (px / 43) * 4.8;
+            const fw = mlpForward(net, vx, vy, m.act);
+            let val = fw.out;
+            if (m.hoverNeuron && m.hoverNeuron.l > 0 && m.hoverNeuron.l < L - 1) {
+              const raw = fw.as[m.hoverNeuron.l][m.hoverNeuron.i];
+              val = 1 / (1 + Math.exp(-raw * 2));
+            }
+            const t = Math.max(0, Math.min(1, val));
+            // 0 (橘) <-> 0.5 (米白) <-> 1 (普魯士藍)
+            const r = Math.round(t < 0.5 ? (212 + (248 - 212) * (t * 2)) : (248 + (45 - 248) * ((t - 0.5) * 2)));
+            const g = Math.round(t < 0.5 ? (112 + (245 - 112) * (t * 2)) : (245 + (102 - 245) * ((t - 0.5) * 2)));
+            const b = Math.round(t < 0.5 ? (55 + (238 - 55) * (t * 2)) : (238 + (152 - 238) * ((t - 0.5) * 2)));
+            data[ptr++] = r; data[ptr++] = g; data[ptr++] = b; data[ptr++] = 210;
+          }
+        }
+        octx.putImageData(img, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(mlpOff, bx, by, bw, bh);
+
+        // 繪製訓練與驗證資料點
+        const mapX = (vx) => bx + ((vx + 2.4) / 4.8) * bw;
+        const mapY = (vy) => by + ((2.4 - vy) / 4.8) * bh;
+        let correct = 0;
+        m.trainPts.forEach((pt) => {
+          const pred = mlpForward(net, pt.x, pt.y, m.act).out >= 0.5 ? 1 : 0;
+          if (pred === pt.c) correct++;
+          ctx.fillStyle = pt.c === 1 ? COLORS.prussian : COLORS.hermes;
+          ctx.beginPath(); ctx.arc(mapX(pt.x), mapY(pt.y), 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.2; ctx.stroke();
+        });
+
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        const titleR = m.hoverNeuron && m.hoverNeuron.l > 0 && m.hoverNeuron.l < L - 1
+          ? `神經元 h${m.hoverNeuron.l}${m.hoverNeuron.i + 1} 單獨激活特徵圖`
+          : `2D 決策邊界 (Epoch ${m.epoch})`;
+        ctx.fillText(titleR, rightX + 10, pad + 19);
+        ctx.restore();
+
+        // 底部讀數與損失 Sparkline
+        const trLoss = m.lossHist.length ? m.lossHist[m.lossHist.length - 1] : 0.693;
+        const vaLoss = m.valHist.length ? m.valHist[m.valHist.length - 1] : 0.693;
+        const acc = (correct / Math.max(1, m.trainPts.length)) * 100;
+        document.getElementById('telLeft').textContent = `MLP BACKPROP · EPOCH ${m.epoch} · ${m.act.toUpperCase()} / ${m.opt.toUpperCase()}`;
+        bottomPanel.innerHTML = `<div class="readout-grid">
+          <div class="metric-card"><div class="metric-label">Epoch / 訓練準確率</div><div class="metric-val" style="color:var(--emerald);">${m.epoch} / ${acc.toFixed(1)}%</div></div>
+          <div class="metric-card"><div class="metric-label">Train Loss / Val Loss</div><div class="metric-val" style="color:var(--prussian);">${trLoss.toFixed(4)} / ${vaLoss.toFixed(4)}</div></div>
+          <div class="metric-card"><div class="metric-label">梯度範數 ||∇L||₂</div><div class="metric-val" style="color:var(--hermes);">${m.gradNorm.toFixed(4)}</div></div>
+          <div class="metric-card"><div class="metric-label">網路參數量</div><div class="metric-val">${net.W.reduce((s, mat) => s + mat.length * (mat[0].length + 1), 0)} params</div></div>
+        </div>`;
+      }
+
+      // =========================================================================
+      // 4. 模組 2：最佳化器與損失地形 (Optimizers Race)
+      // =========================================================================
+      const OPT_SURFACES = {
+        rosenbrock: {
+          name: 'Rosenbrock 香蕉谷', xlim: [-2, 2], ylim: [-1, 3], x0: -1.4, y0: 1.6,
+          f: (x, y) => 0.02 * ((1 - x) ** 2 + 100 * (y - x * x) ** 2),
+          g: (x, y) => [0.02 * (-2 * (1 - x) - 400 * x * (y - x * x)), 0.02 * (200 * (y - x * x))],
+        },
+        ravine: {
+          name: '狹長峽谷 Ravine', xlim: [-3, 3], ylim: [-2.2, 2.2], x0: -2.4, y0: 1.4,
+          f: (x, y) => 0.08 * x * x + 2.2 * y * y,
+          g: (x, y) => [0.16 * x, 4.4 * y],
+        },
+        saddle: {
+          name: '鞍點 x² - y²', xlim: [-2.5, 2.5], ylim: [-2.5, 2.5], x0: -1.8, y0: 0.15,
+          f: (x, y) => x * x - y * y,
+          g: (x, y) => [2 * x, -2 * y],
+        },
+        himmelblau: {
+          name: 'Himmelblau 多極小值', xlim: [-4.5, 4.5], ylim: [-4.5, 4.5], x0: -0.5, y0: -0.5,
+          f: (x, y) => 0.02 * ((x * x + y - 11) ** 2 + (x + y * y - 7) ** 2),
+          g: (x, y) => [0.02 * (4 * x * (x * x + y - 11) + 2 * (x + y * y - 7)), 0.02 * (2 * (x * x + y - 11) + 4 * y * (x + y * y - 7))],
+        },
+        beale: {
+          name: 'Beale 函數', xlim: [-3.5, 4.2], ylim: [-3.5, 3.5], x0: -1.2, y0: -1.5,
+          f: (x, y) => 0.05 * ((1.5 - x + x * y) ** 2 + (2.25 - x + x * y * y) ** 2 + (2.625 - x + x * y ** 3) ** 2),
+          g: (x, y) => {
+            const a = 1.5 - x + x * y, b = 2.25 - x + x * y * y, c = 2.625 - x + x * y ** 3;
+            return [
+              0.05 * (2 * a * (y - 1) + 2 * b * (y * y - 1) + 2 * c * (y ** 3 - 1)),
+              0.05 * (2 * a * x + 4 * b * x * y + 6 * c * x * y * y),
+            ];
+          },
+        },
+      };
+
+      function resetOptRunners() {
+        const o = state.opt, surf = OPT_SURFACES[o.surface];
+        const mk = () => ({ x: o.x0, y: o.y0, vx: 0, vy: 0, sx: 0, sy: 0, t: 0, trail: [{ x: o.x0, y: o.y0 }], losses: [surf.f(o.x0, o.y0)] });
+        o.runners = { sgd: mk(), mom: mk(), rms: mk(), adam: mk() };
+        o.step = 0;
+      }
+
+      function stepOptRunners() {
+        const o = state.opt, surf = OPT_SURFACES[o.surface];
+        const lr = o.lr, b1 = o.b1, b2 = o.b2, eps = 1e-8;
+        o.step++;
+        for (const [k, r] of Object.entries(o.runners)) {
+          const [gx, gy] = surf.g(r.x, r.y);
+          // 梯度裁剪避免發散 NaN
+          const gn = Math.hypot(gx, gy);
+          const cgx = gn > 25 ? (gx / gn) * 25 : gx, cgy = gn > 25 ? (gy / gn) * 25 : gy;
+          r.t++;
+          if (k === 'sgd') {
+            r.x -= lr * cgx; r.y -= lr * cgy;
+          } else if (k === 'mom') {
+            r.vx = b1 * r.vx + cgx; r.vy = b1 * r.vy + cgy;
+            r.x -= lr * r.vx; r.y -= lr * r.vy;
+          } else if (k === 'rms') {
+            r.sx = b2 * r.sx + (1 - b2) * cgx * cgx; r.sy = b2 * r.sy + (1 - b2) * cgy * cgy;
+            r.x -= lr * cgx / (Math.sqrt(r.sx) + eps); r.y -= lr * cgy / (Math.sqrt(r.sy) + eps);
+          } else {
+            r.vx = b1 * r.vx + (1 - b1) * cgx; r.vy = b1 * r.vy + (1 - b1) * cgy;
+            r.sx = b2 * r.sx + (1 - b2) * cgx * cgx; r.sy = b2 * r.sy + (1 - b2) * cgy * cgy;
+            const mxh = r.vx / (1 - Math.pow(b1, r.t)), myh = r.vy / (1 - Math.pow(b1, r.t));
+            const vxh = r.sx / (1 - Math.pow(b2, r.t)), vyh = r.sy / (1 - Math.pow(b2, r.t));
+            r.x -= lr * mxh / (Math.sqrt(vxh) + eps); r.y -= lr * myh / (Math.sqrt(vyh) + eps);
+          }
+          r.x = Math.max(surf.xlim[0] - 2, Math.min(surf.xlim[1] + 2, r.x));
+          r.y = Math.max(surf.ylim[0] - 2, Math.min(surf.ylim[1] + 2, r.y));
+          r.trail.push({ x: r.x, y: r.y });
+          r.losses.push(surf.f(r.x, r.y));
+          if (r.trail.length > 300) { r.trail.shift(); r.losses.shift(); }
+        }
+      }
+
+      let optBgCanvas = null, optBgDirty = true, optBox = null;
+
+      function renderOpt(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const o = state.opt, surf = OPT_SURFACES[o.surface];
+        const pad = 16, gap = 16;
+        const leftW = Math.floor((w - pad * 2 - gap) * 0.62);
+        const rightX = pad + leftW + gap, rightW = w - rightX - pad;
+        const ph = h - pad * 2;
+        optBox = { x: pad, y: pad, w: leftW, h: ph, xlim: surf.xlim, ylim: surf.ylim };
+
+        // 離屏快取地形等高線
+        if (optBgDirty || !optBgCanvas || optBgCanvas.width !== leftW || optBgCanvas.height !== ph) {
+          optBgCanvas = document.createElement('canvas');
+          optBgCanvas.width = Math.max(1, Math.floor(leftW / 2));
+          optBgCanvas.height = Math.max(1, Math.floor(ph / 2));
+          const octx = optBgCanvas.getContext('2d');
+          const img = octx.createImageData(optBgCanvas.width, optBgCanvas.height);
+          const d = img.data;
+          let ptr = 0;
+          for (let py = 0; py < optBgCanvas.height; py++) {
+            const vy = surf.ylim[1] - (py / optBgCanvas.height) * (surf.ylim[1] - surf.ylim[0]);
+            for (let px = 0; px < optBgCanvas.width; px++) {
+              const vx = surf.xlim[0] + (px / optBgCanvas.width) * (surf.xlim[1] - surf.xlim[0]);
+              const fv = surf.f(vx, vy);
+              const lv = o.showLogC ? Math.log10(Math.abs(fv) + 0.05) : fv * 0.4;
+              const contour = Math.abs(lv * 3 - Math.round(lv * 3)) < 0.08;
+              const t = Math.max(0, Math.min(1, (lv + 1.3) / 3.2));
+              if (contour) { d[ptr++] = 180; d[ptr++] = 172; d[ptr++] = 158; d[ptr++] = 255; }
+              else {
+                d[ptr++] = Math.round(248 - t * 35);
+                d[ptr++] = Math.round(245 - t * 42);
+                d[ptr++] = Math.round(238 - t * 55);
+                d[ptr++] = 255;
+              }
+            }
+          }
+          octx.putImageData(img, 0, 0);
+          optBgDirty = false;
+        }
+
+        ctx.drawImage(optBgCanvas, pad, pad, leftW, ph);
+        ctx.strokeStyle = COLORS.hairline; ctx.strokeRect(pad, pad, leftW, ph);
+
+        const mapX = (vx) => pad + ((vx - surf.xlim[0]) / (surf.xlim[1] - surf.xlim[0])) * leftW;
+        const mapY = (vy) => pad + ph - ((vy - surf.ylim[0]) / (surf.ylim[1] - surf.ylim[0])) * ph;
+
+        ctx.save(); ctx.beginPath(); ctx.rect(pad, pad, leftW, ph); ctx.clip();
+        // 梯度向量場
+        if (o.showVec) {
+          ctx.strokeStyle = 'rgba(107, 101, 92, 0.32)'; ctx.lineWidth = 1;
+          for (let i = 1; i < 14; i++) {
+            for (let j = 1; j < 11; j++) {
+              const vx = surf.xlim[0] + (i / 14) * (surf.xlim[1] - surf.xlim[0]);
+              const vy = surf.ylim[0] + (j / 11) * (surf.ylim[1] - surf.ylim[0]);
+              const [gx, gy] = surf.g(vx, vy);
+              const gn = Math.hypot(gx, gy) || 1;
+              const px = mapX(vx), py = mapY(vy);
+              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - (gx / gn) * 10, py + (gy / gn) * 10); ctx.stroke();
+            }
+          }
+        }
+
+        // 繪製 4 條最佳化器軌跡
+        const specs = [
+          ['sgd', COLORS.ink, o.showSgd], ['mom', COLORS.prussian, o.showMom],
+          ['rms', COLORS.emerald, o.showRms], ['adam', COLORS.hermes, o.showAdam],
+        ];
+        specs.forEach(([k, col, en]) => {
+          if (!en) return;
+          const r = o.runners[k];
+          ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+          r.trail.forEach((pt, i) => (i === 0 ? ctx.moveTo(mapX(pt.x), mapY(pt.y)) : ctx.lineTo(mapX(pt.x), mapY(pt.y))));
+          ctx.stroke();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(mapX(r.x), mapY(r.y), 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.4; ctx.stroke();
+        });
+
+        // 起點標記
+        ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(mapX(o.x0), mapY(o.y0), 8, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        // 右側：log10(Loss) vs Iteration 曲線
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(rightX, pad, rightW, ph); ctx.strokeRect(rightX, pad, rightW, ph);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText('log₁₀(|Loss| + 1e-6) vs Step', rightX + 10, pad + 20);
+
+        const maxSt = Math.max(20, o.step);
+        specs.forEach(([k, col, en]) => {
+          if (!en) return;
+          const ls = o.runners[k].losses;
+          ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+          ls.forEach((v, i) => {
+            const lg = Math.max(-5, Math.min(2.5, Math.log10(Math.abs(v) + 1e-6)));
+            const px = rightX + 12 + (i / maxSt) * (rightW - 24);
+            const py = pad + ph - 16 - ((lg + 5) / 7.5) * (ph - 48);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 底部精確收斂表格
+        let html = '<table class="data-table"><thead><tr><th>最佳化器</th><th>x</th><th>y</th><th>f(x, y)</th><th>||∇f||₂</th></tr></thead><tbody>';
+        specs.forEach(([k, col, en]) => {
+          if (!en) return;
+          const r = o.runners[k], [gx, gy] = surf.g(r.x, r.y);
+          html += `<tr><td style="color:${col};">${k.toUpperCase()}</td><td>${r.x.toFixed(4)}</td><td>${r.y.toFixed(4)}</td><td>${surf.f(r.x, r.y).toExponential(3)}</td><td>${Math.hypot(gx, gy).toExponential(2)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        bottomPanel.innerHTML = html;
+        document.getElementById('telLeft').textContent = `OPTIMIZERS · ${surf.name} (STEP ${o.step})`;
+        document.getElementById('telRight').textContent = '點擊或拖曳地形圖任意位置重設起點 (x₀, y₀)';
+      }
+
+      // =========================================================================
+      // 5. 模組 3：卷積神經網路與特徵圖 (CNN Pipeline)
+      // =========================================================================
+      const CNN_KERNELS = {
+        sobelV: [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]],
+        sobelH: [[-1, -2, -1], [0, 0, 0], [1, 2, 1]],
+        laplacian: [[0, -1, 0], [-1, 4, -1], [0, -1, 0]],
+        gauss: [[0.06, 0.12, 0.06], [0.12, 0.25, 0.12], [0.06, 0.12, 0.06]],
+        emboss: [[-2, -1, 0], [-1, 1, 1], [0, 1, 2]],
+        diag: [[2, -1, -1], [-1, 2, -1], [-1, -1, 2]],
+      };
+
+      function loadCnnImage(preset) {
+        const img = Array.from({ length: 16 }, () => new Float32Array(16));
+        for (let r = 0; r < 16; r++) {
+          for (let c = 0; c < 16; c++) {
+            const d = Math.hypot(r - 7.5, c - 7.5);
+            if (preset === 'd0' && Math.abs(d - 5) < 1.3) img[r][c] = 1;
+            else if (preset === 'd4' && ((c === 10 && r >= 2 && r <= 13) || (r === 9 && c >= 3 && c <= 12) || (r + c === 12 && r >= 2 && r <= 9))) img[r][c] = 1;
+            else if (preset === 'd7' && ((r === 3 && c >= 3 && c <= 12) || (Math.abs(c - (12 - (r - 3) * 0.65)) < 0.9 && r >= 3 && r <= 13))) img[r][c] = 1;
+            else if (preset === 'cross' && (Math.abs(r - 7.5) < 1.6 || Math.abs(c - 7.5) < 1.6)) img[r][c] = 1;
+            else if (preset === 'ring' && Math.abs(d - 5.2) < 1.4) img[r][c] = 1;
+            else if (preset === 'check' && ((Math.floor(r / 4) + Math.floor(c / 4)) % 2 === 0)) img[r][c] = 1;
+          }
+        }
+        state.cnn.img = img;
+      }
+
+      function renderCnnKernelInputs() {
+        const wrap = document.getElementById('cnnKernelGrid');
+        wrap.innerHTML = '';
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const inp = document.createElement('input');
+            inp.type = 'number'; inp.step = '0.5'; inp.value = state.cnn.kernel[r][c];
+            inp.addEventListener('change', () => { state.cnn.kernel[r][c] = parseFloat(inp.value) || 0; renderCnn(); });
+            wrap.appendChild(inp);
+          }
+        }
+      }
+
+      function computeCnnPipeline() {
+        const cn = state.cnn, img = cn.img, K = cn.kernel;
+        const pad = cn.pad === 'same' ? 1 : 0, st = cn.stride;
+        const outDim = Math.floor((16 + 2 * pad - 3) / st) + 1;
+        const fmap = Array.from({ length: outDim }, () => new Float32Array(outDim));
+
+        const getPx = (r, c) => (r >= 0 && r < 16 && c >= 0 && c < 16 ? img[r][c] : 0);
+        for (let or = 0; or < outDim; or++) {
+          for (let oc = 0; oc < outDim; oc++) {
+            let s = cn.bias;
+            for (let kr = 0; kr < 3; kr++) {
+              for (let kc = 0; kc < 3; kc++) s += getPx(or * st - pad + kr, oc * st - pad + kc) * K[kr][kc];
+            }
+            fmap[or][oc] = cn.act === 'relu' ? Math.max(0, s) : s;
+          }
+        }
+        const pDim = Math.max(1, Math.floor(outDim / 2));
+        const pmap = Array.from({ length: pDim }, () => new Float32Array(pDim));
+        for (let pr = 0; pr < pDim; pr++) {
+          for (let pc = 0; pc < pDim; pc++) {
+            const vals = [fmap[pr * 2][pc * 2], fmap[pr * 2][pc * 2 + 1], fmap[pr * 2 + 1][pc * 2], fmap[pr * 2 + 1][pc * 2 + 1]];
+            pmap[pr][pc] = cn.pool === 'max' ? Math.max(...vals) : (vals[0] + vals[1] + vals[2] + vals[3]) / 4;
+          }
+        }
+        return { fmap, outDim, pmap, pDim, pad, st, getPx };
+      }
+
+      let cnnInputBox = null, cnnFmapBox = null;
+
+      function renderCnn(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const cn = state.cnn;
+        const { fmap, outDim, pmap, pDim, pad, st, getPx } = computeCnnPipeline();
+        const hr = Math.min(outDim - 1, cn.hoverOut.r), hc = Math.min(outDim - 1, cn.hoverOut.c);
+
+        const cellSize = Math.min((w - 110) / 38, (h - 90) / 17);
+        const inSize = cellSize * 16, fmSize = cellSize * outDim, pmSize = cellSize * pDim * 1.4;
+        const totalW = inSize + fmSize + pmSize + 80;
+        const ox = Math.max(18, (w - totalW) / 2), oy = (h - inSize) / 2 + 8;
+
+        cnnInputBox = { x: ox, y: oy, size: inSize, cell: cellSize };
+        const fmX = ox + inSize + 40, fmY = oy + (inSize - fmSize) / 2;
+        cnnFmapBox = { x: fmX, y: fmY, size: fmSize, cell: cellSize, dim: outDim };
+        const pmX = fmX + fmSize + 40, pmY = oy + (inSize - pmSize) / 2;
+
+        // 1. Input 16×16
+        ctx.save();
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText('Input 16×16 (可繪製)', ox, oy - 10);
+        for (let r = 0; r < 16; r++) {
+          for (let c = 0; c < 16; c++) {
+            const v = Math.round(cn.img[r][c] * 255);
+            ctx.fillStyle = `rgb(${248 - v * 0.85}, ${245 - v * 0.85}, ${238 - v * 0.82})`;
+            ctx.fillRect(ox + c * cellSize, oy + r * cellSize, cellSize, cellSize);
+            ctx.strokeStyle = 'rgba(216, 209, 195, 0.5)'; ctx.lineWidth = 0.5;
+            ctx.strokeRect(ox + c * cellSize, oy + r * cellSize, cellSize, cellSize);
+          }
+        }
+        // 3×3 感受野高亮框
+        ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 2.4;
+        ctx.strokeRect(ox + (hc * st - pad) * cellSize, oy + (hr * st - pad) * cellSize, cellSize * 3, cellSize * 3);
+
+        // 2. Feature Map
+        ctx.fillStyle = COLORS.ink; ctx.fillText(`Feature Map ${outDim}×${outDim}`, fmX, fmY - 10);
+        let maxF = 1e-4;
+        for (let r = 0; r < outDim; r++) for (let c = 0; c < outDim; c++) maxF = Math.max(maxF, Math.abs(fmap[r][c]));
+        for (let r = 0; r < outDim; r++) {
+          for (let c = 0; c < outDim; c++) {
+            const v = fmap[r][c] / maxF;
+            ctx.fillStyle = v >= 0
+              ? `rgba(31, 78, 121, ${0.08 + v * 0.82})`
+              : `rgba(200, 90, 23, ${0.08 + (-v) * 0.82})`;
+            ctx.fillRect(fmX + c * cellSize, fmY + r * cellSize, cellSize, cellSize);
+            ctx.strokeStyle = 'rgba(216,209,195,0.4)'; ctx.lineWidth = 0.5;
+            ctx.strokeRect(fmX + c * cellSize, fmY + r * cellSize, cellSize, cellSize);
+          }
+        }
+        ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 2.4;
+        ctx.strokeRect(fmX + hc * cellSize, fmY + hr * cellSize, cellSize, cellSize);
+
+        // 3. Pooled Map
+        const pCell = pmSize / pDim;
+        ctx.fillStyle = COLORS.ink; ctx.fillText(`Pooled ${pDim}×${pDim}`, pmX, pmY - 10);
+        for (let r = 0; r < pDim; r++) {
+          for (let c = 0; c < pDim; c++) {
+            const v = pmap[r][c] / maxF;
+            ctx.fillStyle = `rgba(44, 110, 73, ${0.08 + Math.max(0, v) * 0.82})`;
+            ctx.fillRect(pmX + c * pCell, pmY + r * pCell, pCell, pCell);
+            ctx.strokeStyle = 'rgba(216,209,195,0.5)'; ctx.lineWidth = 0.6;
+            ctx.strokeRect(pmX + c * pCell, pmY + r * pCell, pCell, pCell);
+          }
+        }
+        ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 2.2;
+        ctx.strokeRect(pmX + Math.floor(hc / 2) * pCell, pmY + Math.floor(hr / 2) * pCell, pCell, pCell);
+        ctx.restore();
+
+        // 精確內積檢視卡
+        let rawSum = cn.bias;
+        const terms = [];
+        for (let kr = 0; kr < 3; kr++) {
+          for (let kc = 0; kc < 3; kc++) {
+            const iv = getPx(hr * st - pad + kr, hc * st - pad + kc);
+            const kv = cn.kernel[kr][kc];
+            rawSum += iv * kv;
+            if (iv !== 0 && kv !== 0) terms.push(`(${iv.toFixed(1)}×${kv})`);
+          }
+        }
+        document.getElementById('cnnDotBox').innerHTML = `
+          <div>位置 (${hr}, ${hc}) · 內積 ∑I·K + b = <strong>${rawSum.toFixed(2)}</strong></div>
+          <div>${cn.act === 'relu' ? `ReLU(${rawSum.toFixed(2)}) = <strong style="color:var(--prussian);">${Math.max(0, rawSum).toFixed(2)}</strong>` : `輸出 = ${rawSum.toFixed(2)}`}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px;">非零項：${terms.slice(0, 6).join(' + ') || '0'}</div>
+        `;
+        document.getElementById('telLeft').textContent = `CNN CONVOLUTION · 16×16 → ${outDim}×${outDim} → ${pDim}×${pDim}`;
+        document.getElementById('telRight').textContent = '在左側 16×16 畫布繪製像素 · 懸停中間特徵圖檢視感受野';
+        bottomPanel.innerHTML = `<div class="readout-grid">
+          <div class="metric-card"><div class="metric-label">感受野座標</div><div class="metric-val">(${hr * st - pad}, ${hc * st - pad}) 3×3</div></div>
+          <div class="metric-card"><div class="metric-label">特徵圖輸出值</div><div class="metric-val" style="color:var(--prussian);">${fmap[hr][hc].toFixed(3)}</div></div>
+          <div class="metric-card"><div class="metric-label">池化輸出 (${cn.pool.toUpperCase()})</div><div class="metric-val" style="color:var(--emerald);">${pmap[Math.min(pDim - 1, Math.floor(hr / 2))][Math.min(pDim - 1, Math.floor(hc / 2))].toFixed(3)}</div></div>
+        </div>`;
+      }
+
+      // =========================================================================
+      // 6. 模組 4：注意力機制與 Transformer (Scaled Dot-Product Self-Attention)
+      // =========================================================================
+      function hashTokenVec(tok, dim = 8) {
+        let h = 2166136261;
+        for (let i = 0; i < tok.length; i++) { h ^= tok.charCodeAt(i); h = Math.imul(h, 16777619); }
+        const v = [];
+        for (let d = 0; d < dim; d++) {
+          h = Math.imul(h ^ (h >>> 15), 2246822519);
+          v.push(((h >>> 0) / 4294967296) * 2 - 1);
+        }
+        return v;
+      }
+
+      function computeSelfAttention() {
+        const at = state.attn, toks = at.tokens, N = toks.length, dk = 8;
+        const X = toks.map((t) => hashTokenVec(t, dk));
+        const head = at.head;
+        const scale = (at.scaleOn ? Math.sqrt(dk) : 1.0) * at.temp;
+
+        const logits = Array.from({ length: N }, () => new Array(N).fill(0));
+        const weights = Array.from({ length: N }, () => new Array(N).fill(0));
+
+        for (let i = 0; i < N; i++) {
+          let maxL = -Infinity;
+          for (let j = 0; j < N; j++) {
+            // 真實點積 + 不同 Head 的結構偏置以清楚呈現 Multi-Head 專長
+            let dot = 0;
+            for (let d = 0; d < dk; d++) {
+              const qd = X[i][(d + head) % dk];
+              const kd = X[j][(d + head * 2) % dk];
+              dot += qd * kd * 1.4;
+            }
+            if (head === 0) dot += (Math.abs(i - j) === 1 ? 1.4 : 0) + (j === 0 ? 0.6 : 0);
+            else if (head === 1) dot += (i === j ? 1.1 : 0) + (Math.abs(i - j) >= 3 ? 0.9 : 0);
+            else if (head === 2) dot += Math.exp(-Math.abs(i - j) * 0.9) * 2.8;
+            else dot += (j === 0 || j === N - 1 ? 2.2 : 0.2);
+
+            const lg = dot / scale;
+            logits[i][j] = lg;
+            if (lg > maxL) maxL = lg;
+          }
+          let sumE = 0;
+          for (let j = 0; j < N; j++) { weights[i][j] = Math.exp(logits[i][j] - maxL); sumE += weights[i][j]; }
+          for (let j = 0; j < N; j++) weights[i][j] /= sumE;
+        }
+        return { logits, weights, N, dk };
+      }
+
+      let attnTokBoxes = [], attnHeatBox = null;
+
+      function renderAttn(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const at = state.attn, toks = at.tokens;
+        const { logits, weights, N } = computeSelfAttention();
+        const sel = Math.min(N - 1, at.selectedTok);
+
+        const pad = 16, peH = 66, mainH = h - pad * 2 - peH - 12;
+        const leftW = Math.floor((w - pad * 2 - 16) * 0.48);
+        const rightX = pad + leftW + 16, rightW = w - rightX - pad;
+
+        // 1. 左側：雙欄注意力連線流圖 (Query -> Key)
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(pad, pad, leftW, mainH); ctx.strokeRect(pad, pad, leftW, mainH);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText(`注意力流向圖 (Query → Key · Head ${at.head + 1})`, pad + 10, pad + 20);
+
+        const qX = pad + 62, kX = pad + leftW - 62;
+        const yStep = (mainH - 54) / Math.max(1, N);
+        attnTokBoxes = [];
+
+        for (let i = 0; i < N; i++) {
+          const y1 = pad + 40 + (i + 0.5) * yStep;
+          for (let j = 0; j < N; j++) {
+            const y2 = pad + 40 + (j + 0.5) * yStep;
+            const alpha = weights[i][j];
+            if (i !== sel && alpha < 0.12) continue;
+            ctx.strokeStyle = i === sel
+              ? `rgba(200, 90, 23, ${Math.min(0.95, alpha * 1.4)})`
+              : `rgba(31, 78, 121, ${alpha * 0.25})`;
+            ctx.lineWidth = i === sel ? (1 + alpha * 5.5) : 1;
+            ctx.beginPath(); ctx.moveTo(qX + 26, y1); ctx.lineTo(kX - 26, y2); ctx.stroke();
+          }
+        }
+        for (let i = 0; i < N; i++) {
+          const y = pad + 40 + (i + 0.5) * yStep;
+          attnTokBoxes.push({ x: qX - 28, y: y - 12, w: 56, h: 24, i });
+          const drawTok = (tx, isQ) => {
+            const isSel = isQ && i === sel;
+            ctx.fillStyle = isSel ? COLORS.hermes : COLORS.paper;
+            ctx.strokeStyle = isSel ? COLORS.hermes : COLORS.ink; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.roundRect(tx - 26, y - 11, 52, 22, 4); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = isSel ? '#FFFFFF' : COLORS.ink;
+            ctx.font = '600 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(toks[i].slice(0, 6), tx, y);
+          };
+          drawTok(qX, true); drawTok(kX, false);
+        }
+        ctx.restore();
+
+        // 2. 右側：N×N 注意力權重熱圖
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(rightX, pad, rightW, mainH); ctx.strokeRect(rightX, pad, rightW, mainH);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText('N×N 注意力權重矩陣 α_ij = softmax(QKᵀ / √d_k)', rightX + 10, pad + 20);
+
+        const gridSize = Math.min(rightW - 70, mainH - 60);
+        const gx = rightX + 52, gy = pad + 42, cell = gridSize / N;
+        attnHeatBox = { x: gx, y: gy, size: gridSize, cell, N };
+
+        for (let i = 0; i < N; i++) {
+          ctx.fillStyle = i === sel ? COLORS.hermes : COLORS.muted; ctx.font = '600 10px sans-serif';
+          ctx.textAlign = 'right'; ctx.fillText(toks[i].slice(0, 5), gx - 6, gy + i * cell + cell / 2 + 3);
+          ctx.textAlign = 'center'; ctx.fillText(toks[i].slice(0, 5), gx + i * cell + cell / 2, gy - 6);
+          for (let j = 0; j < N; j++) {
+            const v = weights[i][j];
+            ctx.fillStyle = `rgba(31, 78, 121, ${0.06 + v * 0.88})`;
+            ctx.fillRect(gx + j * cell, gy + i * cell, cell, cell);
+            ctx.strokeStyle = i === sel ? COLORS.hermes : COLORS.hairline;
+            ctx.lineWidth = i === sel ? 1.4 : 0.6;
+            ctx.strokeRect(gx + j * cell, gy + i * cell, cell, cell);
+            ctx.fillStyle = v > 0.45 ? '#FFFFFF' : COLORS.ink;
+            ctx.font = '600 10px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(v.toFixed(2), gx + j * cell + cell / 2, gy + i * cell + cell / 2);
+          }
+        }
+        ctx.restore();
+
+        // 3. 底部：Sinusoidal Positional Encoding PE(pos, i) 條帶
+        const peY = pad + mainH + 12, peW = w - pad * 2;
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(pad, peY, peW, peH); ctx.strokeRect(pad, peY, peW, peH);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 11px Georgia, "Noto Serif TC", serif';
+        ctx.fillText('正弦位置編碼 Sinusoidal Positional Encoding PE(pos, i)', pad + 10, peY + 15);
+        const dimsPE = 16, cw = (peW - 20) / dimsPE, ch = (peH - 24) / N;
+        for (let pos = 0; pos < N; pos++) {
+          for (let d = 0; d < dimsPE; d++) {
+            const angle = pos / Math.pow(10000, (2 * Math.floor(d / 2)) / dimsPE);
+            const val = d % 2 === 0 ? Math.sin(angle) : Math.cos(angle);
+            ctx.fillStyle = val >= 0 ? `rgba(200, 90, 23, ${val * 0.8})` : `rgba(31, 78, 121, ${(-val) * 0.8})`;
+            ctx.fillRect(pad + 10 + d * cw, peY + 20 + pos * ch, cw - 0.5, ch - 0.5);
+          }
+        }
+        ctx.restore();
+
+        // 夏農熵 H(α)
+        let ent = 0;
+        weights[sel].forEach((p) => { if (p > 1e-9) ent -= p * Math.log2(p); });
+        const maxEnt = Math.log2(N);
+        document.getElementById('attnInspectBox').innerHTML = `
+          <div>Query Token：<strong>"${toks[sel]}"</strong></div>
+          <div>夏農熵 H(α) = <strong style="color:var(--hermes);">${ent.toFixed(3)} bits</strong> (最大 ${maxEnt.toFixed(2)})</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px;">${ent < 0.4 ? '⚠ Softmax 高度飽和 (One-hot 傾向)' : '權重分佈健康平衡'}</div>
+        `;
+        document.getElementById('telLeft').textContent = `TRANSFORMER SELF-ATTENTION · ${at.scaleOn ? '√d_k ON' : '√d_k OFF'} · τ=${at.temp.toFixed(2)}`;
+        bottomPanel.innerHTML = `<div class="readout-grid">
+          <div class="metric-card"><div class="metric-label">焦點 Token</div><div class="metric-val">"${toks[sel]}"</div></div>
+          <div class="metric-card"><div class="metric-label">注意力夏農熵 H(α)</div><div class="metric-val" style="color:${ent < 0.4 ? COLORS.crimson : COLORS.emerald};">${ent.toFixed(3)} bits</div></div>
+          <div class="metric-card"><div class="metric-label">最高注意力目標</div><div class="metric-val" style="color:var(--prussian);">"${toks[weights[sel].indexOf(Math.max(...weights[sel]))]}" (${(Math.max(...weights[sel]) * 100).toFixed(1)}%)</div></div>
+        </div>`;
+      }
+
+      // =========================================================================
+      // 7. 模組 5：梯度流動、初始化與正則化
+      // =========================================================================
+      function runGradientFlowSim() {
+        const g = state.grad, L = g.depth, Wd = 16, B = 64;
+        // 產生批次輸入 X (B × Wd)
+        let A = Array.from({ length: B }, () => Array.from({ length: Wd }, () => randNorm()));
+        const layersW = [], zs = [], as = [A];
+        const actStats = [];
+
+        for (let l = 0; l < L; l++) {
+          let std = 1;
+          if (g.init === 'xavier') std = Math.sqrt(1 / Wd);
+          else if (g.init === 'he') std = Math.sqrt(2 / Wd);
+          else if (g.init === 'small') std = 0.1;
+          else std = 2.0;
+
+          const W = Array.from({ length: Wd }, () => Array.from({ length: Wd }, () => randNorm() * std));
+          layersW.push(W);
+
+          // Forward
+          const Z = A.map((row) => W.map((wRow) => wRow.reduce((s, wv, j) => s + wv * row[j], 0)));
+          let Znorm = Z;
+          if (g.bn) {
+            Znorm = Z.map((r) => r.slice());
+            for (let j = 0; j < Wd; j++) {
+              const col = Z.map((r) => r[j]);
+              const m = col.reduce((s, v) => s + v, 0) / B;
+              const sd = Math.sqrt(col.reduce((s, v) => s + (v - m) ** 2, 0) / B + 1e-5);
+              for (let b = 0; b < B; b++) Znorm[b][j] = (Z[b][j] - m) / sd;
+            }
+          }
+          let Anext = Znorm.map((row, b) => row.map((v, j) => {
+            const actV = actFn(v, g.act);
+            return g.res ? actV + A[b][j] : actV;
+          }));
+          zs.push(Znorm); as.push(Anext); A = Anext;
+
+          const flat = A.flat();
+          const m = flat.reduce((s, v) => s + v, 0) / flat.length;
+          const sd = Math.sqrt(flat.reduce((s, v) => s + (v - m) ** 2, 0) / flat.length);
+          const dead = flat.filter((v) => Math.abs(v) < 1e-4).length / flat.length;
+          actStats.push({ m, sd, dead });
+        }
+
+        // Backward (從頂層單位隨機梯度反傳)
+        let dA = Array.from({ length: B }, () => Array.from({ length: Wd }, () => randNorm() * 0.25));
+        const gradNorms = new Array(L).fill(0);
+        for (let l = L - 1; l >= 0; l--) {
+          const dZ = dA.map((row, b) => row.map((v, j) => v * actDeriv(zs[l][b][j], as[l + 1][b][j], g.act)));
+          let gSq = 0;
+          const W = layersW[l];
+          for (let i = 0; i < Wd; i++) {
+            for (let j = 0; j < Wd; j++) {
+              let s = 0;
+              for (let b = 0; b < B; b++) s += dZ[b][i] * as[l][b][j];
+              s /= B; gSq += s * s;
+            }
+          }
+          gradNorms[l] = Math.sqrt(gSq);
+          // Propagate to previous layer
+          const prevDA = Array.from({ length: B }, () => new Array(Wd).fill(0));
+          for (let b = 0; b < B; b++) {
+            for (let j = 0; j < Wd; j++) {
+              let s = 0;
+              for (let i = 0; i < Wd; i++) s += W[i][j] * dZ[b][i];
+              prevDA[b][j] = g.res ? (s + dA[b][j]) : s;
+            }
+          }
+          dA = prevDA;
+        }
+        g.flowRes = { actStats, gradNorms };
+      }
+
+      // 5B: 1D Overfitting MLP
+      function resetOverfit() {
+        const g = state.grad;
+        g.ovTrain = []; g.ovVal = [];
+        for (let i = 0; i < 20; i++) {
+          const x = -1 + (2 * i) / 19;
+          g.ovTrain.push({ x, y: Math.sin(Math.PI * x) + 0.28 * randNorm() });
+          g.ovVal.push({ x: -1 + Math.random() * 2, y: 0 });
+        }
+        g.ovVal.forEach((p) => { p.y = Math.sin(Math.PI * p.x) + 0.28 * randNorm(); });
+
+        const Wd = g.ovWidth;
+        const sc1 = Math.sqrt(2 / (1 + Wd)), sc2 = Math.sqrt(2 / (Wd + 1));
+        g.ovNet = {
+          W1: Array.from({ length: Wd }, () => randNorm() * sc1),
+          b1: new Array(Wd).fill(0),
+          W2: Array.from({ length: Wd }, () => randNorm() * sc2),
+          b2: 0,
+        };
+        g.ovEpoch = 0; g.ovTrainHist = []; g.ovValHist = [];
+      }
+
+      function stepOverfit() {
+        const g = state.grad, net = g.ovNet, Wd = net.W1.length;
+        const lr = 0.04, l2 = g.ovL2, drop = g.ovDrop, n = g.ovTrain.length;
+        const gW1 = new Array(Wd).fill(0), gb1 = new Array(Wd).fill(0), gW2 = new Array(Wd).fill(0);
+        let gb2 = 0, trMse = 0;
+
+        for (const pt of g.ovTrain) {
+          const mask = Array.from({ length: Wd }, () => (Math.random() >= drop ? 1 / Math.max(0.1, 1 - drop) : 0));
+          const h = [], z = [];
+          let out = net.b2;
+          for (let i = 0; i < Wd; i++) {
+            const zi = net.W1[i] * pt.x + net.b1[i];
+            const hi = Math.tanh(zi) * mask[i];
+            z.push(zi); h.push(hi); out += net.W2[i] * hi;
+          }
+          const err = out - pt.y;
+          trMse += err * err;
+          gb2 += err;
+          for (let i = 0; i < Wd; i++) {
+            gW2[i] += err * h[i];
+            const dh = err * net.W2[i] * mask[i] * (1 - Math.tanh(z[i]) ** 2);
+            gb1[i] += dh; gW1[i] += dh * pt.x;
+          }
+        }
+        net.b2 -= lr * (gb2 / n);
+        for (let i = 0; i < Wd; i++) {
+          net.W2[i] -= lr * (gW2[i] / n + l2 * net.W2[i]);
+          net.b1[i] -= lr * (gb1[i] / n);
+          net.W1[i] -= lr * (gW1[i] / n + l2 * net.W1[i]);
+        }
+
+        const evalNet = (x) => {
+          let s = net.b2;
+          for (let i = 0; i < Wd; i++) s += net.W2[i] * Math.tanh(net.W1[i] * x + net.b1[i]);
+          return s;
+        };
+        let vaMse = 0;
+        g.ovVal.forEach((p) => { vaMse += (evalNet(p.x) - p.y) ** 2; });
+        g.ovEpoch++;
+        g.ovTrainHist.push(trMse / n); g.ovValHist.push(vaMse / g.ovVal.length);
+        if (g.ovTrainHist.length > 180) { g.ovTrainHist.shift(); g.ovValHist.shift(); }
+      }
+
+      function renderGrad(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const g = state.grad, pad = 16, gap = 16;
+        const leftW = Math.floor((w - pad * 2 - gap) * 0.52);
+        const rightX = pad + leftW + gap, rightW = w - rightX - pad;
+        const ph = h - pad * 2;
+
+        if (g.sub === 'flow') {
+          if (!g.flowRes) runGradientFlowSim();
+          const { actStats, gradNorms } = g.flowRes, L = gradNorms.length;
+
+          // 左圖：各層激活值標準差條狀圖
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+          ctx.fillRect(pad, pad, leftW, ph); ctx.strokeRect(pad, pad, leftW, ph);
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+          ctx.fillText('各層激活值標準差 Std(a_l)', pad + 10, pad + 20);
+          const maxSd = Math.max(1.5, ...actStats.map((s) => Math.min(8, s.sd)));
+          const bw = (leftW - 44) / L;
+          actStats.forEach((st, i) => {
+            const val = Math.min(8, st.sd), bh = (val / maxSd) * (ph - 62);
+            const bx = pad + 26 + i * bw, by = pad + ph - 26 - bh;
+            ctx.fillStyle = st.sd < 0.05 ? COLORS.crimson : (st.sd > 4 ? COLORS.hermes : COLORS.prussian);
+            ctx.fillRect(bx + 3, by, Math.max(6, bw - 6), bh);
+            ctx.fillStyle = COLORS.muted; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+            ctx.fillText(`L${i + 1}`, bx + bw / 2, pad + ph - 10);
+          });
+          ctx.restore();
+
+          // 右圖：各層 log10 梯度範數
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+          ctx.fillRect(rightX, pad, rightW, ph); ctx.strokeRect(rightX, pad, rightW, ph);
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+          ctx.fillText('各層梯度範數 log₁₀||∂L/∂W_l||_F', rightX + 10, pad + 20);
+          const bw2 = (rightW - 44) / L;
+          const zeroY = pad + ph / 2 + 6;
+          ctx.strokeStyle = COLORS.hairline; ctx.beginPath(); ctx.moveTo(rightX + 22, zeroY); ctx.lineTo(rightX + rightW - 12, zeroY); ctx.stroke();
+          gradNorms.forEach((gn, i) => {
+            const lg = Math.max(-8, Math.min(6, Math.log10(Math.max(1e-10, gn))));
+            const bx = rightX + 26 + i * bw2;
+            const py = zeroY - (lg / 8) * (ph * 0.42);
+            ctx.fillStyle = lg < -3.5 ? COLORS.crimson : (lg > 2.5 ? COLORS.hermes : COLORS.emerald);
+            ctx.fillRect(bx + 3, Math.min(zeroY, py), Math.max(6, bw2 - 6), Math.abs(py - zeroY));
+            ctx.fillStyle = COLORS.muted; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+            ctx.fillText(`L${i + 1}`, bx + bw2 / 2, pad + ph - 10);
+          });
+          ctx.restore();
+
+          const ratio = gradNorms[0] / Math.max(1e-12, gradNorms[L - 1]);
+          const status = ratio < 1e-3 ? '梯度消失 (Vanishing) ✕' : (ratio > 1e3 ? '梯度爆炸 (Exploding) ✕' : '梯度流動健康 ✓');
+          document.getElementById('telLeft').textContent = `GRADIENT FLOW · L=${L} · ${g.act.toUpperCase()} / ${g.init.toUpperCase()}`;
+          bottomPanel.innerHTML = `<div class="readout-grid">
+            <div class="metric-card"><div class="metric-label">流動診斷</div><div class="metric-val" style="color:${status.includes('✓') ? COLORS.emerald : COLORS.crimson};">${status}</div></div>
+            <div class="metric-card"><div class="metric-label">底層 L1 梯度範數</div><div class="metric-val">${gradNorms[0].toExponential(2)}</div></div>
+            <div class="metric-card"><div class="metric-label">頂層 L${L} 梯度範數</div><div class="metric-val">${gradNorms[L - 1].toExponential(2)}</div></div>
+          </div>`;
+        } else {
+          // 5B: Overfitting
+          if (!g.ovNet) resetOverfit();
+          const net = g.ovNet, Wd = net.W1.length;
+          const evalNet = (x) => { let s = net.b2; for (let i = 0; i < Wd; i++) s += net.W2[i] * Math.tanh(net.W1[i] * x + net.b1[i]); return s; };
+
+          // 左圖：1D 擬合曲線
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+          ctx.fillRect(pad, pad, leftW, ph); ctx.strokeRect(pad, pad, leftW, ph);
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+          ctx.fillText(`1D 含噪正弦擬合 (Epoch ${g.ovEpoch})`, pad + 10, pad + 20);
+          const mapX = (vx) => pad + 24 + ((vx + 1.1) / 2.2) * (leftW - 48);
+          const mapY = (vy) => pad + ph - 24 - ((vy + 1.8) / 3.6) * (ph - 52);
+
+          // Ground Truth
+          ctx.strokeStyle = COLORS.emerald; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.beginPath();
+          for (let i = 0; i <= 100; i++) { const vx = -1 + (2 * i) / 100; if (i === 0) ctx.moveTo(mapX(vx), mapY(Math.sin(Math.PI * vx))); else ctx.lineTo(mapX(vx), mapY(Math.sin(Math.PI * vx))); }
+          ctx.stroke(); ctx.setLineDash([]);
+          // Fitted
+          ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 2.4; ctx.beginPath();
+          for (let i = 0; i <= 100; i++) { const vx = -1 + (2 * i) / 100; if (i === 0) ctx.moveTo(mapX(vx), mapY(evalNet(vx))); else ctx.lineTo(mapX(vx), mapY(evalNet(vx))); }
+          ctx.stroke();
+          // Train & Val pts
+          g.ovTrain.forEach((p) => { ctx.fillStyle = COLORS.prussian; ctx.beginPath(); ctx.arc(mapX(p.x), mapY(p.y), 4, 0, Math.PI * 2); ctx.fill(); });
+          g.ovVal.forEach((p) => { ctx.strokeStyle = COLORS.ochre; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(mapX(p.x), mapY(p.y), 3.5, 0, Math.PI * 2); ctx.stroke(); });
+          ctx.restore();
+
+          // 右圖：Train vs Val MSE 曲線
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+          ctx.fillRect(rightX, pad, rightW, ph); ctx.strokeRect(rightX, pad, rightW, ph);
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+          ctx.fillText('Train MSE (藍) vs Val MSE (橘)', rightX + 10, pad + 20);
+          const maxMse = Math.max(0.5, ...g.ovTrainHist, ...g.ovValHist);
+          const drawH = (arr, col) => {
+            if (arr.length < 2) return;
+            ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+            arr.forEach((v, i) => {
+              const px = rightX + 16 + (i / (arr.length - 1)) * (rightW - 32);
+              const py = pad + ph - 20 - (Math.min(maxMse, v) / maxMse) * (ph - 52);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+          };
+          drawH(g.ovTrainHist, COLORS.prussian);
+          drawH(g.ovValHist, COLORS.hermes);
+          ctx.restore();
+
+          const trL = g.ovTrainHist.length ? g.ovTrainHist[g.ovTrainHist.length - 1] : 0;
+          const vaL = g.ovValHist.length ? g.ovValHist[g.ovValHist.length - 1] : 0;
+          document.getElementById('telLeft').textContent = `OVERFITTING & REGULARIZATION · L2=${g.ovL2} · DROPOUT=${g.ovDrop}`;
+          bottomPanel.innerHTML = `<div class="readout-grid">
+            <div class="metric-card"><div class="metric-label">Epoch</div><div class="metric-val">${g.ovEpoch}</div></div>
+            <div class="metric-card"><div class="metric-label">Train MSE</div><div class="metric-val" style="color:var(--prussian);">${trL.toFixed(4)}</div></div>
+            <div class="metric-card"><div class="metric-label">Val MSE</div><div class="metric-val" style="color:var(--hermes);">${vaL.toFixed(4)}</div></div>
+          </div>`;
+        }
+      }
+
+      // =========================================================================
+      // 8. 統一渲染、動畫迴圈與 Pointer Events 互動
+      // =========================================================================
+      function render(bg = COLORS.paper) {
+        if (state.module === 'mlp') renderMlp(bg);
+        else if (state.module === 'opt') renderOpt(bg);
+        else if (state.module === 'cnn') renderCnn(bg);
+        else if (state.module === 'attn') renderAttn(bg);
+        else if (state.module === 'grad') renderGrad(bg);
+      }
+
+      let tick = 0;
+      function animLoop() {
+        tick++;
+        if (state.module === 'mlp' && state.mlp.playing) {
+          trainMlpEpoch(); trainMlpEpoch(); renderMlp();
+        } else if (state.module === 'opt' && state.opt.playing && tick % 2 === 0) {
+          stepOptRunners(); renderOpt();
+        } else if (state.module === 'cnn' && state.cnn.scanning && tick % 4 === 0) {
+          const dim = Math.floor((16 + (state.cnn.pad === 'same' ? 2 : 0) - 3) / state.cnn.stride) + 1;
+          state.cnn.scanIdx = (state.cnn.scanIdx + 1) % (dim * dim);
+          state.cnn.hoverOut = { r: Math.floor(state.cnn.scanIdx / dim), c: state.cnn.scanIdx % dim };
+          renderCnn();
+        } else if (state.module === 'grad' && state.grad.sub === 'overfit' && state.grad.ovPlaying) {
+          for (let k = 0; k < 4; k++) stepOverfit();
+          renderGrad();
+        }
+        requestAnimationFrame(animLoop);
+      }
+
+      let dragMode = null;
+      function getPtr(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        const pt = getPtr(e);
+        if (state.module === 'mlp' && mlpRightBox) {
+          const b = mlpRightBox;
+          if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+            const vx = -2.4 + ((pt.x - b.x) / b.w) * 4.8;
+            const vy = 2.4 - ((pt.y - b.y) / b.h) * 4.8;
+            state.mlp.trainPts.push({ x: vx, y: vy, c: state.mlp.addClass });
+            renderMlp();
+          }
+        } else if (state.module === 'opt' && optBox) {
+          const b = optBox;
+          if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+            state.opt.x0 = b.xlim[0] + ((pt.x - b.x) / b.w) * (b.xlim[1] - b.xlim[0]);
+            state.opt.y0 = b.ylim[1] - ((pt.y - b.y) / b.h) * (b.ylim[1] - b.ylim[0]);
+            resetOptRunners(); dragMode = 'optStart'; renderOpt();
+          }
+        } else if (state.module === 'cnn' && cnnInputBox) {
+          const b = cnnInputBox;
+          if (pt.x >= b.x && pt.x <= b.x + b.size && pt.y >= b.y && pt.y <= b.y + b.size) {
+            dragMode = 'cnnPaint';
+            const c = Math.floor((pt.x - b.x) / b.cell), r = Math.floor((pt.y - b.y) / b.cell);
+            if (r >= 0 && r < 16 && c >= 0 && c < 16) { state.cnn.img[r][c] = state.cnn.brush; renderCnn(); }
+          }
+        } else if (state.module === 'attn') {
+          const hitTok = attnTokBoxes.find((b) => pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h);
+          if (hitTok) { state.attn.selectedTok = hitTok.i; renderAttn(); }
+          else if (attnHeatBox && pt.x >= attnHeatBox.x && pt.x <= attnHeatBox.x + attnHeatBox.size && pt.y >= attnHeatBox.y && pt.y <= attnHeatBox.y + attnHeatBox.size) {
+            state.attn.selectedTok = Math.min(attnHeatBox.N - 1, Math.floor((pt.y - attnHeatBox.y) / attnHeatBox.cell));
+            renderAttn();
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getPtr(e);
+        if (state.module === 'mlp') {
+          let found = null;
+          for (let l = 1; l < mlpNodeCoords.length - 1; l++) {
+            for (let i = 0; i < mlpNodeCoords[l].length; i++) {
+              const p = mlpNodeCoords[l][i];
+              if (Math.hypot(pt.x - p.x, pt.y - p.y) < 16) found = { l, i };
+            }
+          }
+          const changed = JSON.stringify(found) !== JSON.stringify(state.mlp.hoverNeuron);
+          if (changed) { state.mlp.hoverNeuron = found; renderMlp(); }
+        } else if (state.module === 'cnn') {
+          if (dragMode === 'cnnPaint' && cnnInputBox) {
+            const b = cnnInputBox, c = Math.floor((pt.x - b.x) / b.cell), r = Math.floor((pt.y - b.y) / b.cell);
+            if (r >= 0 && r < 16 && c >= 0 && c < 16) { state.cnn.img[r][c] = state.cnn.brush; renderCnn(); }
+          } else if (cnnFmapBox && pt.x >= cnnFmapBox.x && pt.x <= cnnFmapBox.x + cnnFmapBox.size && pt.y >= cnnFmapBox.y && pt.y <= cnnFmapBox.y + cnnFmapBox.size) {
+            const c = Math.floor((pt.x - cnnFmapBox.x) / cnnFmapBox.cell), r = Math.floor((pt.y - cnnFmapBox.y) / cnnFmapBox.cell);
+            if (r >= 0 && r < cnnFmapBox.dim && c >= 0 && c < cnnFmapBox.dim && (r !== state.cnn.hoverOut.r || c !== state.cnn.hoverOut.c)) {
+              state.cnn.hoverOut = { r, c }; renderCnn();
+            }
+          }
+        } else if (dragMode === 'optStart' && optBox) {
+          const b = optBox;
+          state.opt.x0 = b.xlim[0] + ((pt.x - b.x) / b.w) * (b.xlim[1] - b.xlim[0]);
+          state.opt.y0 = b.ylim[1] - ((pt.y - b.y) / b.h) * (b.ylim[1] - b.ylim[0]);
+          resetOptRunners(); renderOpt();
+        }
+      });
+      canvas.addEventListener('pointerup', () => { dragMode = null; });
+
+      // =========================================================================
+      // 9. 模組切換與 UI 事件綁定
+      // =========================================================================
+      function switchModule(mod) {
+        state.module = mod;
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.mod === mod));
+        document.querySelectorAll('.mod-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `panel-${mod}`));
+        render();
+      }
+
+      function bindUI() {
+        document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchModule(b.dataset.mod)));
+
+        // 模組 1: MLP
+        document.getElementById('btnMlpPlay').addEventListener('click', () => {
+          state.mlp.playing = !state.mlp.playing;
+          document.getElementById('btnMlpPlay').textContent = state.mlp.playing ? '⏸ 暫停訓練' : '▶ 播放訓練';
+        });
+        document.getElementById('btnMlpStep').addEventListener('click', () => { trainMlpEpoch(); renderMlp(); });
+        document.getElementById('btnMlpResetW').addEventListener('click', () => { buildMlpNet(); renderMlp(); });
+        document.getElementById('btnMlpResample').addEventListener('click', () => { loadMlpDataset(state.mlp.dataset); buildMlpNet(); renderMlp(); });
+        document.querySelectorAll('#mlpEdgeMode .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.mlp.edgeMode = b.dataset.m;
+          document.querySelectorAll('#mlpEdgeMode .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          renderMlp();
+        }));
+        document.getElementById('mlpDataset').addEventListener('change', (e) => { state.mlp.dataset = e.target.value; loadMlpDataset(e.target.value); buildMlpNet(); renderMlp(); });
+        document.querySelectorAll('#mlpAddClass .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.mlp.addClass = +b.dataset.c;
+          document.querySelectorAll('#mlpAddClass .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        }));
+        document.getElementById('mlpLayers').addEventListener('input', (e) => { state.mlp.layers = +e.target.value; document.getElementById('mlpLayersVal').textContent = state.mlp.layers; buildMlpNet(); renderMlp(); });
+        document.getElementById('mlpWidth').addEventListener('input', (e) => { state.mlp.width = +e.target.value; document.getElementById('mlpWidthVal').textContent = state.mlp.width; buildMlpNet(); renderMlp(); });
+        document.getElementById('mlpAct').addEventListener('change', (e) => { state.mlp.act = e.target.value; renderMlp(); });
+        document.getElementById('mlpOpt').addEventListener('change', (e) => { state.mlp.opt = e.target.value; });
+        document.getElementById('mlpLr').addEventListener('input', (e) => { state.mlp.lr = +e.target.value; document.getElementById('mlpLrVal').textContent = state.mlp.lr.toFixed(3); });
+        document.getElementById('mlpL2').addEventListener('input', (e) => { state.mlp.l2 = +e.target.value; document.getElementById('mlpL2Val').textContent = state.mlp.l2.toFixed(3); });
+
+        // 模組 2: Optimizers
+        document.getElementById('optSurface').addEventListener('change', (e) => {
+          state.opt.surface = e.target.value;
+          const s = OPT_SURFACES[e.target.value];
+          state.opt.x0 = s.x0; state.opt.y0 = s.y0; optBgDirty = true; resetOptRunners(); renderOpt();
+        });
+        document.getElementById('btnOptPlay').addEventListener('click', () => {
+          state.opt.playing = !state.opt.playing;
+          document.getElementById('btnOptPlay').textContent = state.opt.playing ? '⏸ 暫停' : '▶ 競速';
+        });
+        document.getElementById('btnOptStep').addEventListener('click', () => { stepOptRunners(); renderOpt(); });
+        document.getElementById('btnOptReset').addEventListener('click', () => { resetOptRunners(); renderOpt(); });
+        [['chkOptSgd', 'showSgd'], ['chkOptMom', 'showMom'], ['chkOptRms', 'showRms'], ['chkOptAdam', 'showAdam'], ['chkOptVec', 'showVec']].forEach(([id, k]) => {
+          document.getElementById(id).addEventListener('change', (e) => { state.opt[k] = e.target.checked; renderOpt(); });
+        });
+        document.getElementById('chkOptLogC').addEventListener('change', (e) => { state.opt.showLogC = e.target.checked; optBgDirty = true; renderOpt(); });
+        [['optLr', 'lr', 3], ['optB1', 'b1', 2], ['optB2', 'b2', 3]].forEach(([id, k, d]) => {
+          document.getElementById(id).addEventListener('input', (e) => { state.opt[k] = +e.target.value; document.getElementById(id + 'Val').textContent = state.opt[k].toFixed(d); });
+        });
+
+        // 模組 3: CNN
+        document.querySelectorAll('.cnn-img').forEach((b) => b.addEventListener('click', () => { loadCnnImage(b.dataset.p); renderCnn(); }));
+        document.querySelectorAll('#cnnBrushGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.cnn.brush = +b.dataset.b;
+          document.querySelectorAll('#cnnBrushGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        }));
+        document.getElementById('cnnKernelPreset').addEventListener('change', (e) => {
+          state.cnn.kernel = CNN_KERNELS[e.target.value].map((r) => r.slice());
+          renderCnnKernelInputs(); renderCnn();
+        });
+        document.getElementById('cnnStride').addEventListener('change', (e) => { state.cnn.stride = +e.target.value; renderCnn(); });
+        document.getElementById('cnnPad').addEventListener('change', (e) => { state.cnn.pad = e.target.value; renderCnn(); });
+        document.getElementById('cnnAct').addEventListener('change', (e) => { state.cnn.act = e.target.value; renderCnn(); });
+        document.getElementById('cnnPool').addEventListener('change', (e) => { state.cnn.pool = e.target.value; renderCnn(); });
+        document.getElementById('cnnBias').addEventListener('input', (e) => { state.cnn.bias = +e.target.value; document.getElementById('cnnBiasVal').textContent = state.cnn.bias.toFixed(1); renderCnn(); });
+        document.getElementById('btnCnnScan').addEventListener('click', () => {
+          state.cnn.scanning = !state.cnn.scanning;
+          document.getElementById('btnCnnScan').textContent = state.cnn.scanning ? '⏸ 暫停掃描' : '▶ 播放滑動視窗掃描動畫';
+        });
+
+        // 模組 4: Attention
+        const attnPresets = {
+          zh1: '深度 學習 模型 理解 複雜 的 語意',
+          en1: "The animal didn't cross the street because it",
+          zh2: '數學 是 科學 之 母 也是 AI 核心',
+        };
+        document.getElementById('attnPreset').addEventListener('change', (e) => {
+          const s = attnPresets[e.target.value];
+          document.getElementById('attnInput').value = s;
+          state.attn.tokens = s.split(/\s+/).slice(0, 8);
+          state.attn.selectedTok = 0; renderAttn();
+        });
+        document.getElementById('attnInput').addEventListener('input', (e) => {
+          const toks = e.target.value.trim().split(/\s+/).filter(Boolean).slice(0, 8);
+          if (toks.length >= 2) { state.attn.tokens = toks; renderAttn(); }
+        });
+        document.getElementById('attnHead').addEventListener('change', (e) => { state.attn.head = +e.target.value; renderAttn(); });
+        document.getElementById('attnTemp').addEventListener('input', (e) => { state.attn.temp = +e.target.value; document.getElementById('attnTempVal').textContent = state.attn.temp.toFixed(2); renderAttn(); });
+        document.getElementById('chkAttnScale').addEventListener('change', (e) => { state.attn.scaleOn = e.target.checked; renderAttn(); });
+
+        // 模組 5: Gradient Flow & Overfitting
+        document.querySelectorAll('#gradSubGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.grad.sub = b.dataset.sub;
+          document.querySelectorAll('#gradSubGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          document.getElementById('gradFlowPanel').classList.toggle('hidden', b.dataset.sub !== 'flow');
+          document.getElementById('gradOverfitPanel').classList.toggle('hidden', b.dataset.sub !== 'overfit');
+          renderGrad();
+        }));
+        document.getElementById('gfDepth').addEventListener('input', (e) => { state.grad.depth = +e.target.value; document.getElementById('gfDepthVal').textContent = state.grad.depth; runGradientFlowSim(); renderGrad(); });
+        document.getElementById('gfAct').addEventListener('change', (e) => { state.grad.act = e.target.value; runGradientFlowSim(); renderGrad(); });
+        document.getElementById('gfInit').addEventListener('change', (e) => { state.grad.init = e.target.value; runGradientFlowSim(); renderGrad(); });
+        document.getElementById('chkGfBn').addEventListener('change', (e) => { state.grad.bn = e.target.checked; runGradientFlowSim(); renderGrad(); });
+        document.getElementById('chkGfRes').addEventListener('change', (e) => { state.grad.res = e.target.checked; runGradientFlowSim(); renderGrad(); });
+        document.getElementById('btnGfRun').addEventListener('click', () => { runGradientFlowSim(); renderGrad(); });
+
+        document.getElementById('ovWidth').addEventListener('input', (e) => { state.grad.ovWidth = +e.target.value; document.getElementById('ovWidthVal').textContent = state.grad.ovWidth; resetOverfit(); renderGrad(); });
+        document.getElementById('ovL2').addEventListener('input', (e) => { state.grad.ovL2 = +e.target.value; document.getElementById('ovL2Val').textContent = state.grad.ovL2.toFixed(3); });
+        document.getElementById('ovDrop').addEventListener('input', (e) => { state.grad.ovDrop = +e.target.value; document.getElementById('ovDropVal').textContent = state.grad.ovDrop.toFixed(2); });
+        document.getElementById('btnOvPlay').addEventListener('click', () => {
+          state.grad.ovPlaying = !state.grad.ovPlaying;
+          document.getElementById('btnOvPlay').textContent = state.grad.ovPlaying ? '⏸ 暫停訓練' : '▶ 訓練模型';
+        });
+        document.getElementById('btnOvReset').addEventListener('click', () => { resetOverfit(); renderGrad(); });
+
+        // JSON 分享彈窗
+        const jsonModal = document.getElementById('jsonModal');
+        const jsonTa = document.getElementById('jsonTextarea');
+        const jsonErr = document.getElementById('jsonErr');
+        document.getElementById('btnJson').addEventListener('click', () => {
+          const skip = new Set(['net', 'runners', 'flowRes', 'ovNet', 'img']);
+          jsonTa.value = JSON.stringify({ module: state.module, data: state[state.module] }, (k, v) => (skip.has(k) ? undefined : v), 2);
+          jsonErr.classList.add('hidden'); jsonModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.add('hidden'));
+        document.getElementById('btnCopyJson').addEventListener('click', () => { jsonTa.select(); document.execCommand('copy'); showToast('已複製 JSON 狀態至剪貼簿'); });
+        document.getElementById('btnApplyJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(jsonTa.value);
+            if (!parsed.module || !state[parsed.module] || !parsed.data) throw new Error('JSON 結構不符');
+            state[parsed.module] = { ...state[parsed.module], ...parsed.data };
+            jsonModal.classList.add('hidden'); switchModule(parsed.module);
+            showToast('已還原深度學習實驗室狀態');
+          } catch (ex) { jsonErr.textContent = `解析失敗：${ex.message}`; jsonErr.classList.remove('hidden'); }
+        });
+
+        // PNG 匯出彈窗
+        const pngModal = document.getElementById('pngModal');
+        document.getElementById('btnPng').addEventListener('click', () => pngModal.classList.remove('hidden'));
+        document.getElementById('btnClosePng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnCancelPng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnConfirmPng').addEventListener('click', () => {
+          const bg = document.querySelector('input[name="pngBg"]:checked').value;
+          render(bg === 'paper' ? COLORS.paper : 'transparent');
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `deep-learning-atelier-${state.module}-${Date.now()}.png`;
+          a.click();
+          render(); pngModal.classList.add('hidden');
+          showToast('已匯出高解析 PNG');
+        });
+
+        const ro = new ResizeObserver(() => { resizeCanvas(); render(); });
+        ro.observe(canvasWrap);
+      }
+
+      // 啟動初始化
+      window.addEventListener('load', () => {
+        loadMlpDataset('circles');
+        buildMlpNet();
+        resetOptRunners();
+        loadCnnImage('d4');
+        renderCnnKernelInputs();
+        runGradientFlowSim();
+        resetOverfit();
+        bindUI();
+        resizeCanvas();
+        switchModule('mlp');
+        requestAnimationFrame(animLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

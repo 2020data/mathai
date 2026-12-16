@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拓撲學實驗室 · Topology Atelier</title>
+  <style>
+    /* =========================================================================
+       典藏學術出版風格設計系統 (Museum-Archive Academic Publishing Theme)
+       零外部依賴：純內嵌 CSS 與經典襯線 / 無襯線 / 等寬字體堆疊
+       ========================================================================= */
+    :root {
+      --paper: #FAF8F5;
+      --panel: #F4F1EA;
+      --card: #FFFFFF;
+      --ink: #1A1A1A;
+      --muted: #5C574F;
+      --hairline: #D8D2C5;
+      --hermes: #D95D39;
+      --hermes-dark: #B54727;
+      --prussian: #2B4C7E;
+      --emerald: #2E6F40;
+      --gold: #B8860B;
+      --crimson: #A62639;
+      --font-serif: Georgia, "Noto Serif TC", "PMingLiU", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--panel); }
+    ::-webkit-scrollbar-thumb { background: #C8C1B4; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9F9789; }
+
+    /* ==================== 頂部出版刊頭與導覽 ==================== */
+    header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--hairline);
+      padding: 10px 20px 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-seal {
+      width: 36px; height: 36px; border-radius: 4px;
+      background: var(--ink); color: var(--paper);
+      font-family: var(--font-serif); font-weight: 700; font-size: 18px;
+      display: flex; align-items: center; justify-content: center; user-select: none;
+    }
+    .brand-title {
+      font-family: var(--font-serif); font-size: 18px; font-weight: 700;
+      letter-spacing: 0.03em; color: var(--ink); line-height: 1.2;
+    }
+    .brand-title .dot { color: var(--hermes); margin: 0 5px; }
+    .brand-title .en { font-weight: 400; font-size: 14px; color: var(--muted); }
+    .brand-sub {
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em;
+      color: var(--muted); margin-top: 2px;
+    }
+
+    .utility-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .nav-tabs {
+      display: flex; align-items: flex-end; gap: 4px; overflow-x: auto;
+      border-top: 1px solid rgba(216, 210, 197, 0.7); padding-top: 2px;
+    }
+    .nav-tab {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      padding: 8px 13px; font-family: var(--font-serif); font-size: 13px; font-weight: 600;
+      color: var(--muted); cursor: pointer; white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active { color: var(--ink); border-bottom-color: var(--hermes); }
+
+    .btn {
+      font-family: var(--font-sans); font-size: 12px; font-weight: 500;
+      padding: 6px 10px; border-radius: 4px; border: 1px solid var(--hairline);
+      background: var(--card); color: var(--ink); cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-accent { background: var(--hermes); border-color: var(--hermes); color: #FFFFFF; }
+    .btn-accent:hover { background: var(--hermes-dark); border-color: var(--hermes-dark); }
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* ==================== 主雙欄工作區 ==================== */
+    main {
+      flex: 1; display: flex; flex-direction: row;
+      width: 100%; max-width: 1920px; margin: 0 auto; overflow: hidden;
+    }
+
+    aside {
+      width: 365px; min-width: 335px; max-width: 390px;
+      background: var(--panel); border-right: 1px solid var(--hairline);
+      display: flex; flex-direction: column; height: calc(100vh - 94px);
+    }
+    .aside-scroll {
+      flex: 1; overflow-y: auto; padding: 13px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .stage {
+      flex: 1; display: flex; flex-direction: column;
+      height: calc(100vh - 94px); background: var(--paper); min-width: 0;
+    }
+
+    .telemetry-bar {
+      padding: 7px 16px; border-bottom: 1px solid var(--hairline); background: var(--card);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--muted);
+    }
+
+    .canvas-container {
+      flex: 1; position: relative; overflow: hidden;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(92, 87, 79, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px; touch-action: none;
+    }
+    #mainCanvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    .theorem-strip {
+      border-top: 1px solid var(--hairline); background: var(--card);
+      padding: 9px 16px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; font-size: 12px;
+    }
+    .theorem-title { font-family: var(--font-serif); font-weight: 700; color: var(--ink); margin-right: 8px; }
+    .theorem-body { color: var(--muted); font-family: var(--font-sans); flex: 1; min-width: 240px; }
+
+    /* 面板卡片與表單元素 */
+    .card {
+      background: var(--card); border: 1px solid var(--hairline);
+      border-radius: 6px; padding: 11px 12px;
+    }
+    .card-title {
+      font-family: var(--font-serif); font-size: 12px; font-weight: 700; color: var(--ink);
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px; }
+    .field-label { color: var(--muted); }
+    .field-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 3px;
+      background: var(--hairline); border-radius: 2px; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: var(--hermes); border: 2px solid var(--paper); cursor: pointer;
+    }
+
+    select, textarea, input[type="text"] {
+      width: 100%; padding: 5px 8px; border: 1px solid var(--hairline); border-radius: 4px;
+      background: #FFFFFF; color: var(--ink); font-family: var(--font-mono); font-size: 12px; outline: none;
+    }
+    select:focus, textarea:focus, input[type="text"]:focus { border-color: var(--hermes); }
+
+    .formula-box {
+      background: var(--paper); border: 1px solid var(--hairline); border-radius: 4px;
+      padding: 7px 9px; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 11px; color: var(--ink); line-height: 1.65; word-break: break-word;
+    }
+
+    .badge {
+      display: inline-block; padding: 2px 6px; border-radius: 3px;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    }
+    .badge-ok { background: rgba(46, 111, 64, 0.14); color: var(--emerald); }
+    .badge-err { background: rgba(166, 38, 57, 0.14); color: var(--crimson); }
+    .badge-info { background: rgba(43, 76, 126, 0.14); color: var(--prussian); }
+    .badge-warn { background: rgba(217, 93, 57, 0.16); color: var(--hermes); }
+
+    /* 有限拓撲子集籌碼網格 */
+    .subset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .subset-chip {
+      padding: 4px 2px; border: 1px solid var(--hairline); border-radius: 4px;
+      background: var(--paper); color: var(--muted); font-family: var(--font-mono);
+      font-size: 10.5px; text-align: center; cursor: pointer; user-select: none;
+      transition: all 0.12s;
+    }
+    .subset-chip.open {
+      background: rgba(43, 76, 126, 0.14); border-color: var(--prussian);
+      color: var(--prussian); font-weight: 700;
+    }
+    .subset-chip.locked { opacity: 0.85; }
+
+    .elem-chip {
+      flex: 1; padding: 5px 0; border: 1px solid var(--hairline); border-radius: 4px;
+      background: var(--paper); font-family: var(--font-mono); font-weight: 700;
+      text-align: center; cursor: pointer; user-select: none;
+    }
+    .elem-chip.in-a { background: var(--hermes); border-color: var(--hermes); color: #FFFFFF; }
+
+    table.inv-table {
+      width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px;
+    }
+    table.inv-table td {
+      border-bottom: 1px solid var(--hairline); padding: 4px 2px;
+    }
+    table.inv-table td:first-child { color: var(--muted); width: 42%; }
+    table.inv-table td:last-child { color: var(--ink); font-weight: 600; text-align: right; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .flex-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+
+    /* 彈窗與吐司 */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(26, 26, 26, 0.38);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--paper); border: 1px solid var(--hairline); border-radius: 8px;
+      width: 100%; max-width: 500px; overflow: hidden;
+      box-shadow: 0 12px 30px rgba(26, 26, 26, 0.2);
+    }
+    .modal-head {
+      padding: 12px 18px; background: var(--card); border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-serif); font-weight: 700; font-size: 15px;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 60;
+      background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 4px;
+      font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    #toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      main { flex-direction: column; overflow: visible; }
+      aside { width: 100%; max-width: none; height: auto; border-right: none; border-bottom: 1px solid var(--hairline); }
+      .stage { height: 700px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 頂部出版刊頭與導覽 ==================== -->
+  <header>
+    <div class="masthead">
+      <div class="brand">
+        <div class="brand-seal">拓</div>
+        <div>
+          <div class="brand-title">
+            拓撲學實驗室<span class="dot">·</span><span class="en">Topology Atelier</span>
+          </div>
+          <div class="brand-sub">點集拓撲 · 曲面分類 · 基本群 · 持續同調 · 紐結理論</div>
+        </div>
+      </div>
+
+      <div class="utility-bar">
+        <button class="btn" id="btnReset">重設</button>
+        <button class="btn" id="btnJson">分享 JSON</button>
+        <button class="btn btn-accent" id="btnPng">匯出 PNG</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="moduleTabs">
+      <button class="nav-tab active" data-mod="surfaces">1. 商空間與曲面分類</button>
+      <button class="nav-tab" data-mod="pointset">2. 點集拓撲與有限空間</button>
+      <button class="nav-tab" data-mod="homotopy">3. 同倫、基本群與捲繞數</button>
+      <button class="nav-tab" data-mod="tda">4. 單純複形與持續同調</button>
+      <button class="nav-tab" data-mod="knots">5. 紐結理論與拓撲不變量</button>
+    </nav>
+  </header>
+
+  <!-- ==================== 主雙欄工作區 ==================== -->
+  <main>
+    <!-- 左欄：參數與不變量檢視面板 -->
+    <aside>
+      <div class="aside-scroll">
+
+        <!-- ==================== 模組 1：商空間與曲面分類 ==================== -->
+        <section id="panel-surfaces" class="mod-panel" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title">
+              <span>緊緻曲面預設 (Quotient Surfaces)</span>
+              <span id="surfOrientBadge" class="badge badge-ok">可定向</span>
+            </div>
+            <select id="surfPreset">
+              <option value="sphere">球面 S² (aa⁻¹)</option>
+              <option value="torus" selected>環面 T² (aba⁻¹b⁻¹)</option>
+              <option value="mobius">莫比烏斯帶 Möbius Strip</option>
+              <option value="klein">克萊因瓶 Klein Bottle (aba⁻¹b)</option>
+              <option value="rp2">實射影平面 ℝP² (abab)</option>
+              <option value="genus2">雙環面 T²#T² (虧格 g=2)</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>黏合變形參數 t ∈ [0, 1]</span></div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">展開多邊形 → 3D 曲面</span><span class="field-val" id="surfTVal">100%</span></div>
+              <input type="range" id="surfT" min="0" max="1" step="0.01" value="1" />
+            </div>
+            <div class="flex-row" style="margin-top:6px;">
+              <button class="btn btn-sm btn-accent" id="btnSurfPlay" style="flex:1;">▶ 播放黏合變形</button>
+              <button class="btn btn-sm" id="btnSurfClearTrail">清除軌跡</button>
+            </div>
+            <div id="surfFlipAlert" class="formula-box hidden" style="margin-top:8px;border-color:var(--crimson);color:var(--crimson);">
+              ⚠ 穿越不可定向黏合邊！局部手性 (Handedness) 已翻轉！
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>拓撲不變量 (Topological Invariants)</span></div>
+            <table class="inv-table" id="surfInvTable"></table>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 2：點集拓撲與有限空間 ==================== -->
+        <section id="panel-pointset" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>有限拓撲預設 X = {a, b, c, d}</span></div>
+            <select id="psPreset">
+              <option value="discrete">離散拓撲 (Discrete · 16 開集)</option>
+              <option value="indiscrete">密着拓撲 (Indiscrete · 2 開集)</option>
+              <option value="sierpinski" selected>謝爾賓斯基變體 (Sierpiński-like)</option>
+              <option value="particular">特定點拓撲 (Particular Point {a})</option>
+              <option value="chain">巢狀 / 鏈拓撲 (Nested Chain)</option>
+              <option value="twocomp">雙塊連通拓撲 (Two-Component)</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>開集族 τ 編輯 (點擊切換)</span>
+              <button class="btn btn-sm btn-accent" id="btnPsClose">自動拓撲閉包</button>
+            </div>
+            <div id="psSubsetGrid" class="subset-grid"></div>
+            <div id="psAxiomsBox" class="formula-box" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>測試子集 A ⊆ X (點選元素)</span></div>
+            <div class="flex-row" id="psElemRow" style="margin-bottom:8px;"></div>
+            <div id="psOpBox" class="formula-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>分離公理與全域性質</span></div>
+            <div id="psSepBox" class="formula-box"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 3：同倫、基本群與捲繞數 ==================== -->
+        <section id="panel-homotopy" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>穿孔平面迴路預設</span></div>
+            <select id="homPreset">
+              <option value="null">可縮迴路 (Null-homotopic)</option>
+              <option value="w1">單繞迴路 (Winding = 1)</option>
+              <option value="w2">雙繞迴路 (Winding = 2)</option>
+              <option value="comm" selected>8字形交換子 a·b·a⁻¹·b⁻¹</option>
+              <option value="eq">同倫等價對 (Homotopic Pair)</option>
+              <option value="neq">非同倫對 (Non-homotopic Obstruction)</option>
+            </select>
+            <div class="grid-2" style="margin-top:8px;">
+              <button class="btn btn-sm" id="btnAddPunc">+ 新增穿孔</button>
+              <button class="btn btn-sm" id="btnRemPunc">− 移除穿孔</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>直線同倫 H(t, s) = (1-s)γ₀ + sγ₁</span>
+              <span id="homStatusBadge" class="badge badge-ok">無障礙</span>
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">同倫參數 s ∈ [0, 1]</span><span class="field-val" id="homSVal">0.00</span></div>
+              <input type="range" id="homS" min="0" max="1" step="0.01" value="0" />
+            </div>
+            <button class="btn btn-sm btn-accent" id="btnHomPlay" style="width:100%;margin-top:4px;">▶ 播放同倫變形</button>
+            <div id="homObsAlert" class="formula-box hidden" style="margin-top:8px;border-color:var(--crimson);color:var(--crimson);"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>捲繞數與基本群詞 (π₁ ≅ Fₖ)</span></div>
+            <div id="homInfoBox" class="formula-box"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 4：單純複形與持續同調 ==================== -->
+        <section id="panel-tda" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>點雲預設 (點擊新增 / 拖曳 / 雙擊刪除)</span></div>
+            <select id="tdaPreset">
+              <option value="circle" selected>圓環 (Circle S¹)</option>
+              <option value="twoCircles">雙圓環 (Two Circles)</option>
+              <option value="fig8">8 字形 (Figure-Eight)</option>
+              <option value="clusters">三簇群聚 (Three Clusters)</option>
+              <option value="random">隨機均勻分佈 (Random Cloud)</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Vietoris–Rips 過濾半徑 ε</span></div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">連線門檻 ε</span><span class="field-val" id="tdaEpsVal">0.85</span></div>
+              <input type="range" id="tdaEps" min="0" max="3.0" step="0.02" value="0.85" />
+            </div>
+            <div class="flex-row" style="margin-top:6px;">
+              <button class="btn btn-sm btn-accent" id="btnTdaPlay" style="flex:1;">▶ 掃描過濾 ε</button>
+              <label class="flex-row" style="font-size:11px;cursor:pointer;"><input type="checkbox" id="chkTdaBalls" checked /><span>ε/2 球</span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>精確 Z₂ 同調群與貝蒂數</span></div>
+            <div id="tdaInfoBox" class="formula-box"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 5：紐結理論與拓撲不變量 ==================== -->
+        <section id="panel-knots" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>經典紐結與鏈環預設</span></div>
+            <select id="knotPreset">
+              <option value="unknot">平凡結 Unknot (0₁)</option>
+              <option value="trefoil" selected>三葉結 Trefoil (3₁)</option>
+              <option value="fig8">八字結 Figure-Eight (4₁)</option>
+              <option value="cinquefoil">五葉結 Cinquefoil (5₁)</option>
+              <option value="hopf">霍普夫鏈環 Hopf Link</option>
+              <option value="torus">環面紐結 Torus Knot T(p, q)</option>
+            </select>
+            <div id="knotPQWrap" class="hidden" style="margin-top:8px;">
+              <div class="grid-2">
+                <div class="field"><div class="field-head"><span class="field-label">經向 p</span><span class="field-val" id="knPVal">3</span></div><input type="range" id="knP" min="2" max="7" step="1" value="3" /></div>
+                <div class="field"><div class="field-head"><span class="field-label">緯向 q</span><span class="field-val" id="knQVal">5</span></div><input type="range" id="knQ" min="2" max="7" step="1" value="5" /></div>
+              </div>
+            </div>
+            <div class="flex-row" style="margin-top:8px;justify-content:space-between;">
+              <label class="flex-row" style="font-size:11.5px;cursor:pointer;"><input type="checkbox" id="chkFox3" /><span>Fox 三色著色性疊層</span></label>
+              <label class="flex-row" style="font-size:11.5px;cursor:pointer;"><input type="checkbox" id="chkKnotSpin" checked /><span>自動旋轉</span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>紐結不變量表 (Knot Invariants)</span></div>
+            <table class="inv-table" id="knotInvTable"></table>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Reidemeister 移動 (R1, R2, R3)</span></div>
+            <div class="formula-box" style="font-size:10.5px;">
+              <strong>R1 (扭轉)</strong>：增加或消除單一自交環<br/>
+              <strong>R2 (覆蓋)</strong>：將一弧完全滑過另一弧<br/>
+              <strong>R3 (滑移)</strong>：將一弧滑過既有交叉點<br/>
+              定理：兩紐結圖等價 ⇔ 可由有限次 R1–R3 互變。
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- 右欄：遙測列、HiDPI 主畫布與底部定理說明卡 -->
+    <section class="stage">
+      <div class="telemetry-bar">
+        <div id="telLeft" style="color:var(--ink);font-weight:600;">QUOTIENT SURFACES · TORUS T² (aba⁻¹b⁻¹)</div>
+        <div id="telRight">左側拖曳粒子穿越黏合邊 · 右側拖曳旋轉 3D 曲面</div>
+      </div>
+
+      <div class="canvas-container" id="canvasWrap">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+
+      <div class="theorem-strip">
+        <span class="theorem-title" id="thmTitle">曲面分類定理</span>
+        <span class="theorem-body" id="thmBody">任何緊緻連通無邊界曲面皆同胚於球面、g 個環面之連通和（可定向），或 k 個實射影平面之連通和（不可定向）。</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== JSON 分享 / 還原彈窗 ==================== -->
+  <div id="jsonModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>分享或還原拓撲實驗室狀態 (JSON)</span>
+        <button class="btn btn-sm" id="btnCloseJson">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted);">複製下方 JSON 即可分享當前設定；或貼上 JSON 並點擊「套用狀態」。</p>
+        <textarea id="jsonTextarea" rows="10"></textarea>
+        <div id="jsonErr" class="mono hidden" style="color:var(--crimson);font-size:11px;"></div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCopyJson">複製 JSON</button>
+          <button class="btn btn-accent" id="btnApplyJson">套用狀態</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PNG 匯出彈窗 ==================== -->
+  <div id="pngModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <span>匯出高解析 PNG</span>
+        <button class="btn btn-sm" id="btnClosePng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="pngBg" value="paper" checked /><span>米白紙底</span>
+          </label>
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="pngBg" value="transparent" /><span>透明背景</span>
+          </label>
+        </div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCancelPng">取消</button>
+          <button class="btn btn-accent" id="btnConfirmPng">立即下載</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /**
+     * 拓撲學實驗室 · Topology Atelier
+     * 零外部依賴 Vanilla JS 單頁應用：五大拓撲學核心視覺化與代數拓撲演算法引擎
+     */
+    (function () {
+      'use strict';
+
+      const COLORS = {
+        paper: '#FAF8F5',
+        panel: '#F4F1EA',
+        card: '#FFFFFF',
+        ink: '#1A1A1A',
+        muted: '#5C574F',
+        hairline: '#D8D2C5',
+        hermes: '#D95D39',
+        prussian: '#2B4C7E',
+        emerald: '#2E6F40',
+        gold: '#B8860B',
+        crimson: '#A62639',
+      };
+
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b) { const t = a % b; a = b; b = t; }
+        return a || 1;
+      }
+
+      // =========================================================================
+      // 1. 全域狀態定義
+      // =========================================================================
+      function createDefaultState() {
+        return {
+          module: 'surfaces',
+          surfaces: {
+            preset: 'torus',
+            t: 1.0, playing: false,
+            u: 0.35, v: 0.42, handedness: 1, flippedAlert: false,
+            trail: [{ u: 0.35, v: 0.42 }],
+            yaw: 0.65, pitch: 0.48, zoom: 1.0,
+          },
+          pointset: {
+            preset: 'sierpinski',
+            openMaskSet: new Set([0, 1, 3, 7, 15]), // 0..15 bitmasks for {a,b,c,d}
+            subA: 3, // {a, b}
+          },
+          homotopy: {
+            preset: 'comm',
+            punctures: [{ x: -0.9, y: 0.0, lbl: 'a' }, { x: 0.9, y: 0.0, lbl: 'b' }],
+            base: { x: 0.0, y: -1.4 },
+            ctrl0: [{ x: -1.8, y: -0.6 }, { x: -1.5, y: 1.1 }, { x: 0.2, y: 0.6 }, { x: 1.6, y: 1.0 }, { x: 1.7, y: -0.7 }],
+            ctrl1: [{ x: -0.8, y: -0.9 }, { x: -0.4, y: -0.2 }, { x: 0.0, y: 0.1 }, { x: 0.4, y: -0.2 }, { x: 0.8, y: -0.9 }],
+            s: 0.0, playing: false,
+          },
+          tda: {
+            preset: 'circle',
+            pts: [],
+            eps: 0.85,
+            showBalls: true,
+            playing: false,
+          },
+          knots: {
+            preset: 'trefoil',
+            p: 3, q: 5,
+            fox3: false,
+            spin: true,
+            yaw: 0.5, pitch: 0.45, zoom: 1.0,
+          },
+        };
+      }
+
+      let state = createDefaultState();
+
+      // =========================================================================
+      // 2. HiDPI 畫布與 3D 投影核心
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function clearCanvas(bg = COLORS.paper) {
+        const w = canvasWrap.clientWidth || 740, h = canvasWrap.clientHeight || 500;
+        if (bg === 'transparent') ctx.clearRect(0, 0, w, h);
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); }
+        return { w, h };
+      }
+
+      function proj3D(x, y, z, cx, cy, sc, yaw, pitch) {
+        const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const x1 = x * cyw - y * syw;
+        const y1 = x * syw + y * cyw;
+        const y2 = y1 * cp - z * sp;
+        const z2 = y1 * sp + z * cp;
+        const persp = 5.5 / Math.max(1.4, 5.5 - y2 * 0.35);
+        return { px: cx + x1 * sc * persp, py: cy - z2 * sc * persp, depth: y2 };
+      }
+
+      function drawArrowHead(x1, y1, x2, y2, col, size = 7) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save(); ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - size * Math.cos(ang - 0.45), y2 - size * Math.sin(ang - 0.45));
+        ctx.lineTo(x2 - size * Math.cos(ang + 0.45), y2 - size * Math.sin(ang + 0.45));
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+
+      // =========================================================================
+      // 3. 模組 1：商空間與曲面分類 (Quotient Spaces & Surfaces)
+      // =========================================================================
+      const SURF_DATA = {
+        sphere: {
+          name: '球面 S²', word: 'aa⁻¹', chi: '2', genus: 'g = 0', orient: true,
+          pi1: '{1} (平凡群)', h0: 'ℤ', h1: '0', h2: 'ℤ',
+          edges: { top: ['a', 1], right: ['a', -1], bottom: ['b', 1], left: ['b', -1] },
+        },
+        torus: {
+          name: '環面 T²', word: 'aba⁻¹b⁻¹', chi: '0', genus: 'g = 1', orient: true,
+          pi1: 'ℤ × ℤ', h0: 'ℤ', h1: 'ℤ²', h2: 'ℤ',
+          edges: { top: ['a', 1], bottom: ['a', 1], left: ['b', 1], right: ['b', 1] },
+        },
+        mobius: {
+          name: '莫比烏斯帶 Möbius', word: 'a (單邊扭轉)', chi: '0', genus: '帶邊界 (k=1)', orient: false,
+          pi1: 'ℤ', h0: 'ℤ', h1: 'ℤ', h2: '0',
+          edges: { left: ['a', 1], right: ['a', -1], top: null, bottom: null },
+        },
+        klein: {
+          name: '克萊因瓶 Klein Bottle', word: 'aba⁻¹b', chi: '0', genus: 'k = 2 (不可定向)', orient: false,
+          pi1: '⟨a, b | aba⁻¹b = 1⟩', h0: 'ℤ', h1: 'ℤ ⊕ ℤ₂', h2: '0',
+          edges: { top: ['a', 1], bottom: ['a', 1], left: ['b', 1], right: ['b', -1] },
+        },
+        rp2: {
+          name: '實射影平面 ℝP²', word: 'abab', chi: '1', genus: 'k = 1 (不可定向)', orient: false,
+          pi1: 'ℤ₂', h0: 'ℤ', h1: 'ℤ₂', h2: '0',
+          edges: { top: ['a', 1], bottom: ['a', -1], left: ['b', 1], right: ['b', -1] },
+        },
+        genus2: {
+          name: '雙環面 T² # T²', word: 'aba⁻¹b⁻¹cdc⁻¹d⁻¹', chi: '-2', genus: 'g = 2', orient: true,
+          pi1: '⟨a,b,c,d | [a,b][c,d]=1⟩', h0: 'ℤ', h1: 'ℤ⁴', h2: 'ℤ',
+          edges: { top: ['a', 1], bottom: ['a', 1], left: ['b', 1], right: ['b', 1] },
+        },
+      };
+
+      // 參數化 3D 曲面位置 (u, v in [0, 1], morph t in [0, 1])
+      function evalSurface3D(preset, u, v, t) {
+        const fx = (u - 0.5) * 2.4, fy = (v - 0.5) * 2.4, fz = 0;
+        let tx = 0, ty = 0, tz = 0;
+        const U = u * Math.PI * 2, V = v * Math.PI * 2;
+
+        if (preset === 'sphere') {
+          const phi = v * Math.PI, theta = U;
+          tx = 1.35 * Math.sin(phi) * Math.cos(theta);
+          ty = 1.35 * Math.sin(phi) * Math.sin(theta);
+          tz = 1.35 * Math.cos(phi);
+        } else if (preset === 'torus') {
+          const R = 1.15, r = 0.45;
+          tx = (R + r * Math.cos(V)) * Math.cos(U);
+          ty = (R + r * Math.cos(V)) * Math.sin(U);
+          tz = r * Math.sin(V);
+        } else if (preset === 'mobius') {
+          const w = (v - 0.5) * 0.9;
+          tx = (1.15 + w * Math.cos(U / 2)) * Math.cos(U);
+          ty = (1.15 + w * Math.cos(U / 2)) * Math.sin(U);
+          tz = w * Math.sin(U / 2);
+        } else if (preset === 'klein') {
+          // Figure-8 Klein bottle immersion
+          const R = 1.15;
+          const rad = R + Math.cos(U / 2) * Math.sin(V) - Math.sin(U / 2) * Math.sin(2 * V) * 0.5;
+          tx = rad * Math.cos(U) * 0.72;
+          ty = rad * Math.sin(U) * 0.72;
+          tz = (Math.sin(U / 2) * Math.sin(V) + Math.cos(U / 2) * Math.sin(2 * V) * 0.5) * 0.85;
+        } else if (preset === 'rp2') {
+          // Cross-cap immersion
+          const p = v * Math.PI;
+          tx = Math.sin(p) * Math.cos(U) * 1.15;
+          ty = Math.sin(2 * p) * Math.sin(U) * 0.65;
+          tz = (Math.cos(p) * Math.cos(p) - Math.sin(p) * Math.sin(p) * Math.cos(U) * Math.cos(U)) * 0.9;
+        } else {
+          // Genus-2 double torus (two joined tori)
+          const left = u < 0.5;
+          const uLoc = (left ? u * 2 : (u - 0.5) * 2) * Math.PI * 2;
+          const R = 0.75, r = 0.34;
+          const shift = left ? -0.78 : 0.78;
+          tx = shift + (R + r * Math.cos(V)) * Math.cos(uLoc);
+          ty = (R + r * Math.cos(V)) * Math.sin(uLoc);
+          tz = r * Math.sin(V);
+        }
+        return {
+          x: fx * (1 - t) + tx * t,
+          y: fy * (1 - t) + ty * t,
+          z: fz * (1 - t) + tz * t,
+        };
+      }
+
+      function refreshSurfPanel() {
+        const d = SURF_DATA[state.surfaces.preset];
+        const b = document.getElementById('surfOrientBadge');
+        b.textContent = d.orient ? '可定向 (Orientable)' : '不可定向 (Non-orientable)';
+        b.className = `badge ${d.orient ? 'badge-ok' : 'badge-err'}`;
+        document.getElementById('surfInvTable').innerHTML = `
+          <tr><td>黏合字 Word</td><td>${d.word}</td></tr>
+          <tr><td>歐拉示性數 χ</td><td>${d.chi}</td></tr>
+          <tr><td>虧格 Genus</td><td>${d.genus}</td></tr>
+          <tr><td>基本群 π₁(X)</td><td>${d.pi1}</td></tr>
+          <tr><td>同調群 H₀, H₁, H₂</td><td>${d.h0}, ${d.h1}, ${d.h2}</td></tr>
+        `;
+        document.getElementById('surfFlipAlert').classList.toggle('hidden', !state.surfaces.flippedAlert);
+      }
+
+      let surfLeftBox = null;
+
+      function renderSurfaces(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const sf = state.surfaces, d = SURF_DATA[sf.preset];
+        const pad = 16, gap = 14;
+        const leftW = Math.floor((w - pad * 2 - gap) * 0.44);
+        const rightX = pad + leftW + gap, rightW = w - rightX - pad;
+        const ph = h - pad * 2;
+
+        // --- 左側：2D 基本多邊形 (Fundamental Polygon) ---
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(pad, pad, leftW, ph); ctx.strokeRect(pad, pad, leftW, ph);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText(`2D 基本多邊形 (${d.word})`, pad + 10, pad + 20);
+
+        const sqSize = Math.min(leftW - 76, ph - 90);
+        const sx = pad + (leftW - sqSize) / 2, sy = pad + (ph - sqSize) / 2 + 8;
+        surfLeftBox = { x: sx, y: sy, size: sqSize };
+
+        ctx.fillStyle = 'rgba(244, 241, 234, 0.7)';
+        ctx.fillRect(sx, sy, sqSize, sqSize);
+
+        // 繪製四條彩色方向黏合邊
+        const drawGluedEdge = (x1, y1, x2, y2, spec) => {
+          if (!spec) {
+            ctx.strokeStyle = COLORS.hairline; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+            return;
+          }
+          const col = spec[0] === 'a' ? COLORS.hermes : COLORS.prussian;
+          ctx.strokeStyle = col; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+          const dx = (x2 - x1) * spec[1], dy = (y2 - y1) * spec[1];
+          drawArrowHead(mx - dx * 0.1, my - dy * 0.1, mx + dx * 0.08, my + dy * 0.08, col, 9);
+          if (spec[0] === 'b') drawArrowHead(mx - dx * 0.18, my - dy * 0.18, mx - dx * 0.02, my - dy * 0.02, col, 9);
+        };
+        drawGluedEdge(sx, sy, sx + sqSize, sy, d.edges.top);
+        drawGluedEdge(sx, sy + sqSize, sx + sqSize, sy + sqSize, d.edges.bottom);
+        drawGluedEdge(sx, sy + sqSize, sx, sy, d.edges.left);
+        drawGluedEdge(sx + sqSize, sy + sqSize, sx + sqSize, sy, d.edges.right);
+
+        // 繪製粒子軌跡
+        if (sf.trail.length > 1) {
+          ctx.strokeStyle = 'rgba(43, 76, 126, 0.45)'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let i = 1; i < sf.trail.length; i++) {
+            const p0 = sf.trail[i - 1], p1 = sf.trail[i];
+            if (Math.hypot(p1.u - p0.u, p1.v - p0.v) < 0.4) {
+              ctx.moveTo(sx + p0.u * sqSize, sy + (1 - p0.v) * sqSize);
+              ctx.lineTo(sx + p1.u * sqSize, sy + (1 - p1.v) * sqSize);
+            }
+          }
+          ctx.stroke();
+        }
+
+        // 繪製具手性的定向測試粒子 (局部座標架)
+        const px = sx + sf.u * sqSize, py = sy + (1 - sf.v) * sqSize;
+        ctx.fillStyle = sf.handedness > 0 ? COLORS.emerald : COLORS.crimson;
+        ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+        // 局部方向箭頭 (上與右/左表示手性)
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 18); ctx.stroke();
+        ctx.strokeStyle = sf.handedness > 0 ? COLORS.emerald : COLORS.crimson;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + 18 * sf.handedness, py); ctx.stroke();
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 10px monospace';
+        ctx.fillText(sf.handedness > 0 ? 'R (+)' : 'L (−翻轉)', px + 10, py + 16);
+        ctx.restore();
+
+        // --- 右側：3D 參數曲面渲染器 (Depth-Sorted Quads) ---
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(rightX, pad, rightW, ph); ctx.strokeRect(rightX, pad, rightW, ph);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText(`3D 商空間曲面 (${d.name} · 拖曳旋轉)`, rightX + 10, pad + 20);
+
+        ctx.beginPath(); ctx.rect(rightX + 1, pad + 26, rightW - 2, ph - 27); ctx.clip();
+        const cx3 = rightX + rightW / 2, cy3 = pad + ph / 2 + 10;
+        const sc3 = Math.min(rightW, ph) * 0.25 * sf.zoom;
+        const nu = sf.preset === 'genus2' ? 36 : 24, nv = 18;
+        const quads = [];
+
+        for (let i = 0; i < nu; i++) {
+          const u1 = i / nu, u2 = (i + 1) / nu;
+          for (let j = 0; j < nv; j++) {
+            const v1 = j / nv, v2 = (j + 1) / nv;
+            const q1 = evalSurface3D(sf.preset, u1, v1, sf.t);
+            const q2 = evalSurface3D(sf.preset, u2, v1, sf.t);
+            const q3 = evalSurface3D(sf.preset, u2, v2, sf.t);
+            const q4 = evalSurface3D(sf.preset, u1, v2, sf.t);
+            const p1 = proj3D(q1.x, q1.y, q1.z, cx3, cy3, sc3, sf.yaw, sf.pitch);
+            const p2 = proj3D(q2.x, q2.y, q2.z, cx3, cy3, sc3, sf.yaw, sf.pitch);
+            const p3 = proj3D(q3.x, q3.y, q3.z, cx3, cy3, sc3, sf.yaw, sf.pitch);
+            const p4 = proj3D(q4.x, q4.y, q4.z, cx3, cy3, sc3, sf.yaw, sf.pitch);
+            const depth = 0.25 * (p1.depth + p2.depth + p3.depth + p4.depth);
+            // 螢幕空間外積判定正反面
+            const cross2 = (p2.px - p1.px) * (p3.py - p1.py) - (p2.py - p1.py) * (p3.px - p1.px);
+            quads.push({ p1, p2, p3, p4, depth, front: cross2 > 0 });
+          }
+        }
+        quads.sort((a, b) => a.depth - b.depth);
+
+        for (const q of quads) {
+          const shade = Math.max(0.55, Math.min(1, 0.78 + q.depth * 0.1));
+          ctx.fillStyle = q.front
+            ? `rgba(${Math.round(43 * shade + 190 * (1 - shade))}, ${Math.round(76 * shade + 190 * (1 - shade))}, ${Math.round(126 * shade + 190 * (1 - shade))}, 0.58)`
+            : `rgba(217, 93, 57, 0.32)`;
+          ctx.strokeStyle = 'rgba(26, 26, 26, 0.18)'; ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(q.p1.px, q.p1.py); ctx.lineTo(q.p2.px, q.p2.py);
+          ctx.lineTo(q.p3.px, q.p3.py); ctx.lineTo(q.p4.px, q.p4.py);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+
+        // 映射 2D 測試粒子至 3D 曲面
+        const pt3 = evalSurface3D(sf.preset, sf.u, sf.v, sf.t);
+        const pp3 = proj3D(pt3.x, pt3.y, pt3.z, cx3, cy3, sc3, sf.yaw, sf.pitch);
+        ctx.fillStyle = sf.handedness > 0 ? COLORS.emerald : COLORS.crimson;
+        ctx.beginPath(); ctx.arc(pp3.px, pp3.py, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+
+        document.getElementById('telLeft').textContent = `QUOTIENT SURFACES · ${d.name} (${d.word})`;
+        document.getElementById('telRight').textContent = '左側拖曳粒子穿越黏合邊 · 右側拖曳旋轉 3D 曲面';
+        document.getElementById('thmTitle').textContent = '曲面分類定理 (Classification of Surfaces)';
+        document.getElementById('thmBody').textContent = `歐拉示性數 χ = ${d.chi}，${d.orient ? '可定向曲面（沿任意閉迴路平移局部座標架皆保持手性）' : '不可定向曲面（存在反轉手性的單側閉迴路，如莫比烏斯帶）'}。`;
+      }
+
+      // =========================================================================
+      // 4. 模組 2：點集拓撲與有限空間 (X = {a, b, c, d})
+      // =========================================================================
+      const ELEMS = ['a', 'b', 'c', 'd'];
+      function maskToStr(m) {
+        if (m === 0) return '∅';
+        const arr = [];
+        for (let i = 0; i < 4; i++) if ((m >> i) & 1) arr.push(ELEMS[i]);
+        return '{' + arr.join(',') + '}';
+      }
+
+      function closeTopology(set) {
+        const res = new Set(set);
+        res.add(0); res.add(15);
+        let changed = true;
+        while (changed) {
+          changed = false;
+          const arr = [...res];
+          for (let i = 0; i < arr.length; i++) {
+            for (let j = i; j < arr.length; j++) {
+              const u = arr[i] | arr[j], inter = arr[i] & arr[j];
+              if (!res.has(u)) { res.add(u); changed = true; }
+              if (!res.has(inter)) { res.add(inter); changed = true; }
+            }
+          }
+        }
+        return res;
+      }
+
+      function checkTopologyAxioms(tau) {
+        const hasEmpty = tau.has(0), hasX = tau.has(15);
+        let unionOk = true, interOk = true;
+        const arr = [...tau];
+        for (let i = 0; i < arr.length; i++) {
+          for (let j = i; j < arr.length; j++) {
+            if (!tau.has(arr[i] | arr[j])) unionOk = false;
+            if (!tau.has(arr[i] & arr[j])) interOk = false;
+          }
+        }
+        return { hasEmpty, hasX, unionOk, interOk, valid: hasEmpty && hasX && unionOk && interOk };
+      }
+
+      function refreshPointSetUI() {
+        const ps = state.pointset, tau = ps.openMaskSet;
+        const grid = document.getElementById('psSubsetGrid');
+        grid.innerHTML = '';
+        for (let m = 0; m < 16; m++) {
+          const btn = document.createElement('div');
+          btn.className = 'subset-chip' + (tau.has(m) ? ' open' : '');
+          btn.textContent = maskToStr(m);
+          btn.addEventListener('click', () => {
+            if (tau.has(m)) tau.delete(m); else tau.add(m);
+            refreshPointSetUI(); renderPointSet();
+          });
+          grid.appendChild(btn);
+        }
+
+        const ax = checkTopologyAxioms(tau);
+        document.getElementById('psAxiomsBox').innerHTML = `
+          <div>∅, X ∈ τ：${ax.hasEmpty && ax.hasX ? '<span style="color:var(--emerald);">✓</span>' : '<span style="color:var(--crimson);">✕</span>'} · 聯集封閉：${ax.unionOk ? '<span style="color:var(--emerald);">✓</span>' : '<span style="color:var(--crimson);">✕</span>'} · 交集封閉：${ax.interOk ? '<span style="color:var(--emerald);">✓</span>' : '<span style="color:var(--crimson);">✕</span>'}</div>
+        `;
+
+        // 測試子集 A 選擇器
+        const row = document.getElementById('psElemRow');
+        row.innerHTML = ELEMS.map((e, i) => `<div class="elem-chip ${(ps.subA >> i) & 1 ? 'in-a' : ''}" data-ei="${i}">${e}</div>`).join('');
+        row.querySelectorAll('.elem-chip').forEach((el) => {
+          el.addEventListener('click', () => {
+            ps.subA ^= (1 << +el.dataset.ei);
+            refreshPointSetUI(); renderPointSet();
+          });
+        });
+
+        // 計算 A°, Ā, ∂A, A'
+        const A = ps.subA;
+        const opens = [...tau];
+        const closedSets = opens.map((u) => 15 ^ u);
+        let interior = 0;
+        opens.forEach((u) => { if ((u & A) === u) interior |= u; });
+        let closure = 15;
+        closedSets.forEach((c) => { if ((c & A) === A) closure &= c; });
+        const boundary = closure & (15 ^ interior);
+
+        // 導集 A' (每個包含 x 的開集皆與 A\{x} 相交)
+        let derived = 0;
+        for (let i = 0; i < 4; i++) {
+          const bit = 1 << i;
+          let isLim = true;
+          for (const u of opens) {
+            if ((u & bit) && ((u & (A & ~bit)) === 0)) { isLim = false; break; }
+          }
+          if (isLim) derived |= bit;
+        }
+        const isOpen = tau.has(A), isClosed = closedSets.includes(A);
+
+        document.getElementById('psOpBox').innerHTML = `
+          <div>A = <strong>${maskToStr(A)}</strong> · ${isOpen && isClosed ? '開閉集 (Clopen)' : (isOpen ? '開集' : (isClosed ? '閉集' : '非開非閉'))}</div>
+          <div>內部 A° = ${maskToStr(interior)} · 閉包 Ā = ${maskToStr(closure)}</div>
+          <div>邊界 ∂A = ${maskToStr(boundary)} · 導集 A' = ${maskToStr(derived)}</div>
+          <div>稠密 Dense (Ā=X)：<strong>${closure === 15 ? '是 ✓' : '否'}</strong></div>
+        `;
+
+        // 分離公理 T0, T1, T2 與連通性
+        let t0 = true, t1 = true, t2 = true, witness = '';
+        for (let i = 0; i < 4; i++) {
+          for (let j = i + 1; j < 4; j++) {
+            const bi = 1 << i, bj = 1 << j;
+            const sepI = opens.some((u) => (u & bi) && !(u & bj));
+            const sepJ = opens.some((u) => (u & bj) && !(u & bi));
+            if (!sepI && !sepJ) { t0 = false; if (!witness) witness = `${ELEMS[i]} 與 ${ELEMS[j]} 不可拓撲區分`; }
+            if (!sepI || !sepJ) { t1 = false; if (!witness) witness = `${ELEMS[i]}, ${ELEMS[j]} 不滿足 T₁`; }
+            const hasDisj = opens.some((u) => (u & bi) && opens.some((v) => (v & bj) && (u & v) === 0));
+            if (!hasDisj) { t2 = false; if (!witness) witness = `${ELEMS[i]} 與 ${ELEMS[j]} 無法被不相交開集分離`; }
+          }
+        }
+        const clopens = opens.filter((u) => u !== 0 && u !== 15 && closedSets.includes(u));
+        const connected = clopens.length === 0;
+
+        document.getElementById('psSepBox').innerHTML = `
+          <div>T₀: <strong>${t0 ? '✓' : '✕'}</strong> · T₁: <strong>${t1 ? '✓' : '✕'}</strong> · T₂ (Hausdorff): <strong>${t2 ? '✓' : '✕'}</strong></div>
+          <div>連通 Connected: <strong>${connected ? '是 ✓' : '否 (分離 ' + maskToStr(clopens[0]) + ')'}</strong> · 緊緻: <strong>是 ✓</strong></div>
+          ${witness ? `<div style="color:var(--crimson);margin-top:3px;">反例：${witness}</div>` : ''}
+        `;
+      }
+
+      function renderPointSet(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const ps = state.pointset, tau = [...ps.openMaskSet];
+        const pad = 16, leftW = Math.floor((w - pad * 3) * 0.56);
+        const rightX = pad * 2 + leftW, rightW = w - rightX - pad;
+        const ph = h - pad * 2;
+
+        // 左側：開集格 Hasse 圖
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(pad, pad, leftW, ph); ctx.strokeRect(pad, pad, leftW, ph);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText(`開集格 Hasse 圖 (|τ| = ${tau.length})`, pad + 10, pad + 20);
+
+        const popCount = (m) => ((m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1) + ((m >> 3) & 1));
+        const levels = [[], [], [], [], []];
+        tau.forEach((m) => levels[popCount(m)].push(m));
+        const pos = new Map();
+        levels.forEach((arr, lv) => {
+          const y = pad + ph - 36 - (lv / 4) * (ph - 84);
+          arr.forEach((m, idx) => {
+            const x = pad + leftW / 2 + (idx - (arr.length - 1) / 2) * Math.min(72, (leftW - 40) / Math.max(1, arr.length));
+            pos.set(m, { x, y });
+          });
+        });
+
+        // 覆蓋邊
+        ctx.strokeStyle = COLORS.hairline; ctx.lineWidth = 1.4;
+        for (const u of tau) {
+          for (const v of tau) {
+            if (u !== v && (u & v) === u) {
+              const covered = !tau.some((k) => k !== u && k !== v && (u & k) === u && (k & v) === k);
+              if (covered) {
+                const p1 = pos.get(u), p2 = pos.get(v);
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+              }
+            }
+          }
+        }
+        tau.forEach((m) => {
+          const p = pos.get(m);
+          const isA = m === ps.subA;
+          ctx.fillStyle = isA ? COLORS.hermes : '#FFFFFF';
+          ctx.strokeStyle = isA ? COLORS.hermes : COLORS.prussian; ctx.lineWidth = isA ? 2.2 : 1.5;
+          ctx.beginPath(); ctx.roundRect(p.x - 28, p.y - 11, 56, 22, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = isA ? '#FFFFFF' : COLORS.ink;
+          ctx.font = '600 10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(maskToStr(m), p.x, p.y);
+        });
+        ctx.restore();
+
+        // 右側：X = {a, b, c, d} 文氏開集區域圖
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(rightX, pad, rightW, ph); ctx.strokeRect(rightX, pad, rightW, ph);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText('空間 X = {a, b, c, d} 開集視覺圖', rightX + 10, pad + 20);
+
+        const cx = rightX + rightW / 2, cy = pad + ph / 2 + 10;
+        const rad = Math.min(rightW, ph) * 0.28;
+        const ePos = [
+          { x: cx - rad * 0.85, y: cy - rad * 0.75, lbl: 'a' },
+          { x: cx + rad * 0.85, y: cy - rad * 0.75, lbl: 'b' },
+          { x: cx - rad * 0.85, y: cy + rad * 0.75, lbl: 'c' },
+          { x: cx + rad * 0.85, y: cy + rad * 0.75, lbl: 'd' },
+        ];
+
+        // 為每個非平凡開集畫出包圍氣泡
+        tau.filter((m) => m !== 0 && m !== 15).forEach((m, idx) => {
+          const pts = ePos.filter((_, i) => (m >> i) & 1);
+          const mx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+          const my = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+          const rMax = Math.max(28, ...pts.map((p) => Math.hypot(p.x - mx, p.y - my) + 24));
+          ctx.fillStyle = 'rgba(43, 76, 126, 0.06)';
+          ctx.strokeStyle = 'rgba(43, 76, 126, 0.45)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.arc(mx, my, rMax + idx * 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.setLineDash([]);
+        });
+
+        ePos.forEach((p, i) => {
+          const inA = (ps.subA >> i) & 1;
+          ctx.fillStyle = inA ? COLORS.hermes : COLORS.card;
+          ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = inA ? '#FFFFFF' : COLORS.ink;
+          ctx.font = '700 14px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(p.lbl, p.x, p.y);
+        });
+        ctx.restore();
+
+        document.getElementById('telLeft').textContent = `POINT-SET TOPOLOGY · |τ| = ${tau.length} OPEN SETS`;
+        document.getElementById('telRight').textContent = '左側切換開集與測試子集 A · 橘點為 A 中元素';
+        document.getElementById('thmTitle').textContent = '有限拓撲與分離公理';
+        document.getElementById('thmBody').textContent = '任何有限集上的 T₁ 拓撲必為離散拓撲（亦即 T₂ Hausdorff）；非離散有限拓撲可呈現豐富的非豪斯多夫現象。';
+      }
+
+      // =========================================================================
+      // 5. 模組 3：同倫、基本群與捲繞數 (Homotopy & Winding Number)
+      // =========================================================================
+      function sampleLoop(base, ctrls, N = 140) {
+        // Catmull-Rom 封閉平滑迴路經過 base 與所有控制點
+        const pts = [base, ...ctrls];
+        const m = pts.length, out = [];
+        for (let i = 0; i < N; i++) {
+          const t = (i / N) * m;
+          const idx = Math.floor(t) % m;
+          const u = t - Math.floor(t);
+          const p0 = pts[(idx - 1 + m) % m], p1 = pts[idx], p2 = pts[(idx + 1) % m], p3 = pts[(idx + 2) % m];
+          const u2 = u * u, u3 = u2 * u;
+          const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * u + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * u2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * u3);
+          const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * u + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * u2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * u3);
+          out.push({ x, y });
+        }
+        return out;
+      }
+
+      function computeWinding(loop, p) {
+        let sum = 0;
+        for (let i = 0; i < loop.length; i++) {
+          const a = loop[i], b = loop[(i + 1) % loop.length];
+          let dA = Math.atan2(b.y - p.y, b.x - p.x) - Math.atan2(a.y - p.y, a.x - p.x);
+          while (dA > Math.PI) dA -= 2 * Math.PI;
+          while (dA < -Math.PI) dA += 2 * Math.PI;
+          sum += dA;
+        }
+        return Math.round(sum / (2 * Math.PI));
+      }
+
+      function computeFreeGroupWord(loop, punctures) {
+        // 追蹤射線 (y = p.y, x > p.x) 穿越次數與方向，並自動消去相鄰逆元
+        const word = [];
+        for (let i = 0; i < loop.length; i++) {
+          const a = loop[i], b = loop[(i + 1) % loop.length];
+          punctures.forEach((p) => {
+            if ((a.y <= p.y && b.y > p.y) || (a.y > p.y && b.y <= p.y)) {
+              const t = (p.y - a.y) / (b.y - a.y);
+              const xInt = a.x + t * (b.x - a.x);
+              if (xInt > p.x) {
+                const sym = b.y > a.y ? p.lbl : p.lbl + '⁻¹';
+                const inv = b.y > a.y ? p.lbl + '⁻¹' : p.lbl;
+                if (word.length && word[word.length - 1] === inv) word.pop();
+                else word.push(sym);
+              }
+            }
+          });
+        }
+        return word.length ? word.join(' · ') : '1 (平凡詞)';
+      }
+
+      let homCoord = null;
+
+      function renderHomotopy(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const hm = state.homotopy;
+        const sc = Math.min(w, h) * 0.2;
+        const cx = w / 2, cy = h / 2;
+        const toPx = (p) => ({ x: cx + p.x * sc, y: cy - p.y * sc });
+        const toW = (px, py) => ({ x: (px - cx) / sc, y: (cy - py) / sc });
+        homCoord = { toPx, toW };
+
+        const loop0 = sampleLoop(hm.base, hm.ctrl0, 140);
+        const loop1 = sampleLoop(hm.base, hm.ctrl1, 140);
+
+        // 偵測整個直線同倫是否穿越任何穿孔
+        let obsPunc = null, obsS = -1;
+        for (let step = 0; step <= 40 && !obsPunc; step++) {
+          const s = step / 40;
+          for (let i = 0; i < loop0.length; i++) {
+            const x = (1 - s) * loop0[i].x + s * loop1[i].x;
+            const y = (1 - s) * loop0[i].y + s * loop1[i].y;
+            for (const p of hm.punctures) {
+              if (Math.hypot(x - p.x, y - p.y) < 0.14) { obsPunc = p; obsS = s; break; }
+            }
+            if (obsPunc) break;
+          }
+        }
+
+        // 繪製中間同倫掃過曲線 (淡色)
+        ctx.save();
+        for (let k = 1; k <= 5; k++) {
+          const sk = k / 6;
+          ctx.strokeStyle = 'rgba(92, 87, 79, 0.14)'; ctx.lineWidth = 1;
+          ctx.beginPath();
+          loop0.forEach((p0, i) => {
+            const p = toPx({ x: (1 - sk) * p0.x + sk * loop1[i].x, y: (1 - sk) * p0.y + sk * loop1[i].y });
+            if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath(); ctx.stroke();
+        }
+
+        const drawLoop = (loop, col, lw, dash = []) => {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash);
+          ctx.beginPath();
+          loop.forEach((pt, i) => { const p = toPx(pt); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+          ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+        };
+
+        drawLoop(loop0, COLORS.prussian, 2.2);
+        drawLoop(loop1, COLORS.hermes, 2.2, [6, 4]);
+
+        // 當前同倫曲線 H(t, s)
+        const curLoop = loop0.map((p0, i) => ({ x: (1 - hm.s) * p0.x + hm.s * loop1[i].x, y: (1 - hm.s) * p0.y + hm.s * loop1[i].y }));
+        drawLoop(curLoop, obsPunc && Math.abs(hm.s - obsS) < 0.08 ? COLORS.crimson : COLORS.emerald, 2.8);
+
+        // 繪製控制點與基點 x0
+        const pb = toPx(hm.base);
+        ctx.fillStyle = COLORS.ink; ctx.beginPath(); ctx.arc(pb.x, pb.y, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 11px monospace'; ctx.fillText('x₀', pb.x + 8, pb.y + 4);
+
+        hm.ctrl0.forEach((c) => { const p = toPx(c); ctx.fillStyle = COLORS.prussian; ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill(); });
+        hm.ctrl1.forEach((c) => { const p = toPx(c); ctx.fillStyle = COLORS.hermes; ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill(); });
+
+        // 繪製穿孔點 (深紅 X 與外環)
+        hm.punctures.forEach((p) => {
+          const pp = toPx(p);
+          ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(pp.x, pp.y, 11, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pp.x - 5, pp.y - 5); ctx.lineTo(pp.x + 5, pp.y + 5); ctx.moveTo(pp.x + 5, pp.y - 5); ctx.lineTo(pp.x - 5, pp.y + 5); ctx.stroke();
+          ctx.fillStyle = COLORS.crimson; ctx.font = '700 12px monospace'; ctx.fillText(`p_${p.lbl}`, pp.x + 14, pp.y - 6);
+        });
+        ctx.restore();
+
+        const w0s = hm.punctures.map((p) => `W(γ₀, p_${p.lbl})=${computeWinding(loop0, p)}`).join(' · ');
+        const w1s = hm.punctures.map((p) => `W(γ₁, p_${p.lbl})=${computeWinding(loop1, p)}`).join(' · ');
+        const word0 = computeFreeGroupWord(loop0, hm.punctures);
+        const word1 = computeFreeGroupWord(loop1, hm.punctures);
+
+        const badge = document.getElementById('homStatusBadge');
+        const alertEl = document.getElementById('homObsAlert');
+        if (obsPunc) {
+          badge.textContent = '同倫受阻 ✕'; badge.className = 'badge badge-err';
+          alertEl.textContent = `同倫受阻：直線同倫於 s≈${obsS.toFixed(2)} 穿越穿孔 p_${obsPunc.lbl}，故 [γ₀] ≠ [γ₁] ∈ π₁！`;
+          alertEl.classList.remove('hidden');
+        } else {
+          badge.textContent = '同倫等價 ✓'; badge.className = 'badge badge-ok';
+          alertEl.classList.add('hidden');
+        }
+
+        document.getElementById('homInfoBox').innerHTML = `
+          <div style="color:var(--prussian);">γ₀ (藍)：${w0s || '無穿孔'}<br/>詞 [γ₀] = <strong>${word0}</strong></div>
+          <div style="color:var(--hermes);margin-top:4px;">γ₁ (橘)：${w1s || '無穿孔'}<br/>詞 [γ₁] = <strong>${word1}</strong></div>
+        `;
+        document.getElementById('telLeft').textContent = `HOMOTOPY & FUNDAMENTAL GROUP · π₁(ℝ² \\ {${hm.punctures.length} pts}) ≅ F_${hm.punctures.length}`;
+        document.getElementById('telRight').textContent = '拖曳紅叉穿孔或藍/橘迴路控制點即時重算';
+        document.getElementById('thmTitle').textContent = '基本群與同倫不變性';
+        document.getElementById('thmBody').textContent = 'k 個穿孔之平面的基本群同構於 k 個生成元之自由群 Fₖ；兩閉迴路同倫等價若且唯若其對應自由群詞完全相同。';
+      }
+
+      // =========================================================================
+      // 6. 模組 4：單純複形與持續同調 (Vietoris–Rips & Z₂ Homology)
+      // =========================================================================
+      function loadTdaPreset(key) {
+        const pts = [];
+        if (key === 'circle') {
+          for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; pts.push({ x: 1.3 * Math.cos(a) + (Math.random() - 0.5) * 0.14, y: 1.3 * Math.sin(a) + (Math.random() - 0.5) * 0.14 }); }
+        } else if (key === 'twoCircles') {
+          for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; pts.push({ x: -1.1 + 0.75 * Math.cos(a), y: 0.75 * Math.sin(a) }); }
+          for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; pts.push({ x: 1.1 + 0.75 * Math.cos(a), y: 0.75 * Math.sin(a) }); }
+        } else if (key === 'fig8') {
+          for (let i = 0; i < 16; i++) { const t = (i / 16) * Math.PI * 2; pts.push({ x: 1.6 * Math.sin(t), y: 1.2 * Math.sin(t) * Math.cos(t) }); }
+        } else if (key === 'clusters') {
+          [[-1.2, -0.8], [1.2, -0.7], [0, 1.1]].forEach(([cx, cy]) => {
+            for (let i = 0; i < 5; i++) pts.push({ x: cx + (Math.random() - 0.5) * 0.55, y: cy + (Math.random() - 0.5) * 0.55 });
+          });
+        } else {
+          for (let i = 0; i < 16; i++) pts.push({ x: (Math.random() - 0.5) * 3.4, y: (Math.random() - 0.5) * 2.8 });
+        }
+        state.tda.pts = pts;
+      }
+
+      // Z_2 矩陣秩計算 (以 BigInt 位元運算高速高斯消去)
+      function z2Rank(rows) {
+        const basis = [];
+        for (let r of rows) {
+          for (const b of basis) {
+            const msb = 1n << BigInt(b.toString(2).length - 1);
+            if (r & msb) r ^= b;
+          }
+          if (r !== 0n) {
+            basis.push(r);
+            basis.sort((a, b) => (a < b ? 1 : -1));
+          }
+        }
+        return basis.length;
+      }
+
+      function computeVRHomology(pts, eps) {
+        const V = pts.length;
+        const edges = [];
+        const adj = Array.from({ length: V }, () => new Set());
+        for (let i = 0; i < V; i++) {
+          for (let j = i + 1; j < V; j++) {
+            const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+            if (d <= eps) { edges.push([i, j, d]); adj[i].add(j); adj[j].add(i); }
+          }
+        }
+        const tris = [];
+        const edgeIdx = new Map(edges.map((e, idx) => [`${e[0]},${e[1]}`, idx]));
+        for (let i = 0; i < V; i++) {
+          for (let j = i + 1; j < V; j++) {
+            if (!adj[i].has(j)) continue;
+            for (let k = j + 1; k < V; k++) {
+              if (adj[i].has(k) && adj[j].has(k)) tris.push([i, j, k]);
+            }
+          }
+        }
+
+        // Union-Find 求 β_0
+        const parent = Array.from({ length: V }, (_, i) => i);
+        const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+        let beta0 = V;
+        for (const [u, v] of edges) {
+          const ru = find(u), rv = find(v);
+          if (ru !== rv) { parent[ru] = rv; beta0--; }
+        }
+
+        // 精確 Z_2 邊界矩陣 ∂_2 秩 -> β_1 = (E - (V - β_0)) - rank(∂_2)
+        const d2Rows = tris.map(([i, j, k]) => {
+          const e1 = edgeIdx.get(`${i},${j}`), e2 = edgeIdx.get(`${j},${k}`), e3 = edgeIdx.get(`${i},${k}`);
+          return (1n << BigInt(e1)) ^ (1n << BigInt(e2)) ^ (1n << BigInt(e3));
+        });
+        const rankD2 = z2Rank(d2Rows);
+        const nullityD1 = edges.length - (V - beta0);
+        const beta1 = Math.max(0, nullityD1 - rankD2);
+
+        return { V, E: edges.length, F: tris.length, edges, tris, beta0, beta1, chi: V - edges.length + tris.length };
+      }
+
+      // 計算 H0 精確持續條碼 (Kruskal MST) 與 H1 採樣持續條碼
+      function computeBarcodes(pts) {
+        const V = pts.length;
+        const allEdges = [];
+        for (let i = 0; i < V; i++) {
+          for (let j = i + 1; j < V; j++) {
+            allEdges.push({ u: i, v: j, d: Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) });
+          }
+        }
+        allEdges.sort((a, b) => a.d - b.d);
+
+        // H0: 每個點在 0 誕生，合併時死亡
+        const parent = Array.from({ length: V }, (_, i) => i);
+        const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+        const h0Bars = [];
+        for (const e of allEdges) {
+          const ru = find(e.u), rv = find(e.v);
+          if (ru !== rv) { parent[ru] = rv; h0Bars.push({ birth: 0, death: e.d }); }
+        }
+        h0Bars.push({ birth: 0, death: 3.0 }); // 永久連通分量
+
+        // H1: 在 28 個等距 ε 門檻追蹤 β_1 區間
+        const h1Bars = [];
+        let active = [];
+        for (let s = 0; s <= 30; s++) {
+          const ev = (s / 30) * 3.0;
+          const b1 = computeVRHomology(pts, ev).beta1;
+          while (active.length < b1) active.push({ birth: ev, death: 3.0 });
+          while (active.length > b1) { const bar = active.pop(); bar.death = ev; if (bar.death - bar.birth > 0.05) h1Bars.push(bar); }
+        }
+        active.forEach((b) => h1Bars.push(b));
+        return { h0Bars, h1Bars };
+      }
+
+      let tdaLeftBox = null;
+
+      function renderTDA(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const td = state.tda, pts = td.pts;
+        const pad = 16, gap = 14;
+        const leftW = Math.floor((w - pad * 2 - gap) * 0.58);
+        const rightX = pad + leftW + gap, rightW = w - rightX - pad;
+        const ph = h - pad * 2;
+
+        const hom = computeVRHomology(pts, td.eps);
+
+        // 左側：Vietoris–Rips 單純複形畫布
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(pad, pad, leftW, ph); ctx.strokeRect(pad, pad, leftW, ph);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText(`Vietoris–Rips 複形 (ε = ${td.eps.toFixed(2)})`, pad + 10, pad + 20);
+
+        const sc = Math.min(leftW, ph) * 0.22;
+        const cx = pad + leftW / 2, cy = pad + ph / 2 + 8;
+        const toPx = (p) => ({ x: cx + p.x * sc, y: cy - p.y * sc });
+        const toW = (px, py) => ({ x: (px - cx) / sc, y: (cy - py) / sc });
+        tdaLeftBox = { x: pad, y: pad, w: leftW, h: ph, toPx, toW };
+
+        ctx.beginPath(); ctx.rect(pad + 1, pad + 26, leftW - 2, ph - 27); ctx.clip();
+
+        // ε/2 球
+        if (td.showBalls && td.eps > 0) {
+          ctx.fillStyle = 'rgba(43, 76, 126, 0.09)';
+          pts.forEach((p) => { const sp = toPx(p); ctx.beginPath(); ctx.arc(sp.x, sp.y, (td.eps / 2) * sc, 0, Math.PI * 2); ctx.fill(); });
+        }
+        // 2-單純形 (金色半透明三角形)
+        ctx.fillStyle = 'rgba(184, 134, 11, 0.22)';
+        hom.tris.forEach(([i, j, k]) => {
+          const p1 = toPx(pts[i]), p2 = toPx(pts[j]), p3 = toPx(pts[k]);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath(); ctx.fill();
+        });
+        // 1-單純形 (邊)
+        ctx.strokeStyle = COLORS.prussian; ctx.lineWidth = 1.4;
+        hom.edges.forEach(([i, j]) => {
+          const p1 = toPx(pts[i]), p2 = toPx(pts[j]);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        });
+        // 0-單純形 (頂點)
+        pts.forEach((p) => {
+          const sp = toPx(p);
+          ctx.fillStyle = COLORS.ink; ctx.beginPath(); ctx.arc(sp.x, sp.y, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.2; ctx.stroke();
+        });
+        ctx.restore();
+
+        // 右側：Persistence Barcode 持續同調條碼圖
+        const { h0Bars, h1Bars } = computeBarcodes(pts);
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(rightX, pad, rightW, ph); ctx.strokeRect(rightX, pad, rightW, ph);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText('持續同調條碼 (Persistence Barcode)', rightX + 10, pad + 20);
+
+        const bx = rightX + 16, bw = rightW - 32;
+        const mapE = (ev) => bx + (Math.min(3.0, ev) / 3.0) * bw;
+
+        // H0 條碼 (上半)
+        const h0Top = pad + 38, h0H = (ph - 70) * 0.58;
+        ctx.fillStyle = COLORS.prussian; ctx.font = '700 10px monospace'; ctx.fillText(`H₀ 連通分量 (β₀=${hom.beta0})`, bx, h0Top - 4);
+        const h0Step = Math.min(12, h0H / Math.max(1, h0Bars.length));
+        h0Bars.forEach((bar, i) => {
+          ctx.strokeStyle = COLORS.prussian; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(mapE(bar.birth), h0Top + 6 + i * h0Step); ctx.lineTo(mapE(bar.death), h0Top + 6 + i * h0Step); ctx.stroke();
+        });
+
+        // H1 條碼 (下半)
+        const h1Top = h0Top + h0H + 22, h1H = (ph - 70) * 0.36;
+        ctx.fillStyle = COLORS.hermes; ctx.fillText(`H₁ 一維孔洞 (β₁=${hom.beta1})`, bx, h1Top - 4);
+        const h1Step = Math.min(14, h1H / Math.max(1, h1Bars.length));
+        h1Bars.forEach((bar, i) => {
+          ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(mapE(bar.birth), h1Top + 8 + i * h1Step); ctx.lineTo(mapE(bar.death), h1Top + 8 + i * h1Step); ctx.stroke();
+        });
+
+        // 當前 ε 紅色垂直游標
+        const curX = mapE(td.eps);
+        ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(curX, pad + 28); ctx.lineTo(curX, pad + ph - 14); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        document.getElementById('tdaInfoBox').innerHTML = `
+          <div>V = ${hom.V} · E = ${hom.E} · F = ${hom.F}</div>
+          <div>歐拉示性數 χ = V - E + F = <strong style="color:var(--emerald);">${hom.chi}</strong></div>
+          <div>貝蒂數：<strong style="color:var(--prussian);">β₀ = ${hom.beta0}</strong> · <strong style="color:var(--hermes);">β₁ = ${hom.beta1}</strong></div>
+        `;
+        document.getElementById('telLeft').textContent = `PERSISTENT HOMOLOGY · β₀=${hom.beta0}, β₁=${hom.beta1}, χ=${hom.chi}`;
+        document.getElementById('telRight').textContent = '點擊新增點 · 拖曳移動點 · 雙擊刪除點';
+        document.getElementById('thmTitle').textContent = '持續同調與貝蒂數 (Persistent Homology)';
+        document.getElementById('thmBody').textContent = '條碼中存活區間愈長的 H₁ 橘條代表點雲中愈顯著的真實拓撲孔洞，短條則對應取樣雜訊。';
+      }
+
+      // =========================================================================
+      // 7. 模組 5：紐結理論與拓撲不變量 (3D Tubular Knot Renderer)
+      // =========================================================================
+      const KNOT_INFO = {
+        unknot: { name: '平凡結 Unknot (0₁)', c: '0', comp: '1', fox3: '否 (僅單色)', alex: '1', jones: '1' },
+        trefoil: { name: '三葉結 Trefoil (3₁)', c: '3', comp: '1', fox3: '是 ✓ (非平凡三色)', alex: 't - 1 + t⁻¹', jones: 't + t³ - t⁴' },
+        fig8: { name: '八字結 Figure-Eight (4₁)', c: '4', comp: '1', fox3: '否 (det=5, 3∤5)', alex: '-t + 3 - t⁻¹', jones: 't⁻² - t⁻¹ + 1 - t + t²' },
+        cinquefoil: { name: '五葉結 Cinquefoil (5₁)', c: '5', comp: '1', fox3: '否 (det=5)', alex: 't² - t + 1 - t⁻¹ + t⁻²', jones: 't² + t⁴ - t⁵ + t⁶ - t⁷' },
+        hopf: { name: '霍普夫鏈環 Hopf Link', c: '2', comp: '2', fox3: '否 (2 分量)', alex: 't^(1/2) - t^(-1/2)', jones: '-t^(5/2) - t^(1/2)' },
+      };
+
+      function getKnotCurves() {
+        const kn = state.knots, N = 220;
+        const sample = (fn, segs = N) => {
+          const arr = [];
+          for (let i = 0; i <= segs; i++) arr.push(fn((i / segs) * Math.PI * 2));
+          return arr;
+        };
+        if (kn.preset === 'unknot') return [sample((t) => ({ x: 1.4 * Math.cos(t), y: 1.4 * Math.sin(t), z: 0.15 * Math.sin(2 * t) }))];
+        if (kn.preset === 'trefoil') return [sample((t) => ({ x: (Math.sin(t) + 2 * Math.sin(2 * t)) * 0.55, y: (Math.cos(t) - 2 * Math.cos(2 * t)) * 0.55, z: -Math.sin(3 * t) * 0.55 }))];
+        if (kn.preset === 'fig8') return [sample((t) => ({ x: (2 + Math.cos(2 * t)) * Math.cos(3 * t) * 0.52, y: (2 + Math.cos(2 * t)) * Math.sin(3 * t) * 0.52, z: Math.sin(4 * t) * 0.65 }))];
+        if (kn.preset === 'cinquefoil') return [sample((t) => ({ x: (1.1 + 0.45 * Math.cos(5 * t)) * Math.cos(2 * t), y: (1.1 + 0.45 * Math.cos(5 * t)) * Math.sin(2 * t), z: 0.45 * Math.sin(5 * t) }))];
+        if (kn.preset === 'hopf') {
+          return [
+            sample((t) => ({ x: Math.cos(t) * 1.1 - 0.55, y: Math.sin(t) * 1.1, z: 0 }), 120),
+            sample((t) => ({ x: Math.cos(t) * 1.1 + 0.55, y: 0, z: Math.sin(t) * 1.1 }), 120),
+          ];
+        }
+        // Torus Knot T(p, q) 支援多分量 gcd(p, q)
+        const p = kn.p, q = kn.q, d = gcd(p, q);
+        const curves = [];
+        for (let c = 0; c < d; c++) {
+          const phase = (c * 2 * Math.PI) / d;
+          curves.push(sample((t) => {
+            const p1 = (p / d) * t, q1 = (q / d) * t + phase;
+            const r = 1.1 + 0.45 * Math.cos(q1);
+            return { x: r * Math.cos(p1), y: r * Math.sin(p1), z: 0.45 * Math.sin(q1) };
+          }, 200));
+        }
+        return curves;
+      }
+
+      function refreshKnotTable() {
+        const kn = state.knots;
+        let info;
+        if (kn.preset === 'torus') {
+          const d = gcd(kn.p, kn.q);
+          info = {
+            name: `環面紐結 T(${kn.p}, ${kn.q})`,
+            c: `min(${kn.p}(${kn.q}-1), ${kn.q}(${kn.p}-1)) = ${Math.min(kn.p * (kn.q - 1), kn.q * (kn.p - 1))}`,
+            comp: `${d} (gcd(${kn.p},${kn.q})=${d})`,
+            fox3: (kn.p % 3 === 0 || kn.q % 3 === 0) ? '依行列式判定' : '見模 3 著色',
+            alex: d === 1 ? '(1-t^pq)(1-t) / (1-t^p)(1-t^q)' : '多分量鏈環',
+            jones: '依 T(p,q) 遞迴公式',
+          };
+        } else info = KNOT_INFO[kn.preset];
+
+        document.getElementById('knotInvTable').innerHTML = `
+          <tr><td>名稱</td><td>${info.name}</td></tr>
+          <tr><td>交叉數 c(K)</td><td>${info.c}</td></tr>
+          <tr><td>分量數</td><td>${info.comp}</td></tr>
+          <tr><td>Fox 3-可著色</td><td>${info.fox3}</td></tr>
+          <tr><td>亞歷山大多項式 Δ</td><td>${info.alex}</td></tr>
+          <tr><td>瓊斯多項式 V</td><td>${info.jones}</td></tr>
+        `;
+      }
+
+      function renderKnots(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const kn = state.knots;
+        const curves = getKnotCurves();
+        const cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.25 * kn.zoom;
+        const foxCols = [COLORS.hermes, COLORS.prussian, COLORS.emerald];
+
+        const segs = [];
+        curves.forEach((pts, cIdx) => {
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p1 = proj3D(pts[i].x, pts[i].y, pts[i].z, cx, cy, sc, kn.yaw, kn.pitch);
+            const p2 = proj3D(pts[i + 1].x, pts[i + 1].y, pts[i + 1].z, cx, cy, sc, kn.yaw, kn.pitch);
+            const depth = 0.5 * (p1.depth + p2.depth);
+            let col = cIdx % 2 === 0 ? COLORS.prussian : COLORS.hermes;
+            if (kn.fox3) {
+              if (kn.preset === 'trefoil') col = foxCols[Math.floor((i / (pts.length - 1)) * 3) % 3];
+              else col = COLORS.muted; // 非 3-可著色以單色灰顯示
+            }
+            segs.push({ p1, p2, depth, col });
+          }
+        });
+        segs.sort((a, b) => a.depth - b.depth);
+
+        // 依深度由遠至近繪製：底層白暈間隙 + 管狀主體 + 高光線
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (const s of segs) {
+          ctx.strokeStyle = COLORS.paper; ctx.lineWidth = 17;
+          ctx.beginPath(); ctx.moveTo(s.p1.px, s.p1.py); ctx.lineTo(s.p2.px, s.p2.py); ctx.stroke();
+
+          ctx.strokeStyle = s.col; ctx.lineWidth = 10.5;
+          ctx.beginPath(); ctx.moveTo(s.p1.px, s.p1.py); ctx.lineTo(s.p2.px, s.p2.py); ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(s.p1.px - 1.5, s.p1.py - 1.5); ctx.lineTo(s.p2.px - 1.5, s.p2.py - 1.5); ctx.stroke();
+        }
+        ctx.restore();
+
+        document.getElementById('telLeft').textContent = `KNOT THEORY · ${kn.preset === 'torus' ? `T(${kn.p}, ${kn.q})` : kn.preset.toUpperCase()}`;
+        document.getElementById('telRight').textContent = '拖曳旋轉 3D 紐結 · 滾輪縮放 · 白暈間隙清晰標示上下交叉';
+        document.getElementById('thmTitle').textContent = 'Fox 三色可著色性 (Fox 3-Colorability)';
+        document.getElementById('thmBody').textContent = '三色可著色性是 Reidemeister 移動下的拓撲不變量：三葉結可非平凡三著色，而平凡結與八字結不能，由此直接證明三葉結無法解開為平凡結。';
+      }
+
+      // =========================================================================
+      // 8. 統一渲染與動畫主迴圈
+      // =========================================================================
+      function render(bg = COLORS.paper) {
+        if (state.module === 'surfaces') renderSurfaces(bg);
+        else if (state.module === 'pointset') renderPointSet(bg);
+        else if (state.module === 'homotopy') renderHomotopy(bg);
+        else if (state.module === 'tda') renderTDA(bg);
+        else if (state.module === 'knots') renderKnots(bg);
+      }
+
+      function animLoop() {
+        if (state.module === 'surfaces' && state.surfaces.playing) {
+          state.surfaces.t += 0.012;
+          if (state.surfaces.t >= 1) { state.surfaces.t = 1; state.surfaces.playing = false; document.getElementById('btnSurfPlay').textContent = '▶ 播放黏合變形'; }
+          document.getElementById('surfT').value = state.surfaces.t;
+          document.getElementById('surfTVal').textContent = `${Math.round(state.surfaces.t * 100)}%`;
+          renderSurfaces();
+        } else if (state.module === 'homotopy' && state.homotopy.playing) {
+          state.homotopy.s += 0.012;
+          if (state.homotopy.s >= 1) { state.homotopy.s = 1; state.homotopy.playing = false; document.getElementById('btnHomPlay').textContent = '▶ 播放同倫變形'; }
+          document.getElementById('homS').value = state.homotopy.s;
+          document.getElementById('homSVal').textContent = state.homotopy.s.toFixed(2);
+          renderHomotopy();
+        } else if (state.module === 'tda' && state.tda.playing) {
+          state.tda.eps += 0.012;
+          if (state.tda.eps >= 3.0) { state.tda.eps = 0; }
+          document.getElementById('tdaEps').value = state.tda.eps;
+          document.getElementById('tdaEpsVal').textContent = state.tda.eps.toFixed(2);
+          renderTDA();
+        } else if (state.module === 'knots' && state.knots.spin) {
+          state.knots.yaw += 0.01;
+          renderKnots();
+        }
+        requestAnimationFrame(animLoop);
+      }
+
+      // =========================================================================
+      // 9. Pointer Events 統一畫布互動 (滑鼠與觸控)
+      // =========================================================================
+      let dragMode = null, lastPt = { x: 0, y: 0 };
+      function getPtr(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        const pt = getPtr(e);
+        lastPt = pt;
+
+        if (state.module === 'surfaces' && surfLeftBox) {
+          const b = surfLeftBox;
+          if (pt.x >= b.x - 20 && pt.x <= b.x + b.size + 20 && pt.y >= b.y - 20 && pt.y <= b.y + b.size + 20) {
+            dragMode = 'surfParticle';
+          } else {
+            dragMode = 'surfRot';
+          }
+        } else if (state.module === 'homotopy' && homCoord) {
+          const hm = state.homotopy;
+          const hit = (p) => { const sp = homCoord.toPx(p); return Math.hypot(pt.x - sp.x, pt.y - sp.y) < 16; };
+          for (let i = 0; i < hm.punctures.length; i++) if (hit(hm.punctures[i])) { dragMode = { t: 'punc', i }; return; }
+          for (let i = 0; i < hm.ctrl0.length; i++) if (hit(hm.ctrl0[i])) { dragMode = { t: 'c0', i }; return; }
+          for (let i = 0; i < hm.ctrl1.length; i++) if (hit(hm.ctrl1[i])) { dragMode = { t: 'c1', i }; return; }
+        } else if (state.module === 'tda' && tdaLeftBox) {
+          const b = tdaLeftBox;
+          if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y + 26 && pt.y <= b.y + b.h) {
+            const hit = state.tda.pts.findIndex((p) => { const sp = b.toPx(p); return Math.hypot(pt.x - sp.x, pt.y - sp.y) < 14; });
+            if (hit >= 0) dragMode = { t: 'tdaPt', i: hit };
+            else { state.tda.pts.push(b.toW(pt.x, pt.y)); renderTDA(); }
+          }
+        } else if (state.module === 'knots') {
+          dragMode = 'knotRot';
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragMode) return;
+        const pt = getPtr(e);
+        const dx = pt.x - lastPt.x, dy = pt.y - lastPt.y;
+
+        if (dragMode === 'surfParticle' && surfLeftBox) {
+          const sf = state.surfaces, b = surfLeftBox;
+          let u = (pt.x - b.x) / b.size, v = 1 - (pt.y - b.y) / b.size;
+          // 穿越黏合邊傳送與手性翻轉邏輯
+          if (u < 0 || u > 1) {
+            const crossRight = u > 1;
+            u = ((u % 1) + 1) % 1;
+            if (sf.preset === 'mobius' || sf.preset === 'klein' || sf.preset === 'rp2') {
+              v = 1 - v; sf.handedness *= -1; sf.flippedAlert = true; refreshSurfPanel();
+            }
+          }
+          if (v < 0 || v > 1) {
+            if (sf.preset === 'mobius') v = Math.max(0.02, Math.min(0.98, v));
+            else {
+              v = ((v % 1) + 1) % 1;
+              if (sf.preset === 'rp2') { u = 1 - u; sf.handedness *= -1; sf.flippedAlert = true; refreshSurfPanel(); }
+            }
+          }
+          sf.u = Math.max(0, Math.min(1, u)); sf.v = Math.max(0, Math.min(1, v));
+          sf.trail.push({ u: sf.u, v: sf.v });
+          if (sf.trail.length > 260) sf.trail.shift();
+          renderSurfaces();
+        } else if (dragMode === 'surfRot') {
+          state.surfaces.yaw += dx * 0.01;
+          state.surfaces.pitch = Math.max(-1.35, Math.min(1.35, state.surfaces.pitch + dy * 0.01));
+          lastPt = pt; renderSurfaces();
+        } else if (dragMode.t === 'punc' && homCoord) {
+          const wPos = homCoord.toW(pt.x, pt.y);
+          state.homotopy.punctures[dragMode.i].x = wPos.x; state.homotopy.punctures[dragMode.i].y = wPos.y;
+          renderHomotopy();
+        } else if (dragMode.t === 'c0' && homCoord) {
+          state.homotopy.ctrl0[dragMode.i] = homCoord.toW(pt.x, pt.y); renderHomotopy();
+        } else if (dragMode.t === 'c1' && homCoord) {
+          state.homotopy.ctrl1[dragMode.i] = homCoord.toW(pt.x, pt.y); renderHomotopy();
+        } else if (dragMode.t === 'tdaPt' && tdaLeftBox) {
+          state.tda.pts[dragMode.i] = tdaLeftBox.toW(pt.x, pt.y); renderTDA();
+        } else if (dragMode === 'knotRot') {
+          state.knots.yaw += dx * 0.01;
+          state.knots.pitch = Math.max(-1.35, Math.min(1.35, state.knots.pitch + dy * 0.01));
+          lastPt = pt; renderKnots();
+        }
+      });
+
+      canvas.addEventListener('pointerup', () => { dragMode = null; });
+      canvas.addEventListener('dblclick', (e) => {
+        if (state.module === 'tda' && tdaLeftBox && state.tda.pts.length > 3) {
+          const pt = getPtr(e);
+          const hit = state.tda.pts.findIndex((p) => { const sp = tdaLeftBox.toPx(p); return Math.hypot(pt.x - sp.x, pt.y - sp.y) < 14; });
+          if (hit >= 0) { state.tda.pts.splice(hit, 1); renderTDA(); }
+        }
+      });
+      canvas.addEventListener('wheel', (e) => {
+        if (state.module === 'surfaces') {
+          e.preventDefault(); state.surfaces.zoom = Math.max(0.5, Math.min(2.2, state.surfaces.zoom * (e.deltaY < 0 ? 1.08 : 0.92))); renderSurfaces();
+        } else if (state.module === 'knots') {
+          e.preventDefault(); state.knots.zoom = Math.max(0.5, Math.min(2.2, state.knots.zoom * (e.deltaY < 0 ? 1.08 : 0.92))); renderKnots();
+        }
+      }, { passive: false });
+
+      // =========================================================================
+      // 10. 模組切換、UI 事件綁定與匯出
+      // =========================================================================
+      function switchModule(mod) {
+        state.module = mod;
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.mod === mod));
+        document.querySelectorAll('.mod-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `panel-${mod}`));
+        render();
+      }
+
+      function bindUI() {
+        document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchModule(b.dataset.mod)));
+
+        // 模組 1
+        document.getElementById('surfPreset').addEventListener('change', (e) => {
+          state.surfaces.preset = e.target.value;
+          state.surfaces.handedness = 1; state.surfaces.flippedAlert = false;
+          state.surfaces.trail = [{ u: state.surfaces.u, v: state.surfaces.v }];
+          refreshSurfPanel(); renderSurfaces();
+        });
+        document.getElementById('surfT').addEventListener('input', (e) => {
+          state.surfaces.t = +e.target.value; document.getElementById('surfTVal').textContent = `${Math.round(state.surfaces.t * 100)}%`; renderSurfaces();
+        });
+        document.getElementById('btnSurfPlay').addEventListener('click', () => {
+          if (state.surfaces.playing) { state.surfaces.playing = false; document.getElementById('btnSurfPlay').textContent = '▶ 播放黏合變形'; }
+          else { if (state.surfaces.t >= 0.99) state.surfaces.t = 0; state.surfaces.playing = true; document.getElementById('btnSurfPlay').textContent = '⏸ 暫停變形'; }
+        });
+        document.getElementById('btnSurfClearTrail').addEventListener('click', () => {
+          state.surfaces.handedness = 1; state.surfaces.flippedAlert = false;
+          state.surfaces.trail = [{ u: state.surfaces.u, v: state.surfaces.v }];
+          refreshSurfPanel(); renderSurfaces();
+        });
+
+        // 模組 2
+        const psPresets = {
+          discrete: Array.from({ length: 16 }, (_, i) => i),
+          indiscrete: [0, 15],
+          sierpinski: [0, 1, 3, 7, 15],
+          particular: [0, 1, 3, 5, 7, 9, 11, 13, 15],
+          chain: [0, 1, 3, 7, 15],
+          twocomp: [0, 3, 12, 15],
+        };
+        document.getElementById('psPreset').addEventListener('change', (e) => {
+          state.pointset.preset = e.target.value;
+          state.pointset.openMaskSet = new Set(psPresets[e.target.value]);
+          refreshPointSetUI(); renderPointSet();
+        });
+        document.getElementById('btnPsClose').addEventListener('click', () => {
+          state.pointset.openMaskSet = closeTopology(state.pointset.openMaskSet);
+          refreshPointSetUI(); renderPointSet();
+          showToast('已自動補齊聯集與交集閉包，形成合法拓撲 τ');
+        });
+
+        // 模組 3
+        const homPresets = {
+          null: { p: [{ x: 0, y: 0.3, lbl: 'a' }], c0: [{ x: -1.1, y: -0.9 }, { x: -0.4, y: -0.4 }, { x: 0.6, y: -0.6 }], c1: [{ x: -0.5, y: -1.1 }, { x: 0, y: -0.9 }, { x: 0.5, y: -1.1 }] },
+          w1: { p: [{ x: 0, y: 0, lbl: 'a' }], c0: [{ x: -1.2, y: -0.4 }, { x: -1.0, y: 1.0 }, { x: 1.0, y: 1.0 }, { x: 1.2, y: -0.4 }], c1: [{ x: -0.7, y: -0.6 }, { x: 0, y: 0.8 }, { x: 0.7, y: -0.6 }] },
+          w2: { p: [{ x: 0, y: 0, lbl: 'a' }], c0: [{ x: -1.2, y: 0 }, { x: 0, y: 1.1 }, { x: 1.1, y: 0 }, { x: 0, y: -0.9 }, { x: -0.9, y: 0.1 }, { x: 0, y: 0.8 }, { x: 0.9, y: 0 }], c1: [{ x: -0.5, y: -1.0 }, { x: 0, y: -0.8 }, { x: 0.5, y: -1.0 }] },
+          comm: { p: [{ x: -0.9, y: 0, lbl: 'a' }, { x: 0.9, y: 0, lbl: 'b' }], c0: [{ x: -1.8, y: -0.6 }, { x: -1.5, y: 1.1 }, { x: 0.2, y: 0.6 }, { x: 1.6, y: 1.0 }, { x: 1.7, y: -0.7 }], c1: [{ x: -0.8, y: -0.9 }, { x: -0.4, y: -0.2 }, { x: 0, y: 0.1 }, { x: 0.4, y: -0.2 }, { x: 0.8, y: -0.9 }] },
+          eq: { p: [{ x: 0, y: 0, lbl: 'a' }], c0: [{ x: -1.3, y: 0 }, { x: 0, y: 1.3 }, { x: 1.3, y: 0 }], c1: [{ x: -0.9, y: -0.2 }, { x: 0.2, y: 0.9 }, { x: 1.0, y: -0.2 }] },
+          neq: { p: [{ x: 0, y: 0, lbl: 'a' }], c0: [{ x: -1.2, y: 0 }, { x: 0, y: 1.2 }, { x: 1.2, y: 0 }], c1: [{ x: -0.6, y: -1.0 }, { x: 0, y: -0.7 }, { x: 0.6, y: -1.0 }] },
+        };
+        document.getElementById('homPreset').addEventListener('change', (e) => {
+          const pr = homPresets[e.target.value];
+          state.homotopy.preset = e.target.value;
+          state.homotopy.punctures = pr.p.map((x) => ({ ...x }));
+          state.homotopy.ctrl0 = pr.c0.map((x) => ({ ...x }));
+          state.homotopy.ctrl1 = pr.c1.map((x) => ({ ...x }));
+          state.homotopy.s = 0; document.getElementById('homS').value = 0; document.getElementById('homSVal').textContent = '0.00';
+          renderHomotopy();
+        });
+        document.getElementById('btnAddPunc').addEventListener('click', () => {
+          const hm = state.homotopy;
+          if (hm.punctures.length >= 4) { showToast('最多支援 4 個穿孔'); return; }
+          const lbl = ['a', 'b', 'c', 'd'][hm.punctures.length];
+          hm.punctures.push({ x: (Math.random() - 0.5) * 2.2, y: (Math.random() - 0.5) * 1.4, lbl });
+          renderHomotopy();
+        });
+        document.getElementById('btnRemPunc').addEventListener('click', () => {
+          if (state.homotopy.punctures.length > 0) { state.homotopy.punctures.pop(); renderHomotopy(); }
+        });
+        document.getElementById('homS').addEventListener('input', (e) => {
+          state.homotopy.s = +e.target.value; document.getElementById('homSVal').textContent = state.homotopy.s.toFixed(2); renderHomotopy();
+        });
+        document.getElementById('btnHomPlay').addEventListener('click', () => {
+          if (state.homotopy.playing) { state.homotopy.playing = false; document.getElementById('btnHomPlay').textContent = '▶ 播放同倫變形'; }
+          else { if (state.homotopy.s >= 0.99) state.homotopy.s = 0; state.homotopy.playing = true; document.getElementById('btnHomPlay').textContent = '⏸ 暫停同倫'; }
+        });
+
+        // 模組 4
+        document.getElementById('tdaPreset').addEventListener('change', (e) => { state.tda.preset = e.target.value; loadTdaPreset(e.target.value); renderTDA(); });
+        document.getElementById('tdaEps').addEventListener('input', (e) => { state.tda.eps = +e.target.value; document.getElementById('tdaEpsVal').textContent = state.tda.eps.toFixed(2); renderTDA(); });
+        document.getElementById('chkTdaBalls').addEventListener('change', (e) => { state.tda.showBalls = e.target.checked; renderTDA(); });
+        document.getElementById('btnTdaPlay').addEventListener('click', () => {
+          state.tda.playing = !state.tda.playing;
+          document.getElementById('btnTdaPlay').textContent = state.tda.playing ? '⏸ 暫停掃描' : '▶ 掃描過濾 ε';
+        });
+
+        // 模組 5
+        document.getElementById('knotPreset').addEventListener('change', (e) => {
+          state.knots.preset = e.target.value;
+          document.getElementById('knotPQWrap').classList.toggle('hidden', e.target.value !== 'torus');
+          refreshKnotTable(); renderKnots();
+        });
+        document.getElementById('knP').addEventListener('input', (e) => { state.knots.p = +e.target.value; document.getElementById('knPVal').textContent = state.knots.p; refreshKnotTable(); renderKnots(); });
+        document.getElementById('knQ').addEventListener('input', (e) => { state.knots.q = +e.target.value; document.getElementById('knQVal').textContent = state.knots.q; refreshKnotTable(); renderKnots(); });
+        document.getElementById('chkFox3').addEventListener('change', (e) => { state.knots.fox3 = e.target.checked; renderKnots(); });
+        document.getElementById('chkKnotSpin').addEventListener('change', (e) => { state.knots.spin = e.target.checked; });
+
+        // 全域重設、JSON、PNG
+        document.getElementById('btnReset').addEventListener('click', () => {
+          const cur = state.module;
+          state = createDefaultState(); state.module = cur;
+          loadTdaPreset('circle'); refreshSurfPanel(); refreshPointSetUI(); refreshKnotTable();
+          render(); showToast('已重設所有拓撲實驗室狀態');
+        });
+
+        const jsonModal = document.getElementById('jsonModal');
+        const jsonTa = document.getElementById('jsonTextarea');
+        const jsonErr = document.getElementById('jsonErr');
+        document.getElementById('btnJson').addEventListener('click', () => {
+          const payload = { module: state.module, data: state[state.module] };
+          jsonTa.value = JSON.stringify(payload, (k, v) => (v instanceof Set ? [...v] : v), 2);
+          jsonErr.classList.add('hidden'); jsonModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.add('hidden'));
+        document.getElementById('btnCopyJson').addEventListener('click', () => { jsonTa.select(); document.execCommand('copy'); showToast('已複製 JSON 至剪貼簿'); });
+        document.getElementById('btnApplyJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(jsonTa.value);
+            if (!parsed.module || !state[parsed.module] || !parsed.data) throw new Error('JSON 結構不符');
+            state[parsed.module] = { ...state[parsed.module], ...parsed.data };
+            if (parsed.module === 'pointset' && Array.isArray(state.pointset.openMaskSet)) {
+              state.pointset.openMaskSet = new Set(state.pointset.openMaskSet);
+            }
+            jsonModal.classList.add('hidden');
+            refreshSurfPanel(); refreshPointSetUI(); refreshKnotTable();
+            switchModule(parsed.module); showToast('已成功還原狀態');
+          } catch (ex) { jsonErr.textContent = `解析失敗：${ex.message}`; jsonErr.classList.remove('hidden'); }
+        });
+
+        const pngModal = document.getElementById('pngModal');
+        document.getElementById('btnPng').addEventListener('click', () => pngModal.classList.remove('hidden'));
+        document.getElementById('btnClosePng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnCancelPng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnConfirmPng').addEventListener('click', () => {
+          const bg = document.querySelector('input[name="pngBg"]:checked').value;
+          render(bg === 'paper' ? COLORS.paper : 'transparent');
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `topology-atelier-${state.module}-${Date.now()}.png`;
+          a.click();
+          render(); pngModal.classList.add('hidden');
+          showToast('已匯出高解析 PNG');
+        });
+
+        const ro = new ResizeObserver(() => { resizeCanvas(); render(); });
+        ro.observe(canvasWrap);
+      }
+
+      // 啟動初始化
+      window.addEventListener('load', () => {
+        loadTdaPreset('circle');
+        refreshSurfPanel();
+        refreshPointSetUI();
+        refreshKnotTable();
+        bindUI();
+        resizeCanvas();
+        switchModule('surfaces');
+        requestAnimationFrame(animLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

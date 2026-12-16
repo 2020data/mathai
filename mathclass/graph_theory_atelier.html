@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圖論實驗室 · Graph Theory Atelier</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC, Playfair Display, Noto Sans TC, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F6F4EF',
+            card: '#FAF9F5',
+            ink: '#1C1B19',
+            muted: '#6B665E',
+            hairline: '#DCD6CA',
+            hermes: '#F37021',
+            hermesDark: '#D65C13',
+            cobalt: '#2B6CB0',
+            ochre: '#B7791F',
+            forest: '#2F6F4E',
+            crimson: '#B83227',
+            slateInk: '#3B4252',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', '"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"IBM Plex Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F4EF;
+      color: #1C1B19;
+      font-family: "Noto Sans TC", system-ui, sans-serif;
+    }
+
+    /* 細緻學術風格捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFECE5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8C1B4;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9E978B;
+    }
+
+    /* 典藏範圍滑桿 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #DCD6CA;
+      height: 3px;
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #F37021;
+      border: 2px solid #F6F4EF;
+      box-shadow: 0 1px 3px rgba(28, 27, 25, 0.25);
+      cursor: pointer;
+    }
+
+    /* 建築工程點陣格線 */
+    .canvas-dot-grid {
+      background-color: #F6F4EF;
+      background-image: radial-gradient(rgba(107, 102, 94, 0.24) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* 矩陣儲存格互動高亮 */
+    .matrix-cell {
+      transition: background-color 0.1s ease, color 0.1s ease;
+    }
+    .matrix-cell:hover {
+      background-color: #F37021 !important;
+      color: #FFFFFF !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-paper text-ink selection:bg-hermes/20 selection:text-ink">
+
+  <!-- ==================== 頂部極簡刊頭 ==================== -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b border-hairline">
+    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 左側品牌標題 -->
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-ink text-paper flex items-center justify-center font-serif font-bold text-base tracking-tight select-none">
+          G
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-base sm:text-lg leading-tight tracking-wide text-ink">
+            圖論實驗室 <span class="text-hermes font-normal">·</span> <span class="font-normal text-xs sm:text-sm tracking-widest text-muted uppercase">Graph Theory Atelier</span>
+          </h1>
+          <p class="text-[11px] font-mono text-muted hidden sm:block">COMBINATORICS, ALGORITHMS &amp; SPECTRAL GRAPH THEORY</p>
+        </div>
+      </div>
+
+      <!-- 右側全域控制列 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- 有向 / 無向切換 -->
+        <div class="flex items-center bg-card p-0.5 rounded border border-hairline text-xs">
+          <button id="btnUndirected" class="px-2.5 py-1 rounded font-medium bg-ink text-paper transition-colors">無向圖</button>
+          <button id="btnDirected" class="px-2.5 py-1 rounded font-medium text-muted hover:text-ink transition-colors">有向圖</button>
+        </div>
+
+        <!-- 顯示權重開關 -->
+        <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-hairline bg-white text-xs cursor-pointer select-none">
+          <input id="chkShowWeights" type="checkbox" checked class="accent-hermes w-3.5 h-3.5" />
+          <span>顯示權重</span>
+        </label>
+
+        <button id="btnQuickRandom" title="快速生成隨機圖 G(n, p)" class="px-3 py-1.5 rounded border border-hairline bg-white hover:border-hermes hover:text-hermes text-xs font-medium transition-colors">
+          ✦ 隨機生成
+        </button>
+        <button id="btnOpenJson" title="複製或匯入 JSON 圖譜" class="px-3 py-1.5 rounded border border-hairline bg-white hover:border-ink text-xs font-medium transition-colors">
+          JSON 分享
+        </button>
+        <button id="btnOpenExport" title="匯出高解析 PNG 或 SVG" class="px-3 py-1.5 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium transition-colors shadow-sm">
+          匯出 PNG / SVG
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主要雙欄工作區 ==================== -->
+  <main class="flex-1 flex flex-col lg:flex-row max-w-[1920px] w-full mx-auto overflow-hidden">
+
+    <!-- 左欄：控制、演算法與譜分析面板 -->
+    <aside class="w-full lg:w-[410px] xl:w-[440px] border-b lg:border-b-0 lg:border-r border-hairline bg-card flex flex-col lg:h-[calc(100vh-61px)]">
+      <!-- 分頁切換列 -->
+      <div class="grid grid-cols-3 border-b border-hairline bg-paper text-xs font-medium" role="tablist">
+        <button data-tab="build" class="side-tab py-2.5 px-2 border-b-2 border-hermes text-ink bg-card transition-colors">
+          建構與圖譜
+        </button>
+        <button data-tab="algo" class="side-tab py-2.5 px-2 border-b-2 border-transparent text-muted hover:text-ink transition-colors">
+          演算法視覺化
+        </button>
+        <button data-tab="spectral" class="side-tab py-2.5 px-2 border-b-2 border-transparent text-muted hover:text-ink transition-colors">
+          矩陣與譜分析
+        </button>
+      </div>
+
+      <!-- 可捲動分頁內容 -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+        <!-- ==================== 分頁 1：建構與圖譜 ==================== -->
+        <section id="tab-build" class="tab-panel space-y-5">
+          <div>
+            <h2 class="font-serif font-semibold text-sm text-ink mb-2">經典圖譜庫 (Classic Presets)</h2>
+            <div class="grid grid-cols-2 gap-2" id="presetButtons">
+              <button data-preset="weighted_demo" class="preset-btn px-3 py-2 text-left rounded border border-hairline bg-white hover:border-hermes transition-colors">
+                <div class="text-xs font-medium text-ink">帶權示範網路</div>
+                <div class="text-[10px] font-mono text-muted">Weighted Network</div>
+              </button>
+              <button data-preset="petersen" class="preset-btn px-3 py-2 text-left rounded border border-hairline bg-white hover:border-hermes transition-colors">
+                <div class="text-xs font-medium text-ink">彼得森圖</div>
+                <div class="text-[10px] font-mono text-muted">Petersen · 3-regular</div>
+              </button>
+              <button data-preset="k5" class="preset-btn px-3 py-2 text-left rounded border border-hairline bg-white hover:border-hermes transition-colors">
+                <div class="text-xs font-medium text-ink">完全圖 K₅</div>
+                <div class="text-[10px] font-mono text-muted">Complete · 5 nodes</div>
+              </button>
+              <button data-preset="k6" class="preset-btn px-3 py-2 text-left rounded border border-hairline bg-white hover:border-hermes transition-colors">
+                <div class="text-xs font-medium text-ink">完全圖 K₆</div>
+                <div class="text-[10px] font-mono text-muted">Complete · 6 nodes</div>
+              </button>
+              <button data-preset="k33" class="preset-btn px-3 py-2 text-left rounded border border-hairline bg-white hover:border-hermes transition-colors">
+                <div class="text-xs font-medium text-ink">完全二分圖 K₃,₃</div>
+                <div class="text-[10px] font-mono text-muted">Bipartite · Non-planar</div>
+              </button>
+              <button data-preset="q3" class="preset-btn px-3 py-2 text-left rounded border border-hairline bg-white hover:border-hermes transition-colors">
+                <div class="text-xs font-medium text-ink">正立方體圖 Q₃</div>
+                <div class="text-[10px] font-mono text-muted">Hypercube · 8 nodes</div>
+              </button>
+              <button data-preset="w6" class="preset-btn px-3 py-2 text-left rounded border border-hairline bg-white hover:border-hermes transition-colors">
+                <div class="text-xs font-medium text-ink">輪圖 W₆</div>
+                <div class="text-[10px] font-mono text-muted">Wheel Graph · 7 nodes</div>
+              </button>
+              <button data-preset="dag_demo" class="preset-btn px-3 py-2 text-left rounded border border-hairline bg-white hover:border-hermes transition-colors">
+                <div class="text-xs font-medium text-ink">有向無環圖 DAG</div>
+                <div class="text-[10px] font-mono text-muted">Topological Demo</div>
+              </button>
+            </div>
+          </div>
+
+          <hr class="border-hairline" />
+
+          <!-- Erdős–Rényi 隨機圖生成器 -->
+          <div class="p-3.5 rounded bg-white border border-hairline space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif font-semibold text-xs text-ink">Erdős–Rényi 隨機圖 G(n, p)</h3>
+              <span class="text-[10px] font-mono text-muted">RANDOM MODEL</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted">頂點數 n</span>
+                <span id="randNVal" class="font-mono font-semibold text-hermes">8</span>
+              </div>
+              <input id="randN" type="range" min="3" max="16" value="8" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted">連線機率 p</span>
+                <span id="randPVal" class="font-mono font-semibold text-hermes">0.35</span>
+              </div>
+              <input id="randP" type="range" min="0.1" max="0.9" step="0.05" value="0.35" class="w-full" />
+            </div>
+            <button id="btnGenRandom" class="w-full py-1.5 rounded bg-ink hover:bg-ink/90 text-paper text-xs font-medium transition-colors">
+              生成 G(n, p) 隨機圖
+            </button>
+          </div>
+
+          <!-- 操作指南卡片 -->
+          <div class="p-3.5 rounded bg-paper border border-hairline space-y-1.5 text-xs text-muted leading-relaxed">
+            <div class="font-serif font-semibold text-ink text-xs mb-1">畫布操作指南</div>
+            <p>• <strong class="text-ink">移動 / 選取</strong>：拖曳頂點調整位置；拖曳空白處平移畫布；滾輪縮放。</p>
+            <p>• <strong class="text-ink">新增頂點</strong>：點擊畫布空白處立即建立新頂點。</p>
+            <p>• <strong class="text-ink">連接邊</strong>：依序點擊兩個頂點（或自起點拖曳至終點）建立邊。</p>
+            <p>• <strong class="text-ink">編輯權重</strong>：點擊任意邊即可修改其數值權重。</p>
+          </div>
+        </section>
+
+        <!-- ==================== 分頁 2：演算法視覺化 ==================== -->
+        <section id="tab-algo" class="tab-panel hidden space-y-4">
+          <div>
+            <label for="algoSelect" class="block text-xs font-medium text-muted mb-1.5">選擇圖論演算法</label>
+            <select id="algoSelect" class="w-full px-3 py-2 text-xs font-medium bg-white border border-hairline rounded focus:outline-none focus:border-hermes">
+              <option value="dijkstra">Dijkstra 最短路徑 (Shortest Path)</option>
+              <option value="bfs">BFS 廣度優先搜尋 (Breadth-First Search)</option>
+              <option value="dfs">DFS 深度優先搜尋 (Depth-First Search)</option>
+              <option value="kruskal">Kruskal 最小生成樹 (MST)</option>
+              <option value="prim">Prim 最小生成樹 (MST)</option>
+              <option value="welsh_powell">Welsh-Powell 圖著色 (Graph Coloring)</option>
+              <option value="euler">歐拉路徑 / 迴路追蹤 (Hierholzer)</option>
+              <option value="topo">拓撲排序 (Topological Sort · 有向圖)</option>
+            </select>
+          </div>
+
+          <!-- 起點 / 終點選擇 -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="startNodeSelect" class="block text-[11px] font-medium text-muted mb-1">起點 (Source s)</label>
+              <select id="startNodeSelect" class="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes"></select>
+            </div>
+            <div>
+              <label for="endNodeSelect" class="block text-[11px] font-medium text-muted mb-1">終點 (Target t · Dijkstra)</label>
+              <select id="endNodeSelect" class="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes"></select>
+            </div>
+          </div>
+
+          <!-- 播放控制列 -->
+          <div class="p-3.5 rounded bg-white border border-hairline space-y-3">
+            <div class="flex items-center gap-2">
+              <button id="btnAlgoPlay" class="flex-1 py-2 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium transition-colors shadow-sm">
+                ▶ 執行 / 暫停
+              </button>
+              <button id="btnAlgoStep" class="px-3 py-2 rounded border border-hairline bg-paper hover:border-ink text-xs font-medium transition-colors">
+                單步 ⏭
+              </button>
+              <button id="btnAlgoReset" class="px-3 py-2 rounded border border-hairline bg-paper hover:border-crimson hover:text-crimson text-xs font-medium transition-colors">
+                重置
+              </button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-muted">動畫速度</span>
+                <span id="algoSpeedVal" class="font-mono text-ink">650 ms/步</span>
+              </div>
+              <input id="algoSpeed" type="range" min="150" max="1500" step="50" value="650" class="w-full" />
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-hairline">
+              <span class="text-muted">當前進度</span>
+              <span id="algoProgress" class="text-ink font-semibold">0 / 0 步</span>
+            </div>
+          </div>
+
+          <!-- 演算法摘要結果 -->
+          <div id="algoSummaryBox" class="hidden p-3 rounded bg-hermes/10 border border-hermes/40 text-xs font-mono text-ink leading-relaxed"></div>
+
+          <!-- 即時推演紀錄 (Execution Trace) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-serif font-semibold text-ink">演算法推演紀錄 (Execution Trace)</span>
+              <span class="text-[10px] font-mono text-muted">LIVE LOG</span>
+            </div>
+            <div id="algoTraceLog" class="h-56 overflow-y-auto p-3 rounded bg-white border border-hairline font-mono text-[11px] text-ink space-y-1.5 leading-relaxed">
+              <div class="text-muted">尚未執行演算法。請選擇演算法並點擊「執行」或「單步」。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 分頁 3：矩陣與譜分析 ==================== -->
+        <section id="tab-spectral" class="tab-panel hidden space-y-5">
+          <!-- 矩陣切換 -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-serif font-semibold text-sm text-ink">圖矩陣表示 (Graph Matrices)</h2>
+              <div class="flex bg-paper p-0.5 rounded border border-hairline text-[11px] font-mono">
+                <button data-matrix="A" class="mat-btn px-2 py-0.5 rounded bg-ink text-paper">A</button>
+                <button data-matrix="D" class="mat-btn px-2 py-0.5 rounded text-muted hover:text-ink">D</button>
+                <button data-matrix="L" class="mat-btn px-2 py-0.5 rounded text-muted hover:text-ink">L=D-A</button>
+              </div>
+            </div>
+            <p class="text-[11px] text-muted mb-2">滑鼠懸停矩陣元素可於畫布同步高亮對應頂點與邊。</p>
+            <div id="matrixContainer" class="overflow-x-auto rounded border border-hairline bg-white p-2"></div>
+          </div>
+
+          <hr class="border-hairline" />
+
+          <!-- 圖不變量摘要 -->
+          <div class="space-y-2">
+            <h3 class="font-serif font-semibold text-sm text-ink">數理不變量 (Graph Invariants)</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded bg-white border border-hairline">
+                <div class="text-[10px] font-mono text-muted">MAX / MIN DEGREE</div>
+                <div id="invDegMinMax" class="font-mono font-semibold text-ink mt-0.5">Δ = 0, δ = 0</div>
+              </div>
+              <div class="p-2.5 rounded bg-white border border-hairline">
+                <div class="text-[10px] font-mono text-muted">AVG DEGREE</div>
+                <div id="invDegAvg" class="font-mono font-semibold text-ink mt-0.5">0.00</div>
+              </div>
+              <div class="p-2.5 rounded bg-white border border-hairline">
+                <div class="text-[10px] font-mono text-muted">BIPARTITE 二分圖</div>
+                <div id="invBipartite" class="font-mono font-semibold text-ink mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded bg-white border border-hairline">
+                <div class="text-[10px] font-mono text-muted">EULERIAN 歐拉性質</div>
+                <div id="invEuler" class="font-mono font-semibold text-ink mt-0.5">—</div>
+              </div>
+            </div>
+            <div class="p-2.5 rounded bg-white border border-hairline">
+              <div class="text-[10px] font-mono text-muted">DEGREE SEQUENCE 度數序列</div>
+              <div id="invDegSeq" class="font-mono text-xs text-ink mt-0.5 break-all">[]</div>
+            </div>
+          </div>
+
+          <!-- 拉普拉斯譜與代數連通度 -->
+          <div class="p-3.5 rounded bg-white border border-hairline space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif font-semibold text-xs text-ink">拉普拉斯譜分析 (Laplacian Spectrum)</h3>
+              <span class="text-[10px] font-mono text-hermes">JACOBI EIGEN</span>
+            </div>
+            <div id="spectralNote" class="text-[11px] text-muted hidden"></div>
+            <div id="spectralValues" class="space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div class="p-2 rounded bg-paper border border-hairline">
+                  <div class="text-[10px] font-mono text-muted">Fiedler 值 λ₂ (代數連通度)</div>
+                  <div id="specLambda2" class="font-mono font-semibold text-sm text-hermes mt-0.5">—</div>
+                </div>
+                <div class="p-2 rounded bg-paper border border-hairline">
+                  <div class="text-[10px] font-mono text-muted">最大特徵值 λₘₐₓ</div>
+                  <div id="specLambdaMax" class="font-mono font-semibold text-sm text-ink mt-0.5">—</div>
+                </div>
+              </div>
+              <div class="p-2 rounded bg-paper border border-hairline">
+                <div class="text-[10px] font-mono text-muted mb-0.5">完整特徵值譜 Spec(L)</div>
+                <div id="specAll" class="font-mono text-[11px] text-ink leading-relaxed break-words">—</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- 右欄：互動式畫布與遙測列 -->
+    <section class="flex-1 flex flex-col min-h-[540px] lg:h-[calc(100vh-61px)] bg-paper relative">
+      <!-- 上方微距工具列 -->
+      <div class="px-3 py-2 border-b border-hairline bg-card/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <!-- 互動模式 -->
+        <div class="flex flex-wrap items-center gap-1" id="modeToolbar">
+          <button data-mode="select" class="mode-btn px-2.5 py-1 rounded bg-ink text-paper font-medium transition-colors">移動 / 選取</button>
+          <button data-mode="addNode" class="mode-btn px-2.5 py-1 rounded border border-hairline bg-white text-ink hover:border-hermes transition-colors">+ 新增頂點</button>
+          <button data-mode="addEdge" class="mode-btn px-2.5 py-1 rounded border border-hairline bg-white text-ink hover:border-hermes transition-colors">⟿ 連接邊</button>
+          <button data-mode="editWeight" class="mode-btn px-2.5 py-1 rounded border border-hairline bg-white text-ink hover:border-hermes transition-colors">✎ 編輯權重</button>
+          <button data-mode="delete" class="mode-btn px-2.5 py-1 rounded border border-hairline bg-white text-ink hover:border-crimson hover:text-crimson transition-colors">✕ 刪除</button>
+          <button data-mode="setSource" class="mode-btn px-2.5 py-1 rounded border border-hairline bg-white text-ink hover:border-hermes transition-colors">◉ 設為起點</button>
+        </div>
+
+        <!-- 排版與清除 -->
+        <div class="flex flex-wrap items-center gap-1">
+          <button id="btnLayoutForce" class="px-2 py-1 rounded border border-hairline bg-white hover:border-ink text-ink transition-colors">力導向排版</button>
+          <button id="btnLayoutCircle" class="px-2 py-1 rounded border border-hairline bg-white hover:border-ink text-ink transition-colors">圓形</button>
+          <button id="btnLayoutGrid" class="px-2 py-1 rounded border border-hairline bg-white hover:border-ink text-ink transition-colors">網格</button>
+          <button id="btnCenterView" class="px-2 py-1 rounded border border-hairline bg-white hover:border-hermes hover:text-hermes text-ink transition-colors">自動置中</button>
+          <button id="btnClearGraph" class="px-2 py-1 rounded border border-hairline bg-white hover:border-crimson hover:text-crimson text-muted transition-colors">清除</button>
+        </div>
+      </div>
+
+      <!-- 中央高解析畫布 -->
+      <div id="canvasWrapper" class="flex-1 relative overflow-hidden canvas-dot-grid select-none">
+        <canvas id="graphCanvas" class="block w-full h-full"></canvas>
+
+        <!-- 左上角模式提示浮標 -->
+        <div id="modeHintBadge" class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded bg-white/90 border border-hairline text-[11px] font-mono text-muted shadow-sm">
+          MODE: SELECT / DRAG
+        </div>
+      </div>
+
+      <!-- 下方即時數理遙測列 -->
+      <div class="px-4 py-2 border-t border-hairline bg-card flex flex-wrap items-center justify-between gap-x-5 gap-y-1 text-[11px] font-mono text-muted">
+        <div class="flex flex-wrap items-center gap-4">
+          <span>|V| = <strong id="telV" class="text-ink">0</strong></span>
+          <span>|E| = <strong id="telE" class="text-ink">0</strong></span>
+          <span>密度 = <strong id="telDensity" class="text-ink">0.000</strong></span>
+          <span>連通分量 = <strong id="telComp" class="text-ink">0</strong></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <span>握手引理: <strong id="telHandshake" class="text-forest">Σdeg = 2|E| ✓</strong></span>
+          <span>二分圖: <strong id="telBipartite" class="text-ink">—</strong></span>
+          <span>歐拉: <strong id="telEuler" class="text-hermes">—</strong></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 編輯邊權重彈窗 ==================== -->
+  <div id="weightModal" class="hidden fixed inset-0 z-50 bg-ink/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-paper border border-hairline rounded-lg shadow-xl max-w-xs w-full overflow-hidden">
+      <div class="px-4 py-3 border-b border-hairline bg-card flex items-center justify-between">
+        <h3 class="font-serif font-semibold text-sm text-ink">修改邊權重 (Edge Weight)</h3>
+        <button id="btnCloseWeight" class="text-muted hover:text-ink text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="weightEdgeLabel" class="text-xs font-mono text-muted">邊 (u, v)</div>
+        <input id="weightInput" type="number" step="1" class="w-full px-3 py-2 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes" />
+        <div class="flex justify-end gap-2">
+          <button id="btnCancelWeight" class="px-3 py-1.5 rounded border border-hairline bg-white text-xs">取消</button>
+          <button id="btnSaveWeight" class="px-3.5 py-1.5 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium">確認</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JSON 分享 / 匯入彈窗 ==================== -->
+  <div id="jsonModal" class="hidden fixed inset-0 z-50 bg-ink/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-paper border border-hairline rounded-lg shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-hairline bg-card flex items-center justify-between">
+        <h3 class="font-serif font-semibold text-base text-ink">分享或匯入圖譜 (JSON)</h3>
+        <button id="btnCloseJson" class="text-muted hover:text-ink text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-muted">複製以下 JSON 即可保存或分享當前圖譜結構；或貼上 JSON 並點擊「套用圖譜」。</p>
+        <textarea id="jsonTextarea" rows="10" class="w-full p-3 text-xs font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes"></textarea>
+        <div id="jsonError" class="hidden text-xs font-mono text-crimson"></div>
+        <div class="flex justify-end gap-2">
+          <button id="btnCopyJson" class="px-3.5 py-1.5 rounded border border-hairline bg-white hover:border-ink text-xs font-medium">複製 JSON</button>
+          <button id="btnApplyJson" class="px-3.5 py-1.5 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium">套用圖譜</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 匯出 PNG / SVG 彈窗 ==================== -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-ink/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-paper border border-hairline rounded-lg shadow-xl max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-hairline bg-card flex items-center justify-between">
+        <h3 class="font-serif font-semibold text-base text-ink">匯出圖譜檔案</h3>
+        <button id="btnCloseExport" class="text-muted hover:text-ink text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-muted">PNG 背景設定</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded border border-hairline bg-white cursor-pointer">
+              <input type="radio" name="exportBg" value="paper" checked class="accent-hermes" />
+              <span class="text-xs">米白紙底</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded border border-hairline bg-white cursor-pointer">
+              <input type="radio" name="exportBg" value="transparent" class="accent-hermes" />
+              <span class="text-xs">透明背景</span>
+            </label>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnExportPng" class="py-2 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium">下載 PNG</button>
+          <button id="btnExportSvg" class="py-2 rounded bg-ink hover:bg-ink/90 text-paper text-xs font-medium">下載向量 SVG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量吐司提示 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-ink text-paper text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    /**
+     * 圖論實驗室 · Graph Theory Atelier
+     * 完整單頁應用：圖資料結構、互動畫布、經典圖譜、八大演算法步進引擎、矩陣與 Jacobi 譜分析
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 典藏學術色盤與全域狀態
+      // =========================================================================
+      const ARCHIVAL_PALETTE = [
+        '#F37021', // 愛馬仕橘
+        '#2B6CB0', // 松石青
+        '#2F6F4E', // 墨綠
+        '#B7791F', // 赭石金
+        '#B83227', // 胭脂紅
+        '#3B4252', // 藏青
+        '#6D4C41', // 栗褐
+        '#5B4B8A', // 典藏紫
+      ];
+
+      const state = {
+        directed: false,
+        showWeights: true,
+        mode: 'select', // 'select' | 'addNode' | 'addEdge' | 'editWeight' | 'delete' | 'setSource'
+        matrixType: 'A', // 'A' | 'D' | 'L'
+        nodes: [], // { id, label, x, y }
+        edges: [], // { id, source, target, weight }
+        nextNodeNum: 0,
+        nextEdgeNum: 1,
+        sourceNodeId: null,
+        targetNodeId: null,
+        view: {
+          panX: 0,
+          panY: 0,
+          zoom: 1,
+        },
+        hoverMatrix: null, // { i, j } 索引對應 state.nodes
+        pendingEdgeSource: null, // 連線模式暫存起點
+        algo: {
+          steps: [],
+          stepIndex: -1,
+          playing: false,
+          timer: null,
+          speed: 650,
+        },
+      };
+
+      const canvas = document.getElementById('graphCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvasWrapper');
+
+      // Toast 工具
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      // 產生節點標籤 (A, B, ..., Z, A1, ...)
+      function makeNodeLabel(num) {
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        if (num < 26) return letters[num];
+        return letters[num % 26] + Math.floor(num / 26);
+      }
+
+      // =========================================================================
+      // 2. 座標轉換與幾何輔助
+      // =========================================================================
+      function screenToWorld(sx, sy) {
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        return {
+          x: (sx - w / 2 - state.view.panX) / state.view.zoom,
+          y: (sy - h / 2 - state.view.panY) / state.view.zoom,
+        };
+      }
+
+      function worldToScreen(wx, wy) {
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        return {
+          x: w / 2 + state.view.panX + wx * state.view.zoom,
+          y: h / 2 + state.view.panY + wy * state.view.zoom,
+        };
+      }
+
+      function findNodeAt(wx, wy, radius = 22) {
+        for (let i = state.nodes.length - 1; i >= 0; i--) {
+          const n = state.nodes[i];
+          if (Math.hypot(n.x - wx, n.y - wy) <= radius) return n;
+        }
+        return null;
+      }
+
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function findEdgeAt(wx, wy, threshold = 10) {
+        const nodeMap = new Map(state.nodes.map((n) => [n.id, n]));
+        for (const e of state.edges) {
+          const u = nodeMap.get(e.source);
+          const v = nodeMap.get(e.target);
+          if (!u || !v) continue;
+          if (pointToSegmentDist(wx, wy, u.x, u.y, v.x, v.y) <= threshold) return e;
+        }
+        return null;
+      }
+
+      function hasEdge(uId, vId) {
+        return state.edges.some((e) =>
+          state.directed
+            ? e.source === uId && e.target === vId
+            : (e.source === uId && e.target === vId) || (e.source === vId && e.target === uId)
+        );
+      }
+
+      // =========================================================================
+      // 3. 經典圖譜預設與隨機圖生成器
+      // =========================================================================
+      function loadPreset(name) {
+        stopAlgo();
+        resetAlgoState();
+        state.nodes = [];
+        state.edges = [];
+        state.nextNodeNum = 0;
+        state.nextEdgeNum = 1;
+        state.view = { panX: 0, panY: 0, zoom: 1 };
+
+        const addN = (x, y, customLabel) => {
+          const id = 'n' + state.nextNodeNum;
+          const label = customLabel || makeNodeLabel(state.nextNodeNum);
+          state.nextNodeNum++;
+          state.nodes.push({ id, label, x, y });
+          return id;
+        };
+
+        const addE = (u, v, weight = 1) => {
+          state.edges.push({ id: 'e' + state.nextEdgeNum++, source: u, target: v, weight });
+        };
+
+        if (name === 'weighted_demo') {
+          state.directed = false;
+          state.showWeights = true;
+          const a = addN(-220, -40, 'A');
+          const b = addN(-90, -140, 'B');
+          const c = addN(-80, 90, 'C');
+          const d = addN(60, -110, 'D');
+          const e = addN(50, 20, 'E');
+          const f = addN(90, 140, 'F');
+          const g = addN(220, -20, 'G');
+          addE(a, b, 4); addE(a, c, 2);
+          addE(b, d, 5); addE(b, e, 3);
+          addE(c, e, 6); addE(c, f, 4);
+          addE(d, e, 1); addE(d, g, 7);
+          addE(e, f, 2); addE(e, g, 5);
+          addE(f, g, 3);
+          state.sourceNodeId = a;
+          state.targetNodeId = g;
+        } else if (name === 'petersen') {
+          state.directed = false;
+          state.showWeights = false;
+          const outer = [], inner = [];
+          for (let i = 0; i < 5; i++) {
+            const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+            outer.push(addN(Math.cos(ang) * 180, Math.sin(ang) * 180));
+            inner.push(addN(Math.cos(ang) * 85, Math.sin(ang) * 85));
+          }
+          for (let i = 0; i < 5; i++) {
+            addE(outer[i], outer[(i + 1) % 5], 1);
+            addE(outer[i], inner[i], 1);
+            addE(inner[i], inner[(i + 2) % 5], 1);
+          }
+        } else if (name === 'k5' || name === 'k6') {
+          state.directed = false;
+          state.showWeights = false;
+          const k = name === 'k5' ? 5 : 6;
+          const ids = [];
+          for (let i = 0; i < k; i++) {
+            const ang = -Math.PI / 2 + (i * 2 * Math.PI) / k;
+            ids.push(addN(Math.cos(ang) * 165, Math.sin(ang) * 165));
+          }
+          for (let i = 0; i < k; i++) {
+            for (let j = i + 1; j < k; j++) addE(ids[i], ids[j], 1);
+          }
+        } else if (name === 'k33') {
+          state.directed = false;
+          state.showWeights = false;
+          const left = [addN(-140, -120, 'U₁'), addN(-140, 0, 'U₂'), addN(-140, 120, 'U₃')];
+          const right = [addN(140, -120, 'V₁'), addN(140, 0, 'V₂'), addN(140, 120, 'V₃')];
+          for (const u of left) for (const v of right) addE(u, v, 1);
+        } else if (name === 'q3') {
+          state.directed = false;
+          state.showWeights = false;
+          const out = [
+            addN(-150, -150), addN(150, -150), addN(150, 150), addN(-150, 150)
+          ];
+          const inn = [
+            addN(-75, -75), addN(75, -75), addN(75, 75), addN(-75, 75)
+          ];
+          for (let i = 0; i < 4; i++) {
+            addE(out[i], out[(i + 1) % 4], 1);
+            addE(inn[i], inn[(i + 1) % 4], 1);
+            addE(out[i], inn[i], 1);
+          }
+        } else if (name === 'w6') {
+          state.directed = false;
+          state.showWeights = false;
+          const center = addN(0, 0, 'O');
+          const rim = [];
+          for (let i = 0; i < 6; i++) {
+            const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 6;
+            rim.push(addN(Math.cos(ang) * 165, Math.sin(ang) * 165));
+          }
+          for (let i = 0; i < 6; i++) {
+            addE(center, rim[i], 1);
+            addE(rim[i], rim[(i + 1) % 6], 1);
+          }
+        } else if (name === 'dag_demo') {
+          state.directed = true;
+          state.showWeights = true;
+          const a = addN(-220, -90, 'A');
+          const b = addN(-220, 80, 'B');
+          const c = addN(-60, -120, 'C');
+          const d = addN(-60, 10, 'D');
+          const e = addN(90, -60, 'E');
+          const f = addN(90, 90, 'F');
+          const g = addN(230, 10, 'G');
+          addE(a, c, 3); addE(a, d, 2);
+          addE(b, d, 4); addE(b, f, 5);
+          addE(c, e, 2); addE(d, e, 3); addE(d, f, 1);
+          addE(e, g, 4); addE(f, g, 2);
+          state.sourceNodeId = a;
+          state.targetNodeId = g;
+        }
+
+        if (!state.sourceNodeId && state.nodes.length > 0) state.sourceNodeId = state.nodes[0].id;
+        if (!state.targetNodeId && state.nodes.length > 1) state.targetNodeId = state.nodes[state.nodes.length - 1].id;
+
+        syncHeaderControls();
+        onGraphChanged();
+      }
+
+      function generateRandomGraph(n, p) {
+        stopAlgo();
+        resetAlgoState();
+        state.nodes = [];
+        state.edges = [];
+        state.nextNodeNum = 0;
+        state.nextEdgeNum = 1;
+        state.view = { panX: 0, panY: 0, zoom: 1 };
+
+        const radius = Math.min(200, 90 + n * 8);
+        for (let i = 0; i < n; i++) {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          state.nodes.push({
+            id: 'n' + state.nextNodeNum,
+            label: makeNodeLabel(state.nextNodeNum),
+            x: Math.cos(ang) * radius,
+            y: Math.sin(ang) * radius,
+          });
+          state.nextNodeNum++;
+        }
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            if (Math.random() < p) {
+              const w = 1 + Math.floor(Math.random() * 9);
+              state.edges.push({
+                id: 'e' + state.nextEdgeNum++,
+                source: state.nodes[i].id,
+                target: state.nodes[j].id,
+                weight: w,
+              });
+            }
+          }
+        }
+        state.sourceNodeId = state.nodes[0]?.id || null;
+        state.targetNodeId = state.nodes[state.nodes.length - 1]?.id || null;
+        onGraphChanged();
+        showToast(`已生成隨機圖 G(${n}, ${p})`);
+      }
+
+      // =========================================================================
+      // 4. 排版引擎 (力導向、圓形、網格、自動置中)
+      // =========================================================================
+      function applyForceDirectedLayout() {
+        const n = state.nodes.length;
+        if (n < 2) return;
+        const area = 420 * 420;
+        const k = Math.sqrt(area / n);
+        let temp = 90;
+        const disp = state.nodes.map(() => ({ x: 0, y: 0 }));
+        const idxMap = new Map(state.nodes.map((node, i) => [node.id, i]));
+
+        for (let iter = 0; iter < 110; iter++) {
+          for (let i = 0; i < n; i++) { disp[i].x = 0; disp[i].y = 0; }
+          // 斥力
+          for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+              let dx = state.nodes[i].x - state.nodes[j].x;
+              let dy = state.nodes[i].y - state.nodes[j].y;
+              let dist = Math.hypot(dx, dy) || 0.01;
+              const force = (k * k) / dist;
+              const fx = (dx / dist) * force;
+              const fy = (dy / dist) * force;
+              disp[i].x += fx; disp[i].y += fy;
+              disp[j].x -= fx; disp[j].y -= fy;
+            }
+          }
+          // 引力
+          for (const e of state.edges) {
+            const u = idxMap.get(e.source);
+            const v = idxMap.get(e.target);
+            if (u === undefined || v === undefined) continue;
+            let dx = state.nodes[u].x - state.nodes[v].x;
+            let dy = state.nodes[u].y - state.nodes[v].y;
+            let dist = Math.hypot(dx, dy) || 0.01;
+            const force = (dist * dist) / k;
+            const fx = (dx / dist) * force;
+            const fy = (dy / dist) * force;
+            disp[u].x -= fx; disp[u].y -= fy;
+            disp[v].x += fx; disp[v].y += fy;
+          }
+          // 輕微向心引力避免飛散
+          for (let i = 0; i < n; i++) {
+            disp[i].x -= state.nodes[i].x * 0.05;
+            disp[i].y -= state.nodes[i].y * 0.05;
+            const d = Math.hypot(disp[i].x, disp[i].y) || 0.01;
+            const step = Math.min(d, temp);
+            state.nodes[i].x += (disp[i].x / d) * step;
+            state.nodes[i].y += (disp[i].y / d) * step;
+          }
+          temp *= 0.96;
+        }
+        centerView();
+        drawGraph();
+      }
+
+      function applyCircleLayout() {
+        const n = state.nodes.length;
+        const r = Math.min(210, 80 + n * 10);
+        state.nodes.forEach((node, i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, n);
+          node.x = Math.cos(ang) * r;
+          node.y = Math.sin(ang) * r;
+        });
+        centerView();
+        drawGraph();
+      }
+
+      function applyGridLayout() {
+        const n = state.nodes.length;
+        const cols = Math.ceil(Math.sqrt(n));
+        const rows = Math.ceil(n / cols);
+        const gap = 100;
+        state.nodes.forEach((node, i) => {
+          const r = Math.floor(i / cols);
+          const c = i % cols;
+          node.x = (c - (cols - 1) / 2) * gap;
+          node.y = (r - (rows - 1) / 2) * gap;
+        });
+        centerView();
+        drawGraph();
+      }
+
+      function centerView() {
+        if (state.nodes.length === 0) {
+          state.view = { panX: 0, panY: 0, zoom: 1 };
+          return;
+        }
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const n of state.nodes) {
+          if (n.x < minX) minX = n.x;
+          if (n.x > maxX) maxX = n.x;
+          if (n.y < minY) minY = n.y;
+          if (n.y > maxY) maxY = n.y;
+        }
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const bw = Math.max(120, maxX - minX + 120);
+        const bh = Math.max(120, maxY - minY + 120);
+        const w = canvasWrapper.clientWidth || 600;
+        const h = canvasWrapper.clientHeight || 400;
+        const zoom = Math.min(1.4, Math.max(0.35, Math.min(w / bw, h / bh)));
+        state.view.zoom = zoom;
+        state.view.panX = -cx * zoom;
+        state.view.panY = -cy * zoom;
+      }
+
+      // =========================================================================
+      // 5. 數理不變量、矩陣與 Jacobi 拉普拉斯特徵值譜分析
+      // =========================================================================
+      function buildAdjacencyList(undirectedOverride = false) {
+        const adj = new Map();
+        for (const n of state.nodes) adj.set(n.id, []);
+        for (const e of state.edges) {
+          if (adj.has(e.source) && adj.has(e.target)) {
+            adj.get(e.source).push({ to: e.target, weight: e.weight, edgeId: e.id });
+            if (!state.directed || undirectedOverride) {
+              adj.get(e.target).push({ to: e.source, weight: e.weight, edgeId: e.id });
+            }
+          }
+        }
+        return adj;
+      }
+
+      // 對稱矩陣 Jacobi 特徵值演算法
+      function jacobiEigenvalues(matrix) {
+        const n = matrix.length;
+        if (n === 0) return [];
+        const A = matrix.map((row) => row.slice());
+        const maxIter = 80 * n * n;
+
+        for (let iter = 0; iter < maxIter; iter++) {
+          let p = 0, q = 1, maxOff = 0;
+          for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+              const v = Math.abs(A[i][j]);
+              if (v > maxOff) { maxOff = v; p = i; q = j; }
+            }
+          }
+          if (maxOff < 1e-10) break;
+
+          const app = A[p][p], aqq = A[q][q], apq = A[p][q];
+          const tau = (aqq - app) / (2 * apq);
+          const t = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+          const c = 1 / Math.sqrt(1 + t * t);
+          const s = t * c;
+
+          A[p][p] = app - t * apq;
+          A[q][q] = aqq + t * apq;
+          A[p][q] = 0;
+          A[q][p] = 0;
+
+          for (let k = 0; k < n; k++) {
+            if (k !== p && k !== q) {
+              const akp = A[k][p], akq = A[k][q];
+              A[k][p] = c * akp - s * akq;
+              A[p][k] = A[k][p];
+              A[k][q] = s * akp + c * akq;
+              A[q][k] = A[k][q];
+            }
+          }
+        }
+
+        const vals = [];
+        for (let i = 0; i < n; i++) {
+          const v = Math.abs(A[i][i]) < 1e-7 ? 0 : A[i][i];
+          vals.push(v);
+        }
+        vals.sort((a, b) => a - b);
+        return vals;
+      }
+
+      function analyzeGraphInvariants() {
+        const V = state.nodes.length;
+        const E = state.edges.length;
+        const adjUndir = buildAdjacencyList(true);
+
+        // 連通分量數 (以無向底圖計算)
+        const visited = new Set();
+        let components = 0;
+        for (const n of state.nodes) {
+          if (!visited.has(n.id)) {
+            components++;
+            const q = [n.id];
+            visited.add(n.id);
+            while (q.length) {
+              const cur = q.shift();
+              for (const nb of adjUndir.get(cur) || []) {
+                if (!visited.has(nb.to)) { visited.add(nb.to); q.push(nb.to); }
+              }
+            }
+          }
+        }
+
+        // 二分圖檢測 (BFS 二著色)
+        let isBipartite = true;
+        const color = new Map();
+        for (const n of state.nodes) {
+          if (!color.has(n.id)) {
+            color.set(n.id, 0);
+            const q = [n.id];
+            while (q.length && isBipartite) {
+              const cur = q.shift();
+              for (const nb of adjUndir.get(cur) || []) {
+                if (!color.has(nb.to)) {
+                  color.set(nb.to, 1 - color.get(cur));
+                  q.push(nb.to);
+                } else if (color.get(nb.to) === color.get(cur)) {
+                  isBipartite = false;
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        // 度數與歐拉性質
+        const inDeg = new Map(state.nodes.map((n) => [n.id, 0]));
+        const outDeg = new Map(state.nodes.map((n) => [n.id, 0]));
+        for (const e of state.edges) {
+          outDeg.set(e.source, (outDeg.get(e.source) || 0) + 1);
+          inDeg.set(e.target, (inDeg.get(e.target) || 0) + 1);
+          if (!state.directed) {
+            outDeg.set(e.target, (outDeg.get(e.target) || 0) + 1);
+            inDeg.set(e.source, (inDeg.get(e.source) || 0) + 1);
+          }
+        }
+
+        const degSeq = state.nodes.map((n) => (state.directed ? inDeg.get(n.id) + outDeg.get(n.id) : outDeg.get(n.id)));
+        degSeq.sort((a, b) => b - a);
+        const sumDeg = degSeq.reduce((a, b) => a + b, 0);
+        const maxDeg = degSeq.length ? degSeq[0] : 0;
+        const minDeg = degSeq.length ? degSeq[degSeq.length - 1] : 0;
+        const avgDeg = V > 0 ? sumDeg / V : 0;
+
+        // 歐拉判定 (僅檢查含邊的非孤立點是否連通)
+        let eulerStatus = '無';
+        if (E > 0) {
+          const nonIsolated = state.nodes.filter((n) => (adjUndir.get(n.id)?.length || 0) > 0);
+          // 檢查非孤立點連通性
+          const visE = new Set();
+          const q = [nonIsolated[0].id];
+          visE.add(nonIsolated[0].id);
+          while (q.length) {
+            const cur = q.shift();
+            for (const nb of adjUndir.get(cur) || []) {
+              if (!visE.has(nb.to)) { visE.add(nb.to); q.push(nb.to); }
+            }
+          }
+          const edgesConnected = visE.size === nonIsolated.length;
+          if (edgesConnected) {
+            if (!state.directed) {
+              const oddCount = nonIsolated.filter((n) => outDeg.get(n.id) % 2 === 1).length;
+              if (oddCount === 0) eulerStatus = '歐拉迴路';
+              else if (oddCount === 2) eulerStatus = '歐拉路徑';
+            } else {
+              let startCnt = 0, endCnt = 0, ok = true;
+              for (const n of nonIsolated) {
+                const diff = outDeg.get(n.id) - inDeg.get(n.id);
+                if (diff === 1) startCnt++;
+                else if (diff === -1) endCnt++;
+                else if (diff !== 0) ok = false;
+              }
+              if (ok && startCnt === 0 && endCnt === 0) eulerStatus = '歐拉迴路';
+              else if (ok && startCnt === 1 && endCnt === 1) eulerStatus = '歐拉路徑';
+            }
+          }
+        }
+
+        const maxEdges = state.directed ? V * (V - 1) : (V * (V - 1)) / 2;
+        const density = maxEdges > 0 ? E / maxEdges : 0;
+
+        // 更新下方遙測列
+        document.getElementById('telV').textContent = V;
+        document.getElementById('telE').textContent = E;
+        document.getElementById('telDensity').textContent = density.toFixed(3);
+        document.getElementById('telComp').textContent = components;
+        document.getElementById('telHandshake').textContent = `Σdeg=${sumDeg} = 2|E| (${2 * E}) ✓`;
+        document.getElementById('telBipartite').textContent = V === 0 ? '—' : isBipartite ? '是' : '否';
+        document.getElementById('telEuler').textContent = eulerStatus;
+
+        // 更新譜分析面板不變量
+        document.getElementById('invDegMinMax').textContent = `Δ = ${maxDeg}, δ = ${minDeg}`;
+        document.getElementById('invDegAvg').textContent = avgDeg.toFixed(2);
+        document.getElementById('invBipartite').textContent = V === 0 ? '—' : isBipartite ? '是 (Bipartite)' : '否 (含奇環)';
+        document.getElementById('invEuler').textContent = eulerStatus;
+        document.getElementById('invDegSeq').textContent = `[${degSeq.join(', ')}]`;
+
+        renderMatrixAndSpectrum();
+      }
+
+      function renderMatrixAndSpectrum() {
+        const n = state.nodes.length;
+        const container = document.getElementById('matrixContainer');
+        const idxMap = new Map(state.nodes.map((node, i) => [node.id, i]));
+
+        // 建立 A, D, L
+        const A = Array.from({ length: n }, () => Array(n).fill(0));
+        const D = Array.from({ length: n }, () => Array(n).fill(0));
+        const L = Array.from({ length: n }, () => Array(n).fill(0));
+
+        for (const e of state.edges) {
+          const i = idxMap.get(e.source);
+          const j = idxMap.get(e.target);
+          if (i === undefined || j === undefined) continue;
+          A[i][j] = state.showWeights ? e.weight : 1;
+          if (!state.directed) A[j][i] = state.showWeights ? e.weight : 1;
+        }
+
+        // 無權重拉普拉斯矩陣用於譜分析 (標準組合拉普拉斯)
+        const L_unweighted = Array.from({ length: n }, () => Array(n).fill(0));
+        for (let i = 0; i < n; i++) {
+          let rowSum = 0;
+          let deg = 0;
+          for (let j = 0; j < n; j++) {
+            rowSum += A[i][j];
+            if (A[i][j] !== 0) deg++;
+          }
+          D[i][i] = state.showWeights ? rowSum : deg;
+          for (let j = 0; j < n; j++) {
+            L[i][j] = D[i][j] - A[i][j];
+            L_unweighted[i][j] = (i === j ? deg : (A[i][j] !== 0 ? -1 : 0));
+          }
+        }
+
+        // 繪製 HTML 矩陣表格
+        if (n === 0) {
+          container.innerHTML = '<div class="text-xs font-mono text-muted p-2">畫布尚無頂點</div>';
+        } else {
+          const M = state.matrixType === 'A' ? A : state.matrixType === 'D' ? D : L;
+          let html = '<table class="w-full text-[11px] font-mono text-center border-collapse"><thead><tr><th class="p-1 text-muted"></th>';
+          for (let j = 0; j < n; j++) html += `<th class="p-1 text-muted font-medium">${state.nodes[j].label}</th>`;
+          html += '</tr></thead><tbody>';
+          for (let i = 0; i < n; i++) {
+            html += `<tr><th class="p-1 text-muted font-medium text-right pr-2">${state.nodes[i].label}</th>`;
+            for (let j = 0; j < n; j++) {
+              const val = M[i][j];
+              const cls = val !== 0 ? 'text-ink font-semibold bg-paper/70' : 'text-muted/60';
+              html += `<td data-i="${i}" data-j="${j}" class="matrix-cell p-1 border border-hairline/60 cursor-pointer ${cls}">${val}</td>`;
+            }
+            html += '</tr>';
+          }
+          html += '</tbody></table>';
+          container.innerHTML = html;
+
+          container.querySelectorAll('.matrix-cell').forEach((cell) => {
+            cell.addEventListener('mouseenter', () => {
+              state.hoverMatrix = { i: parseInt(cell.dataset.i, 10), j: parseInt(cell.dataset.j, 10) };
+              drawGraph();
+            });
+            cell.addEventListener('mouseleave', () => {
+              state.hoverMatrix = null;
+              drawGraph();
+            });
+          });
+        }
+
+        // 拉普拉斯譜計算 (無向圖且 |V| <= 20)
+        const noteEl = document.getElementById('spectralNote');
+        const valsEl = document.getElementById('spectralValues');
+        if (state.directed) {
+          noteEl.textContent = '目前為有向圖。標準對稱拉普拉斯譜分析適用於無向圖，請切換為「無向圖」檢視。';
+          noteEl.classList.remove('hidden');
+          valsEl.classList.add('hidden');
+        } else if (n === 0 || n > 20) {
+          noteEl.textContent = n === 0 ? '請先建立頂點。' : '頂點數超過 20，為維持即時流暢度已暫停 Jacobi 特徵值計算。';
+          noteEl.classList.remove('hidden');
+          valsEl.classList.add('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+          valsEl.classList.remove('hidden');
+          const eigs = jacobiEigenvalues(L_unweighted);
+          const lambda2 = eigs.length >= 2 ? eigs[1] : 0;
+          const lambdaMax = eigs.length >= 1 ? eigs[eigs.length - 1] : 0;
+          document.getElementById('specLambda2').textContent = lambda2.toFixed(4);
+          document.getElementById('specLambdaMax').textContent = lambdaMax.toFixed(4);
+          document.getElementById('specAll').textContent = `[ ${eigs.map((v) => v.toFixed(3)).join(', ')} ]`;
+        }
+      }
+
+      // =========================================================================
+      // 6. 八大演算法步進引擎 (Step-by-Step Recorder)
+      // =========================================================================
+      function buildAlgoSteps(algoName) {
+        const steps = [];
+        const nodeMap = new Map(state.nodes.map((n) => [n.id, n]));
+        const lbl = (id) => nodeMap.get(id)?.label || id;
+        const adj = buildAdjacencyList(false);
+        const startId = state.sourceNodeId || state.nodes[0]?.id;
+        const targetId = state.targetNodeId || state.nodes[state.nodes.length - 1]?.id;
+
+        if (!state.nodes.length) return steps;
+
+        const snap = (patch) => ({
+          visited: new Set(patch.visited || []),
+          active: new Set(patch.active || []),
+          treeEdges: new Set(patch.treeEdges || []),
+          activeEdges: new Set(patch.activeEdges || []),
+          rejectedEdges: new Set(patch.rejectedEdges || []),
+          nodeLabels: { ...(patch.nodeLabels || {}) },
+          nodeColors: { ...(patch.nodeColors || {}) },
+          trace: patch.trace || '',
+          summary: patch.summary || '',
+        });
+
+        // 1. BFS
+        if (algoName === 'bfs') {
+          const visited = new Set([startId]);
+          const treeEdges = new Set();
+          const queue = [startId];
+          const order = [];
+          steps.push(snap({ visited, active: [startId], trace: `初始化 BFS：將起點 ${lbl(startId)} 加入佇列 Q = [${lbl(startId)}]` }));
+          while (queue.length) {
+            const u = queue.shift();
+            order.push(lbl(u));
+            steps.push(snap({ visited, active: [u], treeEdges, trace: `從佇列取出 ${lbl(u)}，目前走訪序：[${order.join(' → ')}]` }));
+            for (const nb of adj.get(u) || []) {
+              if (!visited.has(nb.to)) {
+                visited.add(nb.to);
+                treeEdges.add(nb.edgeId);
+                queue.push(nb.to);
+                steps.push(snap({
+                  visited, active: [u, nb.to], treeEdges, activeEdges: [nb.edgeId],
+                  trace: `探索邊 (${lbl(u)}, ${lbl(nb.to)})，將 ${lbl(nb.to)} 加入佇列 Q = [${queue.map(lbl).join(', ')}]`,
+                }));
+              }
+            }
+          }
+          steps.push(snap({
+            visited, treeEdges,
+            trace: `BFS 完成！共走訪 ${visited.size} / ${state.nodes.length} 個頂點。`,
+            summary: `BFS 走訪順序：${order.join(' → ')}`,
+          }));
+        }
+
+        // 2. DFS
+        else if (algoName === 'dfs') {
+          const visited = new Set();
+          const treeEdges = new Set();
+          const order = [];
+          function dfsVisit(u, fromEdge) {
+            visited.add(u);
+            if (fromEdge) treeEdges.add(fromEdge);
+            order.push(lbl(u));
+            steps.push(snap({
+              visited, active: [u], treeEdges, activeEdges: fromEdge ? [fromEdge] : [],
+              trace: `深入走訪頂點 ${lbl(u)}，目前順序：[${order.join(' → ')}]`,
+            }));
+            for (const nb of adj.get(u) || []) {
+              if (!visited.has(nb.to)) {
+                dfsVisit(nb.to, nb.edgeId);
+              }
+            }
+          }
+          dfsVisit(startId, null);
+          steps.push(snap({
+            visited, treeEdges,
+            trace: `DFS 完成！共走訪 ${visited.size} 個頂點。`,
+            summary: `DFS 走訪順序：${order.join(' → ')}`,
+          }));
+        }
+
+        // 3. Dijkstra 最短路徑
+        else if (algoName === 'dijkstra') {
+          const dist = new Map();
+          const prev = new Map();
+          const prevEdge = new Map();
+          const visited = new Set();
+          const treeEdges = new Set();
+          for (const n of state.nodes) dist.set(n.id, Infinity);
+          dist.set(startId, 0);
+
+          const fmtLabels = () => {
+            const obj = {};
+            for (const n of state.nodes) {
+              const d = dist.get(n.id);
+              obj[n.id] = d === Infinity ? '∞' : String(d);
+            }
+            return obj;
+          };
+
+          steps.push(snap({
+            active: [startId], nodeLabels: fmtLabels(),
+            trace: `初始化 Dijkstra：d(${lbl(startId)}) = 0，其餘頂點距離設為 ∞`,
+          }));
+
+          while (visited.size < state.nodes.length) {
+            let u = null, best = Infinity;
+            for (const n of state.nodes) {
+              if (!visited.has(n.id) && dist.get(n.id) < best) {
+                best = dist.get(n.id);
+                u = n.id;
+              }
+            }
+            if (!u) break;
+            visited.add(u);
+            if (prevEdge.has(u)) treeEdges.add(prevEdge.get(u));
+            steps.push(snap({
+              visited, active: [u], treeEdges, nodeLabels: fmtLabels(),
+              trace: `從優先佇列取出最小距離頂點 ${lbl(u)}，確定 d(${lbl(u)}) = ${best}`,
+            }));
+
+            for (const nb of adj.get(u) || []) {
+              if (visited.has(nb.to)) continue;
+              const alt = dist.get(u) + nb.weight;
+              if (alt < dist.get(nb.to)) {
+                dist.set(nb.to, alt);
+                prev.set(nb.to, u);
+                prevEdge.set(nb.to, nb.edgeId);
+                steps.push(snap({
+                  visited, active: [u, nb.to], treeEdges, activeEdges: [nb.edgeId], nodeLabels: fmtLabels(),
+                  trace: `鬆弛邊 (${lbl(u)}, ${lbl(nb.to)}) [w=${nb.weight}]：更新 d(${lbl(nb.to)}) = ${alt}`,
+                }));
+              }
+            }
+          }
+
+          // 回溯起點到終點最短路徑
+          const pathEdges = new Set();
+          const pathNodes = [];
+          let cur = targetId;
+          if (dist.get(targetId) < Infinity) {
+            while (cur) {
+              pathNodes.unshift(lbl(cur));
+              if (prevEdge.has(cur)) pathEdges.add(prevEdge.get(cur));
+              cur = prev.get(cur);
+            }
+          }
+          const finalMsg = dist.get(targetId) < Infinity
+            ? `最短路徑 ${lbl(startId)} → ${lbl(targetId)}：${pathNodes.join(' → ')}（總權重 = ${dist.get(targetId)}）`
+            : `從 ${lbl(startId)} 無法抵達 ${lbl(targetId)}。`;
+
+          steps.push(snap({
+            visited, treeEdges: pathEdges, nodeLabels: fmtLabels(),
+            trace: `Dijkstra 完成！${finalMsg}`,
+            summary: finalMsg,
+          }));
+        }
+
+        // 4. Kruskal MST
+        else if (algoName === 'kruskal') {
+          if (state.directed) {
+            steps.push(snap({ trace: 'Kruskal 最小生成樹適用於無向圖，請先切換為「無向圖」。', summary: '請切換為無向圖執行 Kruskal MST。' }));
+            return steps;
+          }
+          const parent = new Map(state.nodes.map((n) => [n.id, n.id]));
+          const find = (x) => (parent.get(x) === x ? x : (parent.set(x, find(parent.get(x))), parent.get(x)));
+          const sorted = [...state.edges].sort((a, b) => a.weight - b.weight);
+          const treeEdges = new Set();
+          const rejectedEdges = new Set();
+          const visited = new Set();
+          let totalW = 0;
+
+          steps.push(snap({ trace: `Kruskal 初始化：將 ${sorted.length} 條邊依權重由小到大排序。` }));
+          for (const e of sorted) {
+            const ru = find(e.source), rv = find(e.target);
+            if (ru !== rv) {
+              parent.set(ru, rv);
+              treeEdges.add(e.id);
+              visited.add(e.source); visited.add(e.target);
+              totalW += e.weight;
+              steps.push(snap({
+                visited, active: [e.source, e.target], treeEdges, activeEdges: [e.id], rejectedEdges,
+                trace: `納入邊 (${lbl(e.source)}, ${lbl(e.target)}) [w=${e.weight}]，目前 MST 總權重 = ${totalW}`,
+              }));
+            } else {
+              rejectedEdges.add(e.id);
+              steps.push(snap({
+                visited, treeEdges, rejectedEdges, activeEdges: [e.id],
+                trace: `捨棄邊 (${lbl(e.source)}, ${lbl(e.target)}) [w=${e.weight}]（會形成迴路）`,
+              }));
+            }
+          }
+          steps.push(snap({
+            visited, treeEdges,
+            trace: `Kruskal 完成！MST 共 ${treeEdges.size} 條邊，總權重 = ${totalW}。`,
+            summary: `MST 總權重 = ${totalW}（共選取 ${treeEdges.size} 條邊）`,
+          }));
+        }
+
+        // 5. Prim MST
+        else if (algoName === 'prim') {
+          if (state.directed) {
+            steps.push(snap({ trace: 'Prim 最小生成樹適用於無向圖，請先切換為「無向圖」。', summary: '請切換為無向圖執行 Prim MST。' }));
+            return steps;
+          }
+          const inTree = new Set([startId]);
+          const treeEdges = new Set();
+          let totalW = 0;
+          steps.push(snap({ visited: inTree, active: [startId], trace: `Prim 初始化：以頂點 ${lbl(startId)} 為起點開始擴張。` }));
+
+          while (inTree.size < state.nodes.length) {
+            let bestEdge = null;
+            for (const e of state.edges) {
+              const uIn = inTree.has(e.source);
+              const vIn = inTree.has(e.target);
+              if (uIn !== vIn) {
+                if (!bestEdge || e.weight < bestEdge.weight) bestEdge = e;
+              }
+            }
+            if (!bestEdge) break;
+            const nextNode = inTree.has(bestEdge.source) ? bestEdge.target : bestEdge.source;
+            inTree.add(nextNode);
+            treeEdges.add(bestEdge.id);
+            totalW += bestEdge.weight;
+            steps.push(snap({
+              visited: inTree, active: [nextNode], treeEdges, activeEdges: [bestEdge.id],
+              trace: `選取最小割邊 (${lbl(bestEdge.source)}, ${lbl(bestEdge.target)}) [w=${bestEdge.weight}]，納入 ${lbl(nextNode)}，總權重 = ${totalW}`,
+            }));
+          }
+          steps.push(snap({
+            visited: inTree, treeEdges,
+            trace: `Prim 完成！MST 共 ${treeEdges.size} 條邊，總權重 = ${totalW}。`,
+            summary: `Prim MST 總權重 = ${totalW}（涵蓋 ${inTree.size} 個頂點）`,
+          }));
+        }
+
+        // 6. Welsh-Powell 圖著色
+        else if (algoName === 'welsh_powell') {
+          const adjU = buildAdjacencyList(true);
+          const sorted = [...state.nodes].sort((a, b) => (adjU.get(b.id)?.length || 0) - (adjU.get(a.id)?.length || 0));
+          const colorIdx = new Map();
+          const nodeColors = {};
+          let maxColor = 0;
+
+          steps.push(snap({
+            trace: `Welsh-Powell：依度數降冪排序頂點：[${sorted.map((n) => `${n.label}(${adjU.get(n.id).length})`).join(', ')}]`,
+          }));
+
+          for (const n of sorted) {
+            const used = new Set();
+            for (const nb of adjU.get(n.id) || []) {
+              if (colorIdx.has(nb.to)) used.add(colorIdx.get(nb.to));
+            }
+            let c = 0;
+            while (used.has(c)) c++;
+            colorIdx.set(n.id, c);
+            if (c + 1 > maxColor) maxColor = c + 1;
+            nodeColors[n.id] = ARCHIVAL_PALETTE[c % ARCHIVAL_PALETTE.length];
+            steps.push(snap({
+              active: [n.id], nodeColors,
+              trace: `為頂點 ${n.label} 分配色號 C${c + 1}（鄰居已用色號：{${[...used].map((x) => 'C' + (x + 1)).join(', ')}}）`,
+            }));
+          }
+          steps.push(snap({
+            nodeColors,
+            trace: `Welsh-Powell 著色完成！共使用 ${maxColor} 種顏色，故色數上界 χ(G) ≤ ${maxColor}。`,
+            summary: `著色完成：色數上界 χ(G) ≤ ${maxColor}`,
+          }));
+        }
+
+        // 7. 歐拉路徑/迴路 (Hierholzer)
+        else if (algoName === 'euler') {
+          if (!state.edges.length) {
+            steps.push(snap({ trace: '圖中無任何邊，無法追蹤歐拉路徑。' }));
+            return steps;
+          }
+          const adjLocal = new Map(state.nodes.map((n) => [n.id, []]));
+          const inD = new Map(state.nodes.map((n) => [n.id, 0]));
+          const outD = new Map(state.nodes.map((n) => [n.id, 0]));
+          for (const e of state.edges) {
+            adjLocal.get(e.source).push({ to: e.target, edgeId: e.id });
+            outD.set(e.source, outD.get(e.source) + 1);
+            inD.set(e.target, inD.get(e.target) + 1);
+            if (!state.directed) {
+              adjLocal.get(e.target).push({ to: e.source, edgeId: e.id });
+              outD.set(e.target, outD.get(e.target) + 1);
+              inD.set(e.source, inD.get(e.source) + 1);
+            }
+          }
+
+          let startEuler = state.edges[0].source;
+          if (!state.directed) {
+            const odds = state.nodes.filter((n) => outD.get(n.id) % 2 === 1);
+            if (odds.length !== 0 && odds.length !== 2) {
+              steps.push(snap({ trace: `奇度頂點數為 ${odds.length}（需為 0 或 2），故不存在歐拉路徑或迴路。`, summary: '不存在歐拉路徑 / 迴路' }));
+              return steps;
+            }
+            if (odds.length === 2) startEuler = odds[0].id;
+          } else {
+            let starts = [], ends = [];
+            for (const n of state.nodes) {
+              const d = outD.get(n.id) - inD.get(n.id);
+              if (d === 1) starts.push(n.id);
+              else if (d === -1) ends.push(n.id);
+              else if (d !== 0) {
+                steps.push(snap({ trace: `頂點 ${n.label} 出入度差為 ${d}，不符合有向歐拉條件。`, summary: '不存在歐拉路徑 / 迴路' }));
+                return steps;
+              }
+            }
+            if (!(starts.length === 0 && ends.length === 0) && !(starts.length === 1 && ends.length === 1)) {
+              steps.push(snap({ trace: '出入度條件不符，不存在歐拉路徑 / 迴路。', summary: '不存在歐拉路徑 / 迴路' }));
+              return steps;
+            }
+            if (starts.length === 1) startEuler = starts[0];
+          }
+
+          // Hierholzer 演算法
+          const usedEdge = new Set();
+          const stack = [{ node: startEuler, edgeId: null }];
+          const circuit = [];
+          while (stack.length) {
+            const top = stack[stack.length - 1];
+            const list = adjLocal.get(top.node);
+            let moved = false;
+            while (list.length) {
+              const next = list.pop();
+              if (!usedEdge.has(next.edgeId)) {
+                usedEdge.add(next.edgeId);
+                stack.push({ node: next.to, edgeId: next.edgeId });
+                moved = true;
+                break;
+              }
+            }
+            if (!moved) {
+              circuit.push(stack.pop());
+            }
+          }
+          circuit.reverse();
+          if (usedEdge.size !== state.edges.length) {
+            steps.push(snap({ trace: '圖的邊集合不連通，不存在涵蓋所有邊的歐拉路徑。', summary: '邊集合不連通，無歐拉路徑' }));
+            return steps;
+          }
+
+          const walkedEdges = new Set();
+          const walkedNodes = [];
+          for (let i = 0; i < circuit.length; i++) {
+            const item = circuit[i];
+            walkedNodes.push(lbl(item.node));
+            if (item.edgeId) walkedEdges.add(item.edgeId);
+            steps.push(snap({
+              visited: walkedNodes.map((_, idx) => circuit[idx].node),
+              active: [item.node],
+              treeEdges: walkedEdges,
+              activeEdges: item.edgeId ? [item.edgeId] : [],
+              trace: `步驟 ${i + 1}：行經頂點 ${lbl(item.node)}，已走邊數 ${walkedEdges.size}/${state.edges.length}`,
+            }));
+          }
+          steps.push(snap({
+            treeEdges: walkedEdges,
+            trace: `Hierholzer 追蹤完成！完整路徑：${walkedNodes.join(' → ')}`,
+            summary: `歐拉軌跡：${walkedNodes.join(' → ')}`,
+          }));
+        }
+
+        // 8. 拓撲排序 (Kahn's Algorithm)
+        else if (algoName === 'topo') {
+          if (!state.directed) {
+            steps.push(snap({ trace: '拓撲排序僅適用於「有向圖」，請先於上方切換為有向圖。', summary: '請切換為有向圖執行拓撲排序。' }));
+            return steps;
+          }
+          const inDeg = new Map(state.nodes.map((n) => [n.id, 0]));
+          for (const e of state.edges) inDeg.set(e.target, (inDeg.get(e.target) || 0) + 1);
+          const queue = state.nodes.filter((n) => inDeg.get(n.id) === 0).map((n) => n.id);
+          const visited = new Set();
+          const order = [];
+          const nodeLabels = {};
+
+          steps.push(snap({
+            active: queue,
+            trace: `Kahn 拓撲排序初始化：入度為 0 的頂點佇列 Q = [${queue.map(lbl).join(', ')}]`,
+          }));
+
+          while (queue.length) {
+            const u = queue.shift();
+            visited.add(u);
+            order.push(lbl(u));
+            nodeLabels[u] = `#${order.length}`;
+            steps.push(snap({
+              visited, active: [u], nodeLabels,
+              trace: `輸出頂點 ${lbl(u)}（拓撲序 #${order.length}），移除其所有出邊。`,
+            }));
+            for (const nb of adj.get(u) || []) {
+              inDeg.set(nb.to, inDeg.get(nb.to) - 1);
+              if (inDeg.get(nb.to) === 0) {
+                queue.push(nb.to);
+                steps.push(snap({
+                  visited, active: [u, nb.to], activeEdges: [nb.edgeId], nodeLabels,
+                  trace: `頂點 ${lbl(nb.to)} 入度降為 0，加入佇列 Q = [${queue.map(lbl).join(', ')}]`,
+                }));
+              }
+            }
+          }
+          if (order.length < state.nodes.length) {
+            steps.push(snap({
+              visited, nodeLabels,
+              trace: `偵測到有向環 (Directed Cycle)！僅輸出 ${order.length}/${state.nodes.length} 個頂點，無拓撲排序。`,
+              summary: '偵測到有向環：非 DAG，不存在拓撲排序',
+            }));
+          } else {
+            steps.push(snap({
+              visited, nodeLabels,
+              trace: `拓撲排序完成：${order.join(' → ')}`,
+              summary: `拓撲排序：${order.join(' → ')}`,
+            }));
+          }
+        }
+
+        return steps;
+      }
+
+      function stopAlgo() {
+        state.algo.playing = false;
+        clearInterval(state.algo.timer);
+        state.algo.timer = null;
+        document.getElementById('btnAlgoPlay').textContent = '▶ 執行 / 暫停';
+      }
+
+      function resetAlgoState() {
+        stopAlgo();
+        state.algo.steps = [];
+        state.algo.stepIndex = -1;
+        document.getElementById('algoProgress').textContent = '0 / 0 步';
+        document.getElementById('algoSummaryBox').classList.add('hidden');
+        document.getElementById('algoTraceLog').innerHTML = '<div class="text-muted">尚未執行演算法。請選擇演算法並點擊「執行」或「單步」。</div>';
+        drawGraph();
+      }
+
+      function stepAlgoForward() {
+        if (state.algo.steps.length === 0) {
+          const algoName = document.getElementById('algoSelect').value;
+          state.algo.steps = buildAlgoSteps(algoName);
+          state.algo.stepIndex = -1;
+          document.getElementById('algoTraceLog').innerHTML = '';
+        }
+        if (state.algo.stepIndex + 1 >= state.algo.steps.length) {
+          stopAlgo();
+          return;
+        }
+        state.algo.stepIndex++;
+        const st = state.algo.steps[state.algo.stepIndex];
+        document.getElementById('algoProgress').textContent = `${state.algo.stepIndex + 1} / ${state.algo.steps.length} 步`;
+
+        const logBox = document.getElementById('algoTraceLog');
+        const row = document.createElement('div');
+        row.className = 'pb-1 border-b border-hairline/50';
+        row.innerHTML = `<span class="text-hermes font-semibold">[${String(state.algo.stepIndex + 1).padStart(2, '0')}]</span> ${st.trace}`;
+        logBox.appendChild(row);
+        logBox.scrollTop = logBox.scrollHeight;
+
+        if (st.summary) {
+          const sumBox = document.getElementById('algoSummaryBox');
+          sumBox.textContent = st.summary;
+          sumBox.classList.remove('hidden');
+        }
+        drawGraph();
+      }
+
+      // =========================================================================
+      // 7. 高解析畫布繪製引擎
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawGraph(bgOverride = null) {
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        if (bgOverride === 'transparent') {
+          ctx.clearRect(0, 0, w, h);
+        } else if (bgOverride) {
+          ctx.fillStyle = bgOverride;
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          ctx.clearRect(0, 0, w, h);
+        }
+
+        const step = state.algo.stepIndex >= 0 ? state.algo.steps[state.algo.stepIndex] : null;
+        const nodeMap = new Map(state.nodes.map((n) => [n.id, n]));
+        const hoverI = state.hoverMatrix ? state.nodes[state.hoverMatrix.i]?.id : null;
+        const hoverJ = state.hoverMatrix ? state.nodes[state.hoverMatrix.j]?.id : null;
+
+        ctx.save();
+        ctx.translate(w / 2 + state.view.panX, h / 2 + state.view.panY);
+        ctx.scale(state.view.zoom, state.view.zoom);
+
+        // 1. 繪製邊
+        for (const e of state.edges) {
+          const u = nodeMap.get(e.source);
+          const v = nodeMap.get(e.target);
+          if (!u || !v) continue;
+
+          const isMatrixHover = hoverI && hoverJ && (
+            (e.source === hoverI && e.target === hoverJ) ||
+            (!state.directed && e.source === hoverJ && e.target === hoverI)
+          );
+          const isActiveEdge = step?.activeEdges.has(e.id);
+          const isTreeEdge = step?.treeEdges.has(e.id);
+          const isRejected = step?.rejectedEdges.has(e.id);
+
+          let stroke = '#8C857B';
+          let lineW = 1.8;
+          ctx.setLineDash([]);
+
+          if (isMatrixHover || isActiveEdge) {
+            stroke = '#F37021';
+            lineW = 3.2;
+          } else if (isTreeEdge) {
+            stroke = '#2F6F4E';
+            lineW = 2.8;
+          } else if (isRejected) {
+            stroke = '#DCD6CA';
+            lineW = 1.4;
+            ctx.setLineDash([4, 4]);
+          }
+
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lineW;
+          ctx.beginPath();
+          ctx.moveTo(u.x, u.y);
+          ctx.lineTo(v.x, v.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 有向圖箭頭
+          if (state.directed) {
+            const ang = Math.atan2(v.y - u.y, v.x - u.x);
+            const rNode = 20;
+            const tx = v.x - Math.cos(ang) * rNode;
+            const ty = v.y - Math.sin(ang) * rNode;
+            const headLen = 9;
+            ctx.fillStyle = stroke;
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(tx - headLen * Math.cos(ang - Math.PI / 6), ty - headLen * Math.sin(ang - Math.PI / 6));
+            ctx.lineTo(tx - headLen * Math.cos(ang + Math.PI / 6), ty - headLen * Math.sin(ang + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // 權重標籤
+          if (state.showWeights) {
+            const mx = (u.x + v.x) / 2;
+            const my = (u.y + v.y) / 2;
+            ctx.fillStyle = '#F6F4EF';
+            ctx.beginPath();
+            ctx.arc(mx, my, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isMatrixHover || isActiveEdge ? '#F37021' : '#DCD6CA';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.fillStyle = isMatrixHover || isActiveEdge ? '#F37021' : '#1C1B19';
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(e.weight), mx, my + 0.5);
+          }
+        }
+
+        // 2. 繪製頂點
+        for (const n of state.nodes) {
+          const isHover = n.id === hoverI || n.id === hoverJ;
+          const isPending = n.id === state.pendingEdgeSource;
+          const isActive = step?.active.has(n.id);
+          const isVisited = step?.visited.has(n.id);
+          const customColor = step?.nodeColors[n.id];
+
+          let fill = '#FAF9F5';
+          let border = '#1C1B19';
+          let textColor = '#1C1B19';
+          let borderW = 1.8;
+
+          if (customColor) {
+            fill = customColor;
+            border = '#1C1B19';
+            textColor = '#FFFFFF';
+          } else if (isActive || isHover || isPending) {
+            fill = '#F37021';
+            border = '#1C1B19';
+            textColor = '#FFFFFF';
+            borderW = 2.2;
+          } else if (isVisited) {
+            fill = '#2B6CB0';
+            border = '#1C1B19';
+            textColor = '#FFFFFF';
+          }
+
+          // 起點外圈標記
+          if (n.id === state.sourceNodeId) {
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, 23, 0, Math.PI * 2);
+            ctx.strokeStyle = '#F37021';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 3]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 18, 0, Math.PI * 2);
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.strokeStyle = border;
+          ctx.lineWidth = borderW;
+          ctx.stroke();
+
+          ctx.fillStyle = textColor;
+          ctx.font = '600 13px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.label, n.x, n.y + 0.5);
+
+          // 演算法附加標籤 (例如 Dijkstra 距離或拓撲序)
+          if (step?.nodeLabels[n.id] !== undefined) {
+            const tag = step.nodeLabels[n.id];
+            ctx.fillStyle = '#1C1B19';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            const tw = ctx.measureText(tag).width + 8;
+            ctx.fillRect(n.x - tw / 2, n.y - 35, tw, 15);
+            ctx.fillStyle = '#FAF9F5';
+            ctx.fillText(tag, n.x, n.y - 27.5);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 8. 畫布滑鼠互動 (拖曳、新增、連線、編輯權重、刪除、縮放平移)
+      // =========================================================================
+      let draggingNode = null;
+      let panning = false;
+      let panStart = { x: 0, y: 0, panX: 0, panY: 0 };
+      let editingEdge = null;
+
+      canvas.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const wPos = screenToWorld(sx, sy);
+        const hitNode = findNodeAt(wPos.x, wPos.y);
+        const hitEdge = !hitNode ? findEdgeAt(wPos.x, wPos.y) : null;
+
+        if (state.mode === 'select') {
+          if (hitNode) {
+            draggingNode = hitNode;
+          } else {
+            panning = true;
+            panStart = { x: e.clientX, y: e.clientY, panX: state.view.panX, panY: state.view.panY };
+          }
+        } else if (state.mode === 'addNode') {
+          if (!hitNode) {
+            const id = 'n' + state.nextNodeNum;
+            state.nodes.push({ id, label: makeNodeLabel(state.nextNodeNum), x: wPos.x, y: wPos.y });
+            state.nextNodeNum++;
+            if (!state.sourceNodeId) state.sourceNodeId = id;
+            onGraphChanged();
+          }
+        } else if (state.mode === 'addEdge') {
+          if (hitNode) {
+            if (!state.pendingEdgeSource) {
+              state.pendingEdgeSource = hitNode.id;
+              drawGraph();
+            } else if (state.pendingEdgeSource !== hitNode.id) {
+              if (!hasEdge(state.pendingEdgeSource, hitNode.id)) {
+                state.edges.push({
+                  id: 'e' + state.nextEdgeNum++,
+                  source: state.pendingEdgeSource,
+                  target: hitNode.id,
+                  weight: 1 + Math.floor(Math.random() * 9),
+                });
+                onGraphChanged();
+              }
+              state.pendingEdgeSource = null;
+              drawGraph();
+            } else {
+              state.pendingEdgeSource = null;
+              drawGraph();
+            }
+          }
+        } else if (state.mode === 'editWeight') {
+          if (hitEdge) {
+            editingEdge = hitEdge;
+            const u = state.nodes.find((n) => n.id === hitEdge.source)?.label || '';
+            const v = state.nodes.find((n) => n.id === hitEdge.target)?.label || '';
+            document.getElementById('weightEdgeLabel').textContent = `邊 (${u}, ${v})`;
+            document.getElementById('weightInput').value = hitEdge.weight;
+            document.getElementById('weightModal').classList.remove('hidden');
+            document.getElementById('weightInput').focus();
+          }
+        } else if (state.mode === 'delete') {
+          if (hitNode) {
+            state.nodes = state.nodes.filter((n) => n.id !== hitNode.id);
+            state.edges = state.edges.filter((ed) => ed.source !== hitNode.id && ed.target !== hitNode.id);
+            if (state.sourceNodeId === hitNode.id) state.sourceNodeId = state.nodes[0]?.id || null;
+            if (state.targetNodeId === hitNode.id) state.targetNodeId = state.nodes[state.nodes.length - 1]?.id || null;
+            onGraphChanged();
+          } else if (hitEdge) {
+            state.edges = state.edges.filter((ed) => ed.id !== hitEdge.id);
+            onGraphChanged();
+          }
+        } else if (state.mode === 'setSource') {
+          if (hitNode) {
+            state.sourceNodeId = hitNode.id;
+            syncNodeSelectors();
+            drawGraph();
+            showToast(`已設定起點為 ${hitNode.label}`);
+          }
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (draggingNode) {
+          const rect = canvas.getBoundingClientRect();
+          const wPos = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+          draggingNode.x = wPos.x;
+          draggingNode.y = wPos.y;
+          drawGraph();
+        } else if (panning) {
+          state.view.panX = panStart.panX + (e.clientX - panStart.x);
+          state.view.panY = panStart.panY + (e.clientY - panStart.y);
+          drawGraph();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        draggingNode = null;
+        panning = false;
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        state.view.zoom = Math.max(0.25, Math.min(3.5, state.view.zoom * factor));
+        drawGraph();
+      }, { passive: false });
+
+      // =========================================================================
+      // 9. UI 同步與事件綁定
+      // =========================================================================
+      function syncHeaderControls() {
+        const btnU = document.getElementById('btnUndirected');
+        const btnD = document.getElementById('btnDirected');
+        if (!state.directed) {
+          btnU.className = 'px-2.5 py-1 rounded font-medium bg-ink text-paper transition-colors';
+          btnD.className = 'px-2.5 py-1 rounded font-medium text-muted hover:text-ink transition-colors';
+        } else {
+          btnD.className = 'px-2.5 py-1 rounded font-medium bg-ink text-paper transition-colors';
+          btnU.className = 'px-2.5 py-1 rounded font-medium text-muted hover:text-ink transition-colors';
+        }
+        document.getElementById('chkShowWeights').checked = state.showWeights;
+      }
+
+      function syncNodeSelectors() {
+        const sSel = document.getElementById('startNodeSelect');
+        const eSel = document.getElementById('endNodeSelect');
+        sSel.innerHTML = '';
+        eSel.innerHTML = '';
+        for (const n of state.nodes) {
+          const o1 = new Option(n.label, n.id);
+          const o2 = new Option(n.label, n.id);
+          sSel.add(o1);
+          eSel.add(o2);
+        }
+        if (state.sourceNodeId) sSel.value = state.sourceNodeId;
+        if (state.targetNodeId) eSel.value = state.targetNodeId;
+      }
+
+      function onGraphChanged() {
+        resetAlgoState();
+        syncNodeSelectors();
+        analyzeGraphInvariants();
+        drawGraph();
+      }
+
+      function exportSvgFile() {
+        const w = 900, h = 600;
+        const nodeMap = new Map(state.nodes.map((n) => [n.id, n]));
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${-w / 2} ${-h / 2} ${w} ${h}">`;
+        svg += `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="#F6F4EF"/>`;
+        for (const e of state.edges) {
+          const u = nodeMap.get(e.source), v = nodeMap.get(e.target);
+          if (!u || !v) continue;
+          svg += `<line x1="${u.x.toFixed(1)}" y1="${u.y.toFixed(1)}" x2="${v.x.toFixed(1)}" y2="${v.y.toFixed(1)}" stroke="#8C857B" stroke-width="1.8"/>`;
+          if (state.showWeights) {
+            const mx = ((u.x + v.x) / 2).toFixed(1), my = ((u.y + v.y) / 2).toFixed(1);
+            svg += `<circle cx="${mx}" cy="${my}" r="10" fill="#F6F4EF" stroke="#DCD6CA"/>`;
+            svg += `<text x="${mx}" y="${my}" dy="4" text-anchor="middle" font-family="monospace" font-size="11" fill="#1C1B19">${e.weight}</text>`;
+          }
+        }
+        for (const n of state.nodes) {
+          svg += `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="18" fill="#FAF9F5" stroke="#1C1B19" stroke-width="1.8"/>`;
+          svg += `<text x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" dy="4" text-anchor="middle" font-family="monospace" font-size="13" font-weight="600" fill="#1C1B19">${n.label}</text>`;
+        }
+        svg += '</svg>';
+        const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `graph-atelier-${Date.now()}.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function bindUIEvents() {
+        // 側邊分頁切換
+        document.querySelectorAll('.side-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tab = btn.dataset.tab;
+            document.querySelectorAll('.side-tab').forEach((b) => {
+              const active = b.dataset.tab === tab;
+              b.className = active
+                ? 'side-tab py-2.5 px-2 border-b-2 border-hermes text-ink bg-card transition-colors'
+                : 'side-tab py-2.5 px-2 border-b-2 border-transparent text-muted hover:text-ink transition-colors';
+            });
+            document.querySelectorAll('.tab-panel').forEach((p) => {
+              p.classList.toggle('hidden', p.id !== `tab-${tab}`);
+            });
+          });
+        });
+
+        // 互動模式按鈕
+        const modeLabels = {
+          select: 'MODE: SELECT / DRAG',
+          addNode: 'MODE: ADD VERTEX (CLICK CANVAS)',
+          addEdge: 'MODE: CONNECT EDGE (CLICK 2 VERTICES)',
+          editWeight: 'MODE: EDIT WEIGHT (CLICK EDGE)',
+          delete: 'MODE: DELETE (CLICK VERTEX OR EDGE)',
+          setSource: 'MODE: SET SOURCE VERTEX',
+        };
+        document.querySelectorAll('.mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.dataset.mode;
+            state.pendingEdgeSource = null;
+            document.getElementById('modeHintBadge').textContent = modeLabels[state.mode];
+            document.querySelectorAll('.mode-btn').forEach((b) => {
+              const active = b.dataset.mode === state.mode;
+              b.className = active
+                ? 'mode-btn px-2.5 py-1 rounded bg-ink text-paper font-medium transition-colors'
+                : 'mode-btn px-2.5 py-1 rounded border border-hairline bg-white text-ink hover:border-hermes transition-colors';
+            });
+            drawGraph();
+          });
+        });
+
+        // 頂部全域切換
+        document.getElementById('btnUndirected').addEventListener('click', () => {
+          state.directed = false; syncHeaderControls(); onGraphChanged();
+        });
+        document.getElementById('btnDirected').addEventListener('click', () => {
+          state.directed = true; syncHeaderControls(); onGraphChanged();
+        });
+        document.getElementById('chkShowWeights').addEventListener('change', (e) => {
+          state.showWeights = e.target.checked; analyzeGraphInvariants(); drawGraph();
+        });
+
+        // 經典預設按鈕
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+        });
+
+        // 隨機圖
+        const randN = document.getElementById('randN');
+        const randP = document.getElementById('randP');
+        randN.addEventListener('input', () => { document.getElementById('randNVal').textContent = randN.value; });
+        randP.addEventListener('input', () => { document.getElementById('randPVal').textContent = parseFloat(randP.value).toFixed(2); });
+        document.getElementById('btnGenRandom').addEventListener('click', () => generateRandomGraph(parseInt(randN.value, 10), parseFloat(randP.value)));
+        document.getElementById('btnQuickRandom').addEventListener('click', () => generateRandomGraph(parseInt(randN.value, 10), parseFloat(randP.value)));
+
+        // 排版與清除
+        document.getElementById('btnLayoutForce').addEventListener('click', applyForceDirectedLayout);
+        document.getElementById('btnLayoutCircle').addEventListener('click', applyCircleLayout);
+        document.getElementById('btnLayoutGrid').addEventListener('click', applyGridLayout);
+        document.getElementById('btnCenterView').addEventListener('click', () => { centerView(); drawGraph(); });
+        document.getElementById('btnClearGraph').addEventListener('click', () => {
+          state.nodes = []; state.edges = []; state.nextNodeNum = 0; state.sourceNodeId = null; state.targetNodeId = null;
+          onGraphChanged();
+        });
+
+        // 演算法控制
+        document.getElementById('startNodeSelect').addEventListener('change', (e) => { state.sourceNodeId = e.target.value; resetAlgoState(); });
+        document.getElementById('endNodeSelect').addEventListener('change', (e) => { state.targetNodeId = e.target.value; resetAlgoState(); });
+        document.getElementById('algoSelect').addEventListener('change', () => resetAlgoState());
+
+        document.getElementById('btnAlgoStep').addEventListener('click', () => { stopAlgo(); stepAlgoForward(); });
+        document.getElementById('btnAlgoReset').addEventListener('click', resetAlgoState);
+        document.getElementById('btnAlgoPlay').addEventListener('click', () => {
+          if (state.algo.playing) {
+            stopAlgo();
+          } else {
+            state.algo.playing = true;
+            document.getElementById('btnAlgoPlay').textContent = '⏸ 暫停';
+            stepAlgoForward();
+            state.algo.timer = setInterval(stepAlgoForward, state.algo.speed);
+          }
+        });
+        document.getElementById('algoSpeed').addEventListener('input', (e) => {
+          state.algo.speed = parseInt(e.target.value, 10);
+          document.getElementById('algoSpeedVal').textContent = `${state.algo.speed} ms/步`;
+          if (state.algo.playing) {
+            clearInterval(state.algo.timer);
+            state.algo.timer = setInterval(stepAlgoForward, state.algo.speed);
+          }
+        });
+
+        // 矩陣切換
+        document.querySelectorAll('.mat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.matrixType = btn.dataset.matrix;
+            document.querySelectorAll('.mat-btn').forEach((b) => {
+              const active = b.dataset.matrix === state.matrixType;
+              b.className = active ? 'mat-btn px-2 py-0.5 rounded bg-ink text-paper' : 'mat-btn px-2 py-0.5 rounded text-muted hover:text-ink';
+            });
+            renderMatrixAndSpectrum();
+          });
+        });
+
+        // 權重編輯彈窗
+        const closeW = () => document.getElementById('weightModal').classList.add('hidden');
+        document.getElementById('btnCloseWeight').addEventListener('click', closeW);
+        document.getElementById('btnCancelWeight').addEventListener('click', closeW);
+        document.getElementById('btnSaveWeight').addEventListener('click', () => {
+          if (editingEdge) {
+            editingEdge.weight = parseFloat(document.getElementById('weightInput').value) || 1;
+            onGraphChanged();
+          }
+          closeW();
+        });
+
+        // JSON 分享彈窗
+        const jsonModal = document.getElementById('jsonModal');
+        const jsonTa = document.getElementById('jsonTextarea');
+        const jsonErr = document.getElementById('jsonError');
+        document.getElementById('btnOpenJson').addEventListener('click', () => {
+          jsonTa.value = JSON.stringify({
+            directed: state.directed,
+            showWeights: state.showWeights,
+            nodes: state.nodes,
+            edges: state.edges,
+          }, null, 2);
+          jsonErr.classList.add('hidden');
+          jsonModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.add('hidden'));
+        document.getElementById('btnCopyJson').addEventListener('click', () => {
+          jsonTa.select();
+          document.execCommand('copy');
+          showToast('已複製 JSON 至剪貼簿');
+        });
+        document.getElementById('btnApplyJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(jsonTa.value);
+            if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) throw new Error('缺少 nodes 或 edges 陣列');
+            state.directed = Boolean(parsed.directed);
+            state.showWeights = parsed.showWeights !== undefined ? Boolean(parsed.showWeights) : true;
+            state.nodes = parsed.nodes;
+            state.edges = parsed.edges;
+            state.nextNodeNum = state.nodes.length + 1;
+            state.nextEdgeNum = state.edges.length + 1;
+            state.sourceNodeId = state.nodes[0]?.id || null;
+            state.targetNodeId = state.nodes[state.nodes.length - 1]?.id || null;
+            syncHeaderControls();
+            centerView();
+            onGraphChanged();
+            jsonModal.classList.add('hidden');
+            showToast('已成功還原圖譜');
+          } catch (err) {
+            jsonErr.textContent = `解析失敗：${err.message}`;
+            jsonErr.classList.remove('hidden');
+          }
+        });
+
+        // 匯出彈窗
+        const exportModal = document.getElementById('exportModal');
+        document.getElementById('btnOpenExport').addEventListener('click', () => exportModal.classList.remove('hidden'));
+        document.getElementById('btnCloseExport').addEventListener('click', () => exportModal.classList.add('hidden'));
+        document.getElementById('btnExportPng').addEventListener('click', () => {
+          const bg = document.querySelector('input[name="exportBg"]:checked').value;
+          drawGraph(bg === 'paper' ? '#F6F4EF' : 'transparent');
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `graph-atelier-${Date.now()}.png`;
+          a.click();
+          drawGraph();
+          exportModal.classList.add('hidden');
+          showToast('已下載高解析 PNG');
+        });
+        document.getElementById('btnExportSvg').addEventListener('click', () => {
+          exportSvgFile();
+          exportModal.classList.add('hidden');
+          showToast('已下載向量 SVG');
+        });
+
+        window.addEventListener('resize', () => {
+          resizeCanvas();
+          drawGraph();
+        });
+      }
+
+      // =========================================================================
+      // 10. 啟動初始化
+      // =========================================================================
+      window.addEventListener('load', () => {
+        bindUIEvents();
+        resizeCanvas();
+        loadPreset('weighted_demo');
+      });
+    })();
+  </script>
+</body>
+</html>

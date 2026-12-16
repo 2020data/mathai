@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>統計實驗室 · Statistics Atelier</title>
+  <style>
+    /* =========================================================================
+       典藏學術出版風格設計系統 (Museum-Archive Academic Publishing Theme)
+       零外部依賴：純內嵌 CSS 與經典襯線 / 無襯線 / 等寬字體堆疊
+       ========================================================================= */
+    :root {
+      --paper: #FAF7F2;
+      --panel: #F3EFE6;
+      --card: #FFFFFF;
+      --ink: #1E1E1E;
+      --muted: #5C564D;
+      --hairline: #DCD5C7;
+      --hermes: #C85A17;
+      --hermes-dark: #A6470F;
+      --prussian: #1F4E79;
+      --emerald: #2A6F4E;
+      --crimson: #B8332A;
+      --amber: #B5852A;
+      --font-serif: Georgia, "Noto Serif TC", "PMingLiU", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 細緻學術捲軸 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--panel); }
+    ::-webkit-scrollbar-thumb { background: #C8C0B2; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9E9688; }
+
+    /* ==================== 頂部出版刊頭與導覽 ==================== */
+    header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--hairline);
+      padding: 10px 20px 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-seal {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .brand-title .dot { color: var(--hermes); margin: 0 5px; }
+    .brand-title .en { font-weight: 400; font-size: 14px; color: var(--muted); }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .utility-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 五大模組分頁 */
+    .nav-tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      overflow-x: auto;
+      border-top: 1px solid rgba(220, 213, 199, 0.7);
+      padding-top: 2px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 13px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--hermes);
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-accent {
+      background: var(--hermes);
+      border-color: var(--hermes);
+      color: #FFFFFF;
+    }
+    .btn-accent:hover {
+      background: var(--hermes-dark);
+      border-color: var(--hermes-dark);
+    }
+    .btn-ink {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* ==================== 主雙欄工作區 ==================== */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    aside {
+      width: 365px;
+      min-width: 335px;
+      max-width: 390px;
+      background: var(--panel);
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 94px);
+    }
+
+    .aside-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 94px);
+      background: var(--paper);
+      min-width: 0;
+    }
+
+    .telemetry-bar {
+      padding: 7px 16px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .canvas-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(92, 86, 77, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px;
+      touch-action: none;
+    }
+
+    #mainCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .readout-strip {
+      border-top: 1px solid var(--hairline);
+      background: var(--card);
+      padding: 8px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .metric-card {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 5px;
+      padding: 6px 9px;
+    }
+    .metric-label { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .metric-sub { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+    /* 面板卡片與表單元素 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 11px 12px;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .seg-group {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--hairline);
+      border-radius: 5px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 4px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .seg-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    .field-label { color: var(--muted); }
+    .field-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: var(--hairline);
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--hermes);
+      border: 2px solid var(--paper);
+      cursor: pointer;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--hermes); }
+
+    .formula-box {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--ink);
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    table.stat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+    }
+    table.stat-table th, table.stat-table td {
+      border: 1px solid var(--hairline);
+      padding: 4px 5px;
+      text-align: right;
+    }
+    table.stat-table th {
+      background: var(--panel);
+      color: var(--muted);
+      text-align: center;
+      font-weight: 600;
+    }
+    table.stat-table td:first-child { text-align: left; font-weight: 600; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .badge-ok { background: rgba(42, 111, 78, 0.14); color: var(--emerald); }
+    .badge-err { background: rgba(184, 51, 42, 0.14); color: var(--crimson); }
+    .badge-info { background: rgba(31, 78, 121, 0.14); color: var(--prussian); }
+    .badge-warn { background: rgba(200, 90, 23, 0.15); color: var(--hermes); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .flex-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* 彈窗與吐司 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(30, 30, 30, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 500px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(30, 30, 30, 0.2);
+    }
+    .modal-head {
+      padding: 12px 18px;
+      background: var(--card);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    #toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      main { flex-direction: column; overflow: visible; }
+      aside { width: 100%; max-width: none; height: auto; border-right: none; border-bottom: 1px solid var(--hairline); }
+      .stage { height: 700px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 頂部出版刊頭與導覽 ==================== -->
+  <header>
+    <div class="masthead">
+      <div class="brand">
+        <div class="brand-seal">統</div>
+        <div>
+          <div class="brand-title">
+            統計實驗室<span class="dot">·</span><span class="en">Statistics Atelier</span>
+          </div>
+          <div class="brand-sub">ESTIMATION &amp; MLE · HYPOTHESIS &amp; POWER · OLS DIAGNOSTICS · ANOVA · BOOTSTRAP</div>
+        </div>
+      </div>
+
+      <div class="utility-bar">
+        <button class="btn" id="btnRandom">✦ 隨機探索</button>
+        <button class="btn" id="btnJson">分享 JSON</button>
+        <button class="btn btn-accent" id="btnPng">匯出 PNG</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="moduleTabs">
+      <button class="nav-tab active" data-mod="est">1. 估計與信賴區間</button>
+      <button class="nav-tab" data-mod="hyp">2. 假設檢定與檢定力</button>
+      <button class="nav-tab" data-mod="reg">3. 迴歸與槓桿診斷</button>
+      <button class="nav-tab" data-mod="anova">4. 變異數分析 ANOVA</button>
+      <button class="nav-tab" data-mod="boot">5. 拔靴法與置換檢定</button>
+    </nav>
+  </header>
+
+  <!-- ==================== 主雙欄工作區 ==================== -->
+  <main>
+    <!-- 左欄：參數控制與即時數值報表面板 -->
+    <aside>
+      <div class="aside-scroll">
+
+        <!-- ==================== 模組 1：估計與信賴區間 ==================== -->
+        <section id="panel-est" class="mod-panel" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>子模式切換</span></div>
+            <div class="seg-group" id="estSubGroup">
+              <button class="seg-btn active" data-sub="ci">A. 信賴區間覆蓋率</button>
+              <button class="seg-btn" data-sub="mle">B. MLE 與費雪資訊</button>
+            </div>
+          </div>
+
+          <!-- 1A: CI Coverage -->
+          <div id="estCiPanel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div class="card-title"><span>母體分佈與抽樣設定</span></div>
+              <div class="field">
+                <label class="field-label">母體分佈</label>
+                <select id="ciPop">
+                  <option value="normal" selected>常態分佈 Normal(μ, σ²)</option>
+                  <option value="exp">偏態指數分佈 Shifted Exp (均值 μ, 標準差 σ)</option>
+                  <option value="unif">均勻分佈 Uniform (均值 μ, 標準差 σ)</option>
+                </select>
+              </div>
+              <div class="grid-2">
+                <div class="field"><div class="field-head"><span class="field-label">真實均值 μ</span><span class="field-val" id="ciMuVal">50.0</span></div><input type="range" id="ciMu" min="10" max="90" step="1" value="50" /></div>
+                <div class="field"><div class="field-head"><span class="field-label">標準差 σ</span><span class="field-val" id="ciSigVal">10.0</span></div><input type="range" id="ciSig" min="2" max="25" step="1" value="10" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><div class="field-head"><span class="field-label">樣本數 n</span><span class="field-val" id="ciNVal">20</span></div><input type="range" id="ciN" min="5" max="100" step="1" value="20" /></div>
+                <div class="field"><div class="field-head"><span class="field-label">抽樣組數 M</span><span class="field-val" id="ciMVal">50</span></div><input type="range" id="ciM" min="20" max="100" step="5" value="50" /></div>
+              </div>
+              <div class="grid-2" style="margin-top:4px;">
+                <div>
+                  <label class="field-label">信賴水準</label>
+                  <select id="ciConf">
+                    <option value="0.90">90%</option>
+                    <option value="0.95" selected>95%</option>
+                    <option value="0.99">99%</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">區間類型</label>
+                  <select id="ciType">
+                    <option value="t" selected>t-區間 (σ 未知)</option>
+                    <option value="z">z-區間 (σ 已知)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:8px;">
+                <button class="btn btn-sm btn-accent" id="btnCiResample">重新抽樣</button>
+                <button class="btn btn-sm btn-ink" id="btnCiAnim">▶ 動態逐條抽樣</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>覆蓋率統計摘要</span></div>
+              <div id="ciInfoBox" class="formula-box"></div>
+            </div>
+          </div>
+
+          <!-- 1B: MLE & Fisher Information -->
+          <div id="estMlePanel" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div class="card-title"><span>最大概似估計模型</span></div>
+              <select id="mleModel" style="margin-bottom:8px;">
+                <option value="norm_mu" selected>常態分佈 Normal(μ, σ²=4) — 估計 μ</option>
+                <option value="norm_sig">常態分佈 Normal(μ=0, σ²) — 估計 σ</option>
+                <option value="poisson">卜瓦松分佈 Poisson(λ) — 估計 λ</option>
+                <option value="exp">指數分佈 Exp(λ) — 估計 λ</option>
+                <option value="binom">二項分佈 Binomial(n, p) — 估計 p</option>
+              </select>
+              <div class="field">
+                <div class="field-head"><span class="field-label">觀測樣本數 n</span><span class="field-val" id="mleNVal">25</span></div>
+                <input type="range" id="mleN" min="8" max="80" step="1" value="25" />
+              </div>
+              <div class="field">
+                <div class="field-head"><span class="field-label">生成樣本之真實參數 θ_true</span><span class="field-val" id="mleTrueVal">3.00</span></div>
+                <input type="range" id="mleTrue" min="0.5" max="6.0" step="0.1" value="3.0" />
+              </div>
+              <button class="btn btn-sm btn-accent" id="btnMleResample" style="width:100%;margin-top:4px;">重新產生觀測樣本</button>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>MLE、費雪資訊與信賴區間</span></div>
+              <div id="mleInfoBox" class="formula-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 2：假設檢定與檢定力分析 ==================== -->
+        <section id="panel-hyp" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>檢定類型與對立假設</span></div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div class="seg-group" id="hypTestGroup">
+                <button class="seg-btn active" data-t="z">z-檢定</button>
+                <button class="seg-btn" data-t="t">t-檢定</button>
+              </div>
+              <select id="hypTail">
+                <option value="two" selected>雙尾 (μ ≠ μ₀)</option>
+                <option value="right">右尾 (μ &gt; μ₀)</option>
+                <option value="left">左尾 (μ &lt; μ₀)</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <div class="field"><div class="field-head"><span class="field-label">H₀ 均值 μ₀</span><span class="field-val" id="hMu0Val">0.00</span></div><input type="range" id="hMu0" min="-2" max="2" step="0.1" value="0" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">真實 H₁ 均值 μ₁</span><span class="field-val" id="hMu1Val">0.65</span></div><input type="range" id="hMu1" min="-2.5" max="2.5" step="0.05" value="0.65" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">標準差 σ</span><span class="field-val" id="hSigVal">1.20</span></div><input type="range" id="hSig" min="0.4" max="3.0" step="0.1" value="1.2" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">樣本數 n</span><span class="field-val" id="hNVal">25</span></div><input type="range" id="hN" min="5" max="100" step="1" value="25" /></div>
+            </div>
+            <div class="grid-2" style="margin-top:4px;">
+              <div>
+                <label class="field-label">顯著水準 α</label>
+                <select id="hAlpha">
+                  <option value="0.01">0.01</option>
+                  <option value="0.05" selected>0.05</option>
+                  <option value="0.10">0.10</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">觀測均值 x̄_obs (可拖曳)</label>
+                <input type="number" id="hObs" step="0.05" value="0.52" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>p-value 抽樣分佈模擬器 (500 次)</span></div>
+            <div class="grid-2">
+              <button class="btn btn-sm btn-ink" id="btnSimPvalH0">模擬 H₀ 為真</button>
+              <button class="btn btn-sm btn-accent" id="btnSimPvalH1">模擬 H₁ 為真</button>
+            </div>
+            <div id="hypInfoBox" class="formula-box" style="margin-top:8px;"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 3：迴歸分析、殘差與槓桿診斷 ==================== -->
+        <section id="panel-reg" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>資料集預設 (點擊新增 / 拖曳 / 雙擊刪除)</span></div>
+            <select id="regPreset" style="margin-bottom:8px;">
+              <option value="linear" selected>標準線性常態資料</option>
+              <option value="ans1">Anscombe's Quartet I (線性)</option>
+              <option value="ans2">Anscombe's Quartet II (非線性拋物線)</option>
+              <option value="ans3">Anscombe's Quartet III (高殘差離群值)</option>
+              <option value="ans4">Anscombe's Quartet IV (極端槓桿點)</option>
+              <option value="lev">強槓桿離群值 (High-Leverage)</option>
+              <option value="hetero">異質變異數 (喇叭形)</option>
+            </select>
+            <div class="grid-2" style="font-size:11px;">
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkRegCI" checked /><span>95% 信賴帶</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkRegPI" checked /><span>95% 預測帶</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkRegRes" checked /><span>殘差線段</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkRegSq" /><span>殘差平方框</span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>OLS 迴歸統計與影響力診斷</span></div>
+            <div id="regInfoBox" class="formula-box"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 4：變異數分析 (One-Way ANOVA) ==================== -->
+        <section id="panel-anova" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>組別與變異參數 (可直接上下拖曳組均值桿)</span></div>
+            <div class="seg-group" id="anKGroup" style="margin-bottom:8px;">
+              <button class="seg-btn active" data-k="3">3 組</button>
+              <button class="seg-btn" data-k="4">4 組</button>
+              <button class="seg-btn" data-k="5">5 組</button>
+            </div>
+            <div class="grid-2">
+              <div class="field"><div class="field-head"><span class="field-label">每組樣本數 n_k</span><span class="field-val" id="anNVal">12</span></div><input type="range" id="anN" min="5" max="30" step="1" value="12" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">組內標準差 σ</span><span class="field-val" id="anSigVal">1.8</span></div><input type="range" id="anSig" min="0.5" max="5.0" step="0.1" value="1.8" /></div>
+            </div>
+            <div id="anMeansSliders"></div>
+            <div class="flex-row" style="margin-top:8px;">
+              <button class="btn btn-sm btn-accent" id="btnAnResample" style="flex:1;">重新抽樣</button>
+              <label class="flex-row" style="font-size:11px;cursor:pointer;"><input type="checkbox" id="chkAnSS" checked /><span>顯示 SSB/SSW</span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>One-Way ANOVA 變異數分析表</span><span id="anSigBadge" class="badge badge-ok">顯著</span></div>
+            <div id="anTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 5：拔靴法與置換檢定 ==================== -->
+        <section id="panel-boot" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>子模式切換</span></div>
+            <div class="seg-group" id="bootSubGroup">
+              <button class="seg-btn active" data-sub="boot">A. 無母數拔靴法</button>
+              <button class="seg-btn" data-sub="perm">B. 雙樣本置換檢定</button>
+            </div>
+          </div>
+
+          <!-- 5A: Bootstrap -->
+          <div id="bootPanelA" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div class="card-title"><span>樣本預設與自訂數據</span></div>
+              <select id="btPreset" style="margin-bottom:6px;">
+                <option value="income" selected>右偏所得資料 (n=24)</option>
+                <option value="bimodal">雙峰混合樣本 (n=26)</option>
+                <option value="outlier">小樣本含極端離群值 (n=14)</option>
+              </select>
+              <input type="text" id="btCustom" placeholder="或輸入逗號分隔數值，如 12,15,18,45" />
+              <div class="grid-2" style="margin-top:8px;">
+                <div>
+                  <label class="field-label">估計量</label>
+                  <select id="btStat">
+                    <option value="mean" selected>平均數 Mean</option>
+                    <option value="median">中位數 Median</option>
+                    <option value="trim">10% 修剪平均</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">重抽樣次數 B</label>
+                  <select id="btB">
+                    <option value="500">B = 500</option>
+                    <option value="1500" selected>B = 1500</option>
+                    <option value="3000">B = 3000</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:8px;">
+                <button class="btn btn-sm btn-accent" id="btnBtRun">執行拔靴重抽樣</button>
+                <button class="btn btn-sm btn-ink" id="btnBtStep">單步重抽樣動畫</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>Bootstrap 估計與 95% 信賴區間</span></div>
+              <div id="btInfoBox" class="formula-box"></div>
+            </div>
+          </div>
+
+          <!-- 5B: Permutation Test -->
+          <div id="bootPanelB" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div class="card-title"><span>A/B 測試雙樣本置換檢定</span></div>
+              <div class="field">
+                <div class="field-head"><span class="field-label">真實效應差 Δ = μ_A - μ_B</span><span class="field-val" id="pmEffVal">1.20</span></div>
+                <input type="range" id="pmEff" min="-2.5" max="3.5" step="0.1" value="1.2" />
+              </div>
+              <div class="field">
+                <div class="field-head"><span class="field-label">置換次數 B</span><span class="field-val" id="pmBVal">1500</span></div>
+                <input type="range" id="pmB" min="500" max="3000" step="250" value="1500" />
+              </div>
+              <button class="btn btn-sm btn-accent" id="btnPmRun" style="width:100%;margin-top:4px;">重新抽樣並執行置換檢定</button>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>置換檢定 vs Welch t-檢定</span></div>
+              <div id="pmInfoBox" class="formula-box"></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- 右欄：遙測列、HiDPI 主畫布與底部數據讀數列 -->
+    <section class="stage">
+      <div class="telemetry-bar">
+        <div id="telLeft" style="color:var(--ink);font-weight:600;">CONFIDENCE INTERVALS · REPEATED SAMPLING COVERAGE</div>
+        <div id="telRight">游標: (—)</div>
+      </div>
+
+      <div class="canvas-container" id="canvasWrap">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+
+      <div class="readout-strip" id="readoutStrip"></div>
+    </section>
+  </main>
+
+  <!-- ==================== JSON 分享 / 還原彈窗 ==================== -->
+  <div id="jsonModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>分享或還原統計實驗室狀態 (JSON)</span>
+        <button class="btn btn-sm" id="btnCloseJson">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted);">複製下方 JSON 即可分享當前設定；或貼上 JSON 並點擊「套用狀態」。</p>
+        <textarea id="jsonTextarea" rows="10"></textarea>
+        <div id="jsonErr" class="mono hidden" style="color:var(--crimson);font-size:11px;"></div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCopyJson">複製 JSON</button>
+          <button class="btn btn-accent" id="btnApplyJson">套用狀態</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PNG 匯出彈窗 ==================== -->
+  <div id="pngModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <span>匯出高解析 PNG</span>
+        <button class="btn btn-sm" id="btnClosePng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="pngBg" value="paper" checked /><span>米白紙底</span>
+          </label>
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="pngBg" value="transparent" /><span>透明背景</span>
+          </label>
+        </div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCancelPng">取消</button>
+          <button class="btn btn-accent" id="btnConfirmPng">立即下載</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /**
+     * 統計實驗室 · Statistics Atelier
+     * 零外部依賴 Vanilla JS 單頁應用：高精度數理統計引擎 + 五大互動模組
+     */
+    (function () {
+      'use strict';
+
+      const COLORS = {
+        paper: '#FAF7F2',
+        panel: '#F3EFE6',
+        card: '#FFFFFF',
+        ink: '#1E1E1E',
+        muted: '#5C564D',
+        hairline: '#DCD5C7',
+        hermes: '#C85A17',
+        prussian: '#1F4E79',
+        emerald: '#2A6F4E',
+        crimson: '#B8332A',
+        amber: '#B5852A',
+      };
+
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const readoutStrip = document.getElementById('readoutStrip');
+
+      // Toast 工具
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function setReadouts(items) {
+        readoutStrip.innerHTML = items.map((it) => `
+          <div class="metric-card">
+            <div class="metric-label">${it.label}</div>
+            <div class="metric-val" style="color:${it.color || COLORS.ink};">${it.val}</div>
+            ${it.sub ? `<div class="metric-sub">${it.sub}</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // =========================================================================
+      // 1. 高精準數理統計引擎 (Box-Muller, Lanczos Gamma, Incomplete Beta, t & F)
+      // =========================================================================
+      function randNorm() {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      function logGamma(z) {
+        const g = 7;
+        const p = [
+          0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+          771.32342877765313, -176.61502916214059, 12.507343278686905,
+          -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
+        ];
+        if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+        z -= 1;
+        let x = p[0];
+        for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
+        const t = z + g + 0.5;
+        return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+      }
+
+      // Regularized Incomplete Beta I_x(a, b) via Lentz's Continued Fraction
+      function betacf(a, b, x) {
+        const MAXIT = 150, EPS = 3e-10, FPMIN = 1e-30;
+        let qab = a + b, qap = a + 1, qam = a - 1;
+        let c = 1, d = 1 - (qab * x) / qap;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        d = 1 / d;
+        let h = d;
+        for (let m = 1; m <= MAXIT; m++) {
+          const m2 = 2 * m;
+          let aa = (m * (b - m) * x) / ((qam + m2) * (a + m2));
+          d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+          c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+          d = 1 / d; h *= d * c;
+          aa = (-(a + m) * (qab + m) * x) / ((a + m2) * (qap + m2));
+          d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+          c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+          d = 1 / d;
+          const del = d * c;
+          h *= del;
+          if (Math.abs(del - 1) < EPS) break;
+        }
+        return h;
+      }
+
+      function regIncBeta(x, a, b) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+        if (x < (a + 1) / (a + b + 2)) return (bt * betacf(a, b, x)) / a;
+        return 1 - (bt * betacf(b, a, 1 - x)) / b;
+      }
+
+      function normPdf(x) { return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI); }
+
+      function normCdf(x) {
+        const sign = x < 0 ? -1 : 1;
+        const z = Math.abs(x) / Math.SQRT2;
+        const t = 1 / (1 + 0.3275911 * z);
+        const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-z * z);
+        return 0.5 * (1 + sign * y);
+      }
+
+      function normInv(p) {
+        let lo = -8, hi = 8;
+        for (let i = 0; i < 45; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (normCdf(mid) < p) lo = mid; else hi = mid;
+        }
+        return 0.5 * (lo + hi);
+      }
+
+      function tPdf(x, df) {
+        return Math.exp(logGamma((df + 1) / 2) - logGamma(df / 2) - 0.5 * Math.log(df * Math.PI) - ((df + 1) / 2) * Math.log(1 + (x * x) / df));
+      }
+
+      function tCdf(x, df) {
+        const v = df / (df + x * x);
+        const ib = regIncBeta(v, df / 2, 0.5);
+        return x >= 0 ? 1 - 0.5 * ib : 0.5 * ib;
+      }
+
+      function tInv(p, df) {
+        let lo = -25, hi = 25;
+        for (let i = 0; i < 50; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (tCdf(mid, df) < p) lo = mid; else hi = mid;
+        }
+        return 0.5 * (lo + hi);
+      }
+
+      function fPdf(x, d1, d2) {
+        if (x <= 0) return 0;
+        const a = d1 / 2, b = d2 / 2;
+        return Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(d1 / d2) + (a - 1) * Math.log(x) - (a + b) * Math.log(1 + (d1 * x) / d2));
+      }
+
+      function fCdf(x, d1, d2) {
+        if (x <= 0) return 0;
+        return regIncBeta((d1 * x) / (d1 * x + d2), d1 / 2, d2 / 2);
+      }
+
+      function fInv(p, d1, d2) {
+        let lo = 0, hi = 80;
+        for (let i = 0; i < 50; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (fCdf(mid, d1, d2) < p) lo = mid; else hi = mid;
+        }
+        return 0.5 * (lo + hi);
+      }
+
+      function meanArr(a) { return a.reduce((s, v) => s + v, 0) / Math.max(1, a.length); }
+      function sdArr(a) {
+        if (a.length < 2) return 0;
+        const m = meanArr(a);
+        return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1));
+      }
+      function medianArr(a) {
+        const s = [...a].sort((x, y) => x - y);
+        const mid = Math.floor(s.length / 2);
+        return s.length % 2 ? s[mid] : 0.5 * (s[mid - 1] + s[mid]);
+      }
+      function trimmedMean(a, prop = 0.1) {
+        const s = [...a].sort((x, y) => x - y);
+        const k = Math.floor(s.length * prop);
+        return meanArr(s.slice(k, s.length - k));
+      }
+      function quantileArr(sorted, p) {
+        const idx = p * (sorted.length - 1);
+        const lo = Math.floor(idx), hi = Math.ceil(idx);
+        return sorted[lo] + (idx - lo) * (sorted[hi] - sorted[lo]);
+      }
+
+      // =========================================================================
+      // 2. 全域狀態定義
+      // =========================================================================
+      const state = {
+        module: 'est',
+        est: {
+          sub: 'ci', // 'ci' | 'mle'
+          pop: 'normal', mu: 50, sig: 10, n: 20, M: 50, conf: 0.95, type: 't',
+          intervals: [], showCount: 50, animating: false,
+          mleModel: 'norm_mu', mleN: 25, mleTrue: 3.0, mleSample: [],
+        },
+        hyp: {
+          test: 'z', tail: 'two', mu0: 0, mu1: 0.65, sig: 1.2, n: 25, alpha: 0.05, obs: 0.52,
+          pvalSims: [], pvalMode: 'H0',
+        },
+        reg: {
+          preset: 'linear',
+          pts: [],
+          showCI: true, showPI: true, showRes: true, showSq: false,
+        },
+        anova: {
+          k: 3, n: 12, sig: 1.8,
+          means: [10, 12.2, 11.0, 13.0, 9.5],
+          groups: [],
+          showSS: true,
+        },
+        boot: {
+          sub: 'boot', // 'boot' | 'perm'
+          preset: 'income', stat: 'mean', B: 1500,
+          sample: [], bootDist: [], stepSample: null,
+          pmEff: 1.2, pmB: 1500, groupA: [], groupB: [], permDist: [],
+        },
+      };
+
+      // =========================================================================
+      // 3. HiDPI 畫布與通用繪圖框
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function clearCanvas(bg = COLORS.paper) {
+        const w = canvasWrap.clientWidth || 740, h = canvasWrap.clientHeight || 500;
+        if (bg === 'transparent') ctx.clearRect(0, 0, w, h);
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); }
+        return { w, h };
+      }
+
+      function drawPlotBox(x, y, w, h, xMin, xMax, yMin, yMax, title, xLbl) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.strokeStyle = COLORS.hairline; ctx.lineWidth = 1;
+        ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+
+        const mapX = (vx) => x + ((vx - xMin) / Math.max(1e-12, xMax - xMin)) * w;
+        const mapY = (vy) => y + h - ((vy - yMin) / Math.max(1e-12, yMax - yMin)) * h;
+        const unmapX = (px) => xMin + ((px - x) / w) * (xMax - xMin);
+        const unmapY = (py) => yMax - ((py - y) / h) * (yMax - yMin);
+
+        ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillStyle = COLORS.muted;
+        for (let i = 0; i <= 4; i++) {
+          const vx = xMin + ((xMax - xMin) * i) / 4;
+          const px = mapX(vx);
+          ctx.strokeStyle = 'rgba(220, 213, 199, 0.5)';
+          ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px, y + h); ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillText(Math.abs(vx) >= 100 ? vx.toFixed(0) : vx.toFixed(2), px, y + h + 13);
+        }
+        for (let i = 0; i <= 4; i++) {
+          const vy = yMin + ((yMax - yMin) * i) / 4;
+          const py = mapY(vy);
+          ctx.strokeStyle = 'rgba(220, 213, 199, 0.5)';
+          ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x + w, py); ctx.stroke();
+          ctx.textAlign = 'right';
+          ctx.fillText(Math.abs(vy) >= 100 ? vy.toFixed(0) : vy.toFixed(2), x - 6, py + 3);
+        }
+        if (title) {
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 11px Georgia, "Noto Serif TC", serif'; ctx.textAlign = 'left';
+          ctx.fillText(title, x + 8, y + 16);
+        }
+        if (xLbl) {
+          ctx.fillStyle = COLORS.muted; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(xLbl, x + w / 2, y + h + 26);
+        }
+        ctx.restore();
+        return { mapX, mapY, unmapX, unmapY, x, y, w, h, xMin, xMax, yMin, yMax };
+      }
+
+      // =========================================================================
+      // 4. 模組 1：估計與信賴區間 (CI Coverage & MLE / Fisher Info)
+      // =========================================================================
+      function resampleCI() {
+        const e = state.est;
+        const crit = e.type === 'z' ? normInv(1 - (1 - e.conf) / 2) : tInv(1 - (1 - e.conf) / 2, e.n - 1);
+        const list = [];
+        for (let m = 0; m < e.M; m++) {
+          const smp = [];
+          for (let i = 0; i < e.n; i++) {
+            if (e.pop === 'normal') smp.push(e.mu + e.sig * randNorm());
+            else if (e.pop === 'exp') smp.push(e.mu - e.sig + (-Math.log(Math.random() || 1e-12)) * e.sig);
+            else smp.push(e.mu + (Math.random() - 0.5) * 2 * Math.sqrt(3) * e.sig);
+          }
+          const xbar = meanArr(smp);
+          const s = e.type === 'z' ? e.sig : sdArr(smp);
+          const half = crit * (s / Math.sqrt(e.n));
+          const lo = xbar - half, hi = xbar + half;
+          list.push({ xbar, lo, hi, covered: lo <= e.mu && e.mu <= hi });
+        }
+        e.intervals = list;
+        e.showCount = e.M;
+        e.animating = false;
+      }
+
+      function resampleMLE() {
+        const e = state.est, n = e.mleN, th = e.mleTrue;
+        const arr = [];
+        for (let i = 0; i < n; i++) {
+          if (e.mleModel === 'norm_mu') arr.push(th + 2 * randNorm());
+          else if (e.mleModel === 'norm_sig') arr.push(th * randNorm());
+          else if (e.mleModel === 'poisson') {
+            const L = Math.exp(-th); let k = 0, p = 1;
+            do { k++; p *= Math.random(); } while (p > L);
+            arr.push(k - 1);
+          } else if (e.mleModel === 'exp') arr.push(-Math.log(Math.random() || 1e-12) / th);
+          else arr.push(Math.random() < Math.min(0.95, Math.max(0.05, th / 6)) ? 1 : 0);
+        }
+        e.mleSample = arr;
+      }
+
+      function renderEst(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const e = state.est;
+        const padL = 52, padR = 22, padT = 18, padB = 38;
+
+        if (e.sub === 'ci') {
+          if (!e.intervals.length) resampleCI();
+          const vis = e.intervals.slice(0, e.showCount);
+          const se = e.sig / Math.sqrt(e.n);
+          const xMin = e.mu - 4.5 * se, xMax = e.mu + 4.5 * se;
+          const L = drawPlotBox(padL, padT, w - padL - padR, h - padT - padB, xMin, xMax, 0, e.M + 1,
+            `重複抽樣 ${e.M} 組 ${(e.conf * 100).toFixed(0)}% ${e.type.toUpperCase()}-信賴區間 (${e.pop.toUpperCase()}, n=${e.n})`, '參數值 μ');
+
+          ctx.save(); ctx.beginPath(); ctx.rect(L.x, L.y, L.w, L.h); ctx.clip();
+          // 真實均值 μ 垂直線
+          const pxMu = L.mapX(e.mu);
+          ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.moveTo(pxMu, L.y); ctx.lineTo(pxMu, L.y + L.h); ctx.stroke();
+          ctx.setLineDash([]);
+
+          let covCnt = 0, widthSum = 0;
+          vis.forEach((iv, idx) => {
+            if (iv.covered) covCnt++;
+            widthSum += (iv.hi - iv.lo);
+            const py = L.mapY(idx + 1);
+            const px1 = L.mapX(iv.lo), px2 = L.mapX(iv.hi), pxm = L.mapX(iv.xbar);
+            ctx.strokeStyle = iv.covered ? COLORS.emerald : COLORS.crimson;
+            ctx.lineWidth = iv.covered ? 1.6 : 2.6;
+            ctx.beginPath(); ctx.moveTo(px1, py); ctx.lineTo(px2, py); ctx.stroke();
+            ctx.fillStyle = iv.covered ? COLORS.prussian : COLORS.crimson;
+            ctx.beginPath(); ctx.arc(pxm, py, iv.covered ? 2.5 : 3.5, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+
+          const empCov = vis.length ? (covCnt / vis.length) * 100 : 0;
+          const avgW = vis.length ? widthSum / vis.length : 0;
+          document.getElementById('ciInfoBox').innerHTML = `
+            <div>涵蓋真實 μ 組數：<strong>${covCnt} / ${vis.length}</strong></div>
+            <div>經驗覆蓋率：<strong style="color:${Math.abs(empCov - e.conf * 100) < 8 ? COLORS.emerald : COLORS.crimson};">${empCov.toFixed(1)}%</strong> (理論 ${(e.conf * 100).toFixed(0)}%)</div>
+            <div>平均區間寬度：<strong>${avgW.toFixed(3)}</strong></div>
+          `;
+          document.getElementById('telLeft').textContent = `CONFIDENCE INTERVALS · ${e.type.toUpperCase()}-INTERVAL (${(e.conf * 100).toFixed(0)}%)`;
+          document.getElementById('telRight').textContent = '綠線: 涵蓋真實 μ · 紅粗線: 未涵蓋 (Type I 漏網)';
+          setReadouts([
+            { label: '經驗覆蓋率 vs 理論水準', val: `${empCov.toFixed(1)}%`, sub: `理論 ${(e.conf * 100).toFixed(0)}%`, color: COLORS.emerald },
+            { label: '平均區間寬度', val: avgW.toFixed(3), sub: `SE = ${se.toFixed(3)}`, color: COLORS.prussian },
+            { label: '未涵蓋組數', val: `${vis.length - covCnt} 組`, color: COLORS.crimson },
+          ]);
+        } else {
+          // 1B: MLE & Fisher Information
+          if (!e.mleSample.length) resampleMLE();
+          const smp = e.mleSample, n = smp.length, sumX = smp.reduce((a, b) => a + b, 0);
+          let thetaHat = 1, fisherInfo = 1, xMin = 0.2, xMax = 6, logLik;
+
+          if (e.mleModel === 'norm_mu') {
+            thetaHat = sumX / n;
+            fisherInfo = n / 4; // sigma^2 = 4
+            xMin = thetaHat - 2.5; xMax = thetaHat + 2.5;
+            logLik = (th) => -0.5 * n * Math.log(8 * Math.PI) - smp.reduce((s, x) => s + (x - th) ** 2, 0) / 8;
+          } else if (e.mleModel === 'norm_sig') {
+            const sumSq = smp.reduce((s, x) => s + x * x, 0);
+            thetaHat = Math.sqrt(sumSq / n);
+            fisherInfo = (2 * n) / (thetaHat * thetaHat);
+            xMin = Math.max(0.2, thetaHat * 0.45); xMax = thetaHat * 1.8;
+            logLik = (th) => -n * Math.log(th * Math.sqrt(2 * Math.PI)) - sumSq / (2 * th * th);
+          } else if (e.mleModel === 'poisson') {
+            thetaHat = Math.max(0.1, sumX / n);
+            fisherInfo = n / thetaHat;
+            xMin = Math.max(0.1, thetaHat * 0.4); xMax = thetaHat * 1.8;
+            const cSum = smp.reduce((s, x) => s + logGamma(x + 1), 0);
+            logLik = (th) => sumX * Math.log(th) - n * th - cSum;
+          } else if (e.mleModel === 'exp') {
+            thetaHat = n / Math.max(1e-4, sumX);
+            fisherInfo = n / (thetaHat * thetaHat);
+            xMin = Math.max(0.1, thetaHat * 0.35); xMax = thetaHat * 1.9;
+            logLik = (th) => n * Math.log(th) - th * sumX;
+          } else {
+            thetaHat = Math.max(0.03, Math.min(0.97, sumX / n));
+            fisherInfo = n / (thetaHat * (1 - thetaHat));
+            xMin = 0.02; xMax = 0.98;
+            logLik = (th) => sumX * Math.log(th) + (n - sumX) * Math.log(1 - th);
+          }
+
+          const llMax = logLik(thetaHat);
+          const seWald = 1 / Math.sqrt(fisherInfo);
+          const waldLo = thetaHat - 1.96 * seWald, waldHi = thetaHat + 1.96 * seWald;
+          const lrCut = llMax - 1.9207; // 0.5 * chi2_1(0.95)
+
+          const pts = [];
+          let yMin = llMax - 6;
+          for (let i = 0; i <= 160; i++) {
+            const th = xMin + ((xMax - xMin) * i) / 160;
+            const ll = logLik(th);
+            pts.push({ th, ll });
+          }
+
+          const L = drawPlotBox(padL, padT, w - padL - padR, h - padT - padB, xMin, xMax, yMin, llMax + 0.6,
+            `對數概似函數 ℓ(θ) 與費雪二次泰勒近似 (n=${n})`, '參數 θ');
+
+          ctx.save(); ctx.beginPath(); ctx.rect(L.x, L.y, L.w, L.h); ctx.clip();
+          // LR 95% 門檻水平線
+          ctx.strokeStyle = COLORS.emerald; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(L.x, L.mapY(lrCut)); ctx.lineTo(L.x + L.w, L.mapY(lrCut)); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Wald 95% 區間底色
+          ctx.fillStyle = 'rgba(200, 90, 23, 0.12)';
+          ctx.fillRect(L.mapX(waldLo), L.y, L.mapX(waldHi) - L.mapX(waldLo), L.h);
+
+          // 二次近似拋物線 ℓ(θ̂) - ½ I(θ̂)(θ - θ̂)²
+          ctx.strokeStyle = COLORS.amber; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          pts.forEach((pt, i) => {
+            const q = llMax - 0.5 * fisherInfo * (pt.th - thetaHat) ** 2;
+            if (i === 0) ctx.moveTo(L.mapX(pt.th), L.mapY(q)); else ctx.lineTo(L.mapX(pt.th), L.mapY(q));
+          });
+          ctx.stroke(); ctx.setLineDash([]);
+
+          // 真實對數概似曲線 ℓ(θ)
+          ctx.strokeStyle = COLORS.prussian; ctx.lineWidth = 2.4; ctx.beginPath();
+          pts.forEach((pt, i) => (i === 0 ? ctx.moveTo(L.mapX(pt.th), L.mapY(pt.ll)) : ctx.lineTo(L.mapX(pt.th), L.mapY(pt.ll))));
+          ctx.stroke();
+
+          // MLE 峰值點
+          ctx.fillStyle = COLORS.hermes;
+          ctx.beginPath(); ctx.arc(L.mapX(thetaHat), L.mapY(llMax), 6, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          document.getElementById('mleInfoBox').innerHTML = `
+            <div>MLE 估計值 θ̂ = <strong style="color:var(--hermes);">${thetaHat.toFixed(4)}</strong></div>
+            <div>觀測費雪資訊 I(θ̂) = <strong>${fisherInfo.toFixed(2)}</strong> · SE = ${seWald.toFixed(4)}</div>
+            <div>Wald 95% CI：[${waldLo.toFixed(3)}, ${waldHi.toFixed(3)}]</div>
+            <div style="color:var(--emerald);">綠虛線：LR 95% 概似比門檻 ℓ(θ̂) - 1.92</div>
+          `;
+          document.getElementById('telLeft').textContent = `MLE & FISHER INFORMATION · ${e.mleModel.toUpperCase()}`;
+          document.getElementById('telRight').textContent = '藍實線: ℓ(θ) · 金虛線: 費雪二次近似 · 橘帶: Wald 95% CI';
+          setReadouts([
+            { label: 'MLE 估計值 θ̂', val: thetaHat.toFixed(4), color: COLORS.hermes },
+            { label: '費雪資訊 I(θ̂)', val: fisherInfo.toFixed(2), sub: `漸近標準誤 SE = ${seWald.toFixed(4)}`, color: COLORS.prussian },
+            { label: 'Wald 95% 信賴區間', val: `[${waldLo.toFixed(3)}, ${waldHi.toFixed(3)}]`, color: COLORS.emerald },
+          ]);
+        }
+      }
+
+      // =========================================================================
+      // 5. 模組 2：假設檢定與檢定力分析 (Hypothesis Testing & Power)
+      // =========================================================================
+      let hypTopBox = null;
+
+      function simPvalues(mode) {
+        const h = state.hyp;
+        h.pvalMode = mode;
+        const muTrue = mode === 'H0' ? h.mu0 : h.mu1;
+        const se = h.sig / Math.sqrt(h.n);
+        const arr = [];
+        for (let i = 0; i < 500; i++) {
+          const xbar = muTrue + se * randNorm();
+          const stat = (xbar - h.mu0) / se;
+          let p;
+          if (h.tail === 'two') p = 2 * (1 - (h.test === 'z' ? normCdf(Math.abs(stat)) : tCdf(Math.abs(stat), h.n - 1)));
+          else if (h.tail === 'right') p = 1 - (h.test === 'z' ? normCdf(stat) : tCdf(stat, h.n - 1));
+          else p = (h.test === 'z' ? normCdf(stat) : tCdf(stat, h.n - 1));
+          arr.push(Math.max(0, Math.min(1, p)));
+        }
+        h.pvalSims = arr;
+      }
+
+      function renderHyp(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const hp = state.hyp;
+        const se = hp.sig / Math.sqrt(hp.n);
+        const df = hp.n - 1;
+        const cdf = (z) => (hp.test === 'z' ? normCdf(z) : tCdf(z, df));
+        const inv = (p) => (hp.test === 'z' ? normInv(p) : tInv(p, df));
+        const pdf = (z) => (hp.test === 'z' ? normPdf(z) : tPdf(z, df));
+
+        // 臨界值
+        let cLo = -Infinity, cHi = Infinity;
+        if (hp.tail === 'two') { const c = inv(1 - hp.alpha / 2); cLo = hp.mu0 - c * se; cHi = hp.mu0 + c * se; }
+        else if (hp.tail === 'right') cHi = hp.mu0 + inv(1 - hp.alpha) * se;
+        else cLo = hp.mu0 + inv(hp.alpha) * se;
+
+        // 檢定力函數 π(μ)
+        const powerAt = (mu) => {
+          let p = 0;
+          if (Number.isFinite(cLo)) p += cdf((cLo - mu) / se);
+          if (Number.isFinite(cHi)) p += 1 - cdf((cHi - mu) / se);
+          return Math.max(0, Math.min(1, p));
+        };
+        const power = powerAt(hp.mu1);
+        const beta = 1 - power;
+
+        // 觀測統計量與 p-value
+        const statObs = (hp.obs - hp.mu0) / se;
+        let pVal = 0;
+        if (hp.tail === 'two') pVal = 2 * (1 - cdf(Math.abs(statObs)));
+        else if (hp.tail === 'right') pVal = 1 - cdf(statObs);
+        else pVal = cdf(statObs);
+
+        // 上半主圖 (54%) 與下半雙副圖 (46%)
+        const padL = 50, padR = 18, padT = 16, midY = Math.floor(h * 0.54);
+        const topH = midY - padT - 30;
+        const xMin = Math.min(hp.mu0, hp.mu1, hp.obs) - 3.8 * se;
+        const xMax = Math.max(hp.mu0, hp.mu1, hp.obs) + 3.8 * se;
+        const maxPdf = (pdf(0) / se) * 1.18;
+
+        const T = drawPlotBox(padL, padT, w - padL - padR, topH, xMin, xMax, 0, maxPdf,
+          `抽樣分佈 H₀ (藍) vs H₁ (綠) · 可左右拖曳橘色觀測線 x̄_obs`, '樣本平均數 x̄');
+        hypTopBox = T;
+
+        ctx.save(); ctx.beginPath(); ctx.rect(T.x, T.y, T.w, T.h); ctx.clip();
+        const fillRegion = (mu, lo, hi, col) => {
+          const a = Math.max(xMin, lo), b = Math.min(xMax, hi);
+          if (b <= a) return;
+          ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(T.mapX(a), T.mapY(0));
+          for (let i = 0; i <= 60; i++) { const vx = a + ((b - a) * i) / 60; ctx.lineTo(T.mapX(vx), T.mapY(pdf((vx - mu) / se) / se)); }
+          ctx.lineTo(T.mapX(b), T.mapY(0)); ctx.closePath(); ctx.fill();
+        };
+
+        // 著色拒絕域 α (朱紅), 型 II 誤差 β (琥珀), 檢定力 1-β (墨綠)
+        fillRegion(hp.mu1, cLo, cHi, 'rgba(181, 133, 42, 0.22)');
+        if (Number.isFinite(cHi)) { fillRegion(hp.mu1, cHi, xMax, 'rgba(42, 111, 78, 0.24)'); fillRegion(hp.mu0, cHi, xMax, 'rgba(184, 51, 42, 0.32)'); }
+        if (Number.isFinite(cLo)) { fillRegion(hp.mu1, xMin, cLo, 'rgba(42, 111, 78, 0.24)'); fillRegion(hp.mu0, xMin, cLo, 'rgba(184, 51, 42, 0.32)'); }
+
+        // H0 與 H1 密度曲線
+        const drawDens = (mu, col) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+          for (let i = 0; i <= 160; i++) {
+            const vx = xMin + ((xMax - xMin) * i) / 160;
+            const py = T.mapY(pdf((vx - mu) / se) / se);
+            if (i === 0) ctx.moveTo(T.mapX(vx), py); else ctx.lineTo(T.mapX(vx), py);
+          }
+          ctx.stroke();
+        };
+        drawDens(hp.mu0, COLORS.prussian);
+        drawDens(hp.mu1, COLORS.emerald);
+
+        // 觀測線 x̄_obs (可拖曳)
+        const pxObs = T.mapX(hp.obs);
+        ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(pxObs, T.y); ctx.lineTo(pxObs, T.y + T.h); ctx.stroke();
+        ctx.fillStyle = COLORS.hermes; ctx.beginPath(); ctx.arc(pxObs, T.y + T.h, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // 下方雙副圖
+        const botY = midY + 10, botH = h - botY - 34;
+        const leftW = Math.floor((w - padL - padR - 42) * 0.5);
+        const rightX = padL + leftW + 42, rightW = w - rightX - padR;
+
+        // 左下：檢定力曲線 Power Curve π(μ)
+        const pMin = hp.mu0 - 4 * se, pMax = hp.mu0 + 4 * se;
+        const BL = drawPlotBox(padL, botY, leftW, botH, pMin, pMax, 0, 1.05, '檢定力函數 Power Curve π(μ)', '真實均值 μ');
+        ctx.save(); ctx.beginPath(); ctx.rect(BL.x, BL.y, BL.w, BL.h); ctx.clip();
+        ctx.strokeStyle = COLORS.emerald; ctx.lineWidth = 2.2; ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const mv = pMin + ((pMax - pMin) * i) / 100;
+          if (i === 0) ctx.moveTo(BL.mapX(mv), BL.mapY(powerAt(mv))); else ctx.lineTo(BL.mapX(mv), BL.mapY(powerAt(mv)));
+        }
+        ctx.stroke();
+        ctx.fillStyle = COLORS.hermes; ctx.beginPath(); ctx.arc(BL.mapX(hp.mu1), BL.mapY(power), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // 右下：p-value 抽樣分佈直方圖
+        if (!hp.pvalSims.length) simPvalues('H0');
+        const bins = 20, cnts = new Array(bins).fill(0);
+        hp.pvalSims.forEach((pv) => { const idx = Math.min(bins - 1, Math.floor(pv * bins)); cnts[idx]++; });
+        const maxC = Math.max(40, ...cnts) * 1.15;
+        const BR = drawPlotBox(rightX, botY, rightW, botH, 0, 1, 0, maxC, `p-value 抽樣分佈 (500次 · ${hp.pvalMode} 為真)`, 'p-value');
+        const bw = BR.w / bins;
+        for (let i = 0; i < bins; i++) {
+          const py = BR.mapY(cnts[i]);
+          ctx.fillStyle = (i / bins) < hp.alpha ? 'rgba(184, 51, 42, 0.55)' : 'rgba(31, 78, 121, 0.35)';
+          ctx.fillRect(BR.x + i * bw + 1, py, bw - 2, BR.mapY(0) - py);
+        }
+
+        const reject = pVal < hp.alpha;
+        document.getElementById('hypInfoBox').innerHTML = `
+          <div>決策：${reject ? '<span style="color:var(--crimson);font-weight:700;">拒絕 H₀ (p &lt; α)</span>' : '<span style="color:var(--emerald);font-weight:700;">不拒絕 H₀ (p ≥ α)</span>'}</div>
+          <div>型 II 誤差 β = ${(beta * 100).toFixed(2)}% · 檢定力 1-β = <strong>${(power * 100).toFixed(2)}%</strong></div>
+        `;
+        document.getElementById('telLeft').textContent = `HYPOTHESIS TESTING · ${hp.test.toUpperCase()}-TEST (${hp.tail.toUpperCase()})`;
+        document.getElementById('telRight').textContent = '拖曳橘線 x̄_obs 即時觀察檢定統計量與 p-value';
+        setReadouts([
+          { label: `檢定統計量 (${hp.test})`, val: statObs.toFixed(4), color: COLORS.ink },
+          { label: '觀測 p-value', val: pVal < 1e-4 ? pVal.toExponential(2) : pVal.toFixed(4), sub: reject ? '顯著拒絕 H₀' : '未達顯著', color: reject ? COLORS.crimson : COLORS.emerald },
+          { label: '檢定力 Power (1-β)', val: `${(power * 100).toFixed(1)}%`, sub: `β = ${(beta * 100).toFixed(1)}%`, color: COLORS.emerald },
+        ]);
+      }
+
+      // =========================================================================
+      // 6. 模組 3：迴歸分析、殘差與槓桿診斷 (OLS & Leverage)
+      // =========================================================================
+      const REG_PRESETS = {
+        linear: [{ x: 1, y: 2.3 }, { x: 2, y: 3.1 }, { x: 3, y: 4.8 }, { x: 4, y: 5.5 }, { x: 5, y: 7.2 }, { x: 6, y: 7.9 }, { x: 7, y: 9.1 }, { x: 8, y: 10.4 }, { x: 9, y: 11.2 }],
+        ans1: [{ x: 10, y: 8.04 }, { x: 8, y: 6.95 }, { x: 13, y: 7.58 }, { x: 9, y: 8.81 }, { x: 11, y: 8.33 }, { x: 14, y: 9.96 }, { x: 6, y: 7.24 }, { x: 4, y: 4.26 }, { x: 12, y: 10.84 }, { x: 7, y: 4.82 }, { x: 5, y: 5.68 }],
+        ans2: [{ x: 10, y: 9.14 }, { x: 8, y: 8.14 }, { x: 13, y: 8.74 }, { x: 9, y: 8.77 }, { x: 11, y: 9.26 }, { x: 14, y: 8.10 }, { x: 6, y: 6.13 }, { x: 4, y: 3.10 }, { x: 12, y: 9.13 }, { x: 7, y: 7.26 }, { x: 5, y: 4.74 }],
+        ans3: [{ x: 10, y: 7.46 }, { x: 8, y: 6.77 }, { x: 13, y: 12.74 }, { x: 9, y: 7.11 }, { x: 11, y: 7.81 }, { x: 14, y: 8.84 }, { x: 6, y: 6.08 }, { x: 4, y: 5.39 }, { x: 12, y: 8.15 }, { x: 7, y: 6.42 }, { x: 5, y: 5.73 }],
+        ans4: [{ x: 8, y: 6.58 }, { x: 8, y: 5.76 }, { x: 8, y: 7.71 }, { x: 8, y: 8.84 }, { x: 8, y: 8.47 }, { x: 8, y: 7.04 }, { x: 8, y: 5.25 }, { x: 19, y: 12.50 }, { x: 8, y: 5.56 }, { x: 8, y: 7.91 }, { x: 8, y: 6.89 }],
+        lev: [{ x: 1, y: 2.1 }, { x: 2, y: 3.0 }, { x: 3, y: 4.2 }, { x: 4, y: 5.1 }, { x: 5, y: 6.3 }, { x: 6, y: 7.0 }, { x: 14, y: 4.2 }],
+        hetero: [{ x: 1, y: 2.1 }, { x: 2, y: 3.2 }, { x: 3, y: 3.8 }, { x: 4, y: 5.7 }, { x: 5, y: 4.8 }, { x: 6, y: 8.4 }, { x: 7, y: 5.2 }, { x: 8, y: 12.1 }, { x: 9, y: 6.5 }, { x: 10, y: 15.2 }],
+      };
+
+      let regTopBox = null;
+
+      function renderReg(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const rg = state.reg, pts = rg.pts, n = pts.length;
+        if (n < 3) return;
+
+        const mx = meanArr(pts.map((p) => p.x)), my = meanArr(pts.map((p) => p.y));
+        let sxx = 0, sxy = 0, syy = 0;
+        pts.forEach((p) => { sxx += (p.x - mx) ** 2; sxy += (p.x - mx) * (p.y - my); syy += (p.y - my) ** 2; });
+        const b1 = sxx > 1e-12 ? sxy / sxx : 0;
+        const b0 = my - b1 * mx;
+
+        const fitted = pts.map((p) => b0 + b1 * p.x);
+        const res = pts.map((p, i) => p.y - fitted[i]);
+        const sse = res.reduce((s, e) => s + e * e, 0);
+        const mse = sse / Math.max(1, n - 2);
+        const rmse = Math.sqrt(mse);
+        const r2 = syy > 1e-12 ? Math.max(0, 1 - sse / syy) : 0;
+        const adjR2 = 1 - ((1 - r2) * (n - 1)) / Math.max(1, n - 2);
+        const seB1 = sxx > 1e-12 ? Math.sqrt(mse / sxx) : Infinity;
+        const tB1 = seB1 > 0 && Number.isFinite(seB1) ? b1 / seB1 : 0;
+        const pB1 = 2 * (1 - tCdf(Math.abs(tB1), Math.max(1, n - 2)));
+
+        // 槓桿值 h_ii 與 Cook's D
+        const hVals = pts.map((p) => 1 / n + (sxx > 1e-12 ? ((p.x - mx) ** 2) / sxx : 0));
+        const stdRes = res.map((e, i) => e / Math.max(1e-8, rmse * Math.sqrt(Math.max(1e-6, 1 - hVals[i]))));
+        const cooksD = res.map((e, i) => (e * e / (2 * Math.max(1e-10, mse))) * (hVals[i] / Math.max(1e-6, (1 - hVals[i]) ** 2)));
+        let maxDIdx = 0;
+        cooksD.forEach((d, i) => { if (d > cooksD[maxDIdx]) maxDIdx = i; });
+
+        const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+        const xMin = Math.min(...xs) - 1.5, xMax = Math.max(...xs) + 1.5;
+        const yMin = Math.min(...ys) - 2, yMax = Math.max(...ys) + 2;
+
+        const padL = 50, padR = 18, padT = 16, midY = Math.floor(h * 0.58);
+        const topH = midY - padT - 30;
+        const T = drawPlotBox(padL, padT, w - padL - padR, topH, xMin, xMax, yMin, yMax,
+          `OLS 線性迴歸與影響力診斷 (點擊新增 / 拖曳 / 雙擊刪除 · n=${n})`, 'X');
+        regTopBox = T;
+
+        ctx.save(); ctx.beginPath(); ctx.rect(T.x, T.y, T.w, T.h); ctx.clip();
+        const tCrit = tInv(0.975, Math.max(1, n - 2));
+
+        // 95% 預測帶 & 信賴帶
+        const drawBand = (isPI, fillCol) => {
+          ctx.fillStyle = fillCol; ctx.beginPath();
+          for (let i = 0; i <= 80; i++) {
+            const vx = xMin + ((xMax - xMin) * i) / 80;
+            const sePred = rmse * Math.sqrt((isPI ? 1 : 0) + 1 / n + (sxx > 1e-12 ? ((vx - mx) ** 2) / sxx : 0));
+            const py = T.mapY(b0 + b1 * vx + tCrit * sePred);
+            if (i === 0) ctx.moveTo(T.mapX(vx), py); else ctx.lineTo(T.mapX(vx), py);
+          }
+          for (let i = 80; i >= 0; i--) {
+            const vx = xMin + ((xMax - xMin) * i) / 80;
+            const sePred = rmse * Math.sqrt((isPI ? 1 : 0) + 1 / n + (sxx > 1e-12 ? ((vx - mx) ** 2) / sxx : 0));
+            ctx.lineTo(T.mapX(vx), T.mapY(b0 + b1 * vx - tCrit * sePred));
+          }
+          ctx.closePath(); ctx.fill();
+        };
+        if (rg.showPI) drawBand(true, 'rgba(31, 78, 121, 0.08)');
+        if (rg.showCI) drawBand(false, 'rgba(200, 90, 23, 0.14)');
+
+        // 殘差線段與殘差平方框
+        pts.forEach((p, i) => {
+          const px = T.mapX(p.x), py = T.mapY(p.y), pyh = T.mapY(fitted[i]);
+          if (rg.showSq) {
+            const side = Math.abs(py - pyh);
+            ctx.fillStyle = 'rgba(184, 51, 42, 0.12)';
+            ctx.fillRect(px, Math.min(py, pyh), side, side);
+          }
+          if (rg.showRes) {
+            ctx.strokeStyle = 'rgba(184, 51, 42, 0.65)'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 2]);
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, pyh); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        });
+
+        // OLS 迴歸線
+        ctx.strokeStyle = COLORS.prussian; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(T.mapX(xMin), T.mapY(b0 + b1 * xMin)); ctx.lineTo(T.mapX(xMax), T.mapY(b0 + b1 * xMax)); ctx.stroke();
+
+        // 資料點 + 高影響點朱紅外圈
+        pts.forEach((p, i) => {
+          const px = T.mapX(p.x), py = T.mapY(p.y);
+          if (i === maxDIdx && cooksD[i] > 0.35) {
+            ctx.strokeStyle = COLORS.crimson; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(px, py, 9.5, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = i === maxDIdx && cooksD[i] > 0.35 ? COLORS.crimson : COLORS.hermes;
+          ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.3; ctx.stroke();
+        });
+        ctx.restore();
+
+        // 下方雙診斷副圖
+        const botY = midY + 10, botH = h - botY - 34;
+        const leftW = Math.floor((w - padL - padR - 42) * 0.5);
+        const rightX = padL + leftW + 42, rightW = w - rightX - padR;
+
+        // 左下：Residuals vs Fitted
+        const fMin = Math.min(...fitted) - 0.5, fMax = Math.max(...fitted) + 0.5;
+        const rMax = Math.max(0.5, ...res.map(Math.abs)) * 1.25;
+        const BL = drawPlotBox(padL, botY, leftW, botH, fMin, fMax, -rMax, rMax, '殘差對擬合值 (Residuals vs Fitted)', '擬合值 ŷ');
+        ctx.save(); ctx.strokeStyle = COLORS.muted; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(BL.x, BL.mapY(0)); ctx.lineTo(BL.x + BL.w, BL.mapY(0)); ctx.stroke(); ctx.setLineDash([]);
+        res.forEach((e, i) => {
+          ctx.fillStyle = i === maxDIdx && cooksD[i] > 0.35 ? COLORS.crimson : COLORS.prussian;
+          ctx.beginPath(); ctx.arc(BL.mapX(fitted[i]), BL.mapY(e), 3.8, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+
+        // 右下：標準化殘差常態 Q-Q 圖
+        const sortedSR = [...stdRes].sort((a, b) => a - b);
+        const BR = drawPlotBox(rightX, botY, rightW, botH, -2.5, 2.5, -3, 3, '標準化殘差常態 Q-Q 圖', '理論常態分位數');
+        ctx.save(); ctx.beginPath(); ctx.rect(BR.x, BR.y, BR.w, BR.h); ctx.clip();
+        ctx.strokeStyle = COLORS.emerald; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(BR.mapX(-2.5), BR.mapY(-2.5)); ctx.lineTo(BR.mapX(2.5), BR.mapY(2.5)); ctx.stroke(); ctx.setLineDash([]);
+        sortedSR.forEach((v, i) => {
+          const thQ = normInv((i + 0.5) / n);
+          ctx.fillStyle = COLORS.hermes;
+          ctx.beginPath(); ctx.arc(BR.mapX(thQ), BR.mapY(v), 3.8, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+
+        document.getElementById('regInfoBox').innerHTML = `
+          <div>ŷ = <strong>${b0.toFixed(3)} ${b1 >= 0 ? '+' : '-'} ${Math.abs(b1).toFixed(3)}x</strong></div>
+          <div>SE(β̂₁)=${seB1.toFixed(3)} · t=${tB1.toFixed(2)} · p=${pB1 < 1e-4 ? pB1.toExponential(1) : pB1.toFixed(4)}</div>
+          <div>R² = <strong style="color:var(--prussian);">${r2.toFixed(4)}</strong> · Adj-R² = ${adjR2.toFixed(4)} · RMSE = ${rmse.toFixed(3)}</div>
+          <div>最大槓桿 h_ii = ${Math.max(...hVals).toFixed(3)} · 最大 Cook's D = <strong style="color:${cooksD[maxDIdx] > 0.5 ? COLORS.crimson : COLORS.emerald};">${cooksD[maxDIdx].toFixed(3)}</strong></div>
+        `;
+        document.getElementById('telLeft').textContent = `OLS REGRESSION DIAGNOSTICS · R² = ${r2.toFixed(4)}`;
+        document.getElementById('telRight').textContent = '點擊空白新增點 · 拖曳點即時重算 · 雙擊刪除點';
+        setReadouts([
+          { label: '迴歸斜率 β̂₁ (p-value)', val: `${b1.toFixed(3)} (p=${pB1.toFixed(4)})`, color: COLORS.prussian },
+          { label: '決定係數 R² / RMSE', val: `${r2.toFixed(4)} / ${rmse.toFixed(3)}`, color: COLORS.emerald },
+          { label: '最大 Cook\'s D / h_ii', val: `${cooksD[maxDIdx].toFixed(3)} / ${Math.max(...hVals).toFixed(3)}`, color: cooksD[maxDIdx] > 0.5 ? COLORS.crimson : COLORS.hermes },
+        ]);
+      }
+
+      // =========================================================================
+      // 7. 模組 4：單因子變異數分析 (One-Way ANOVA)
+      // =========================================================================
+      function resampleAnova() {
+        const a = state.anova;
+        a.groups = [];
+        for (let g = 0; g < a.k; g++) {
+          const arr = [];
+          for (let i = 0; i < a.n; i++) arr.push({ y: a.means[g] + a.sig * randNorm(), jit: (Math.random() - 0.5) * 0.42 });
+          a.groups.push(arr);
+        }
+      }
+
+      function renderAnovaSliders() {
+        const a = state.anova, wrap = document.getElementById('anMeansSliders');
+        wrap.innerHTML = Array.from({ length: a.k }, (_, i) => `
+          <div class="field">
+            <div class="field-head"><span class="field-label">第 ${i + 1} 組均值 μ_${i + 1}</span><span class="field-val" id="anMVal_${i}">${a.means[i].toFixed(1)}</span></div>
+            <input type="range" id="anM_${i}" min="5" max="18" step="0.2" value="${a.means[i]}" />
+          </div>
+        `).join('');
+        for (let i = 0; i < a.k; i++) {
+          document.getElementById(`anM_${i}`).addEventListener('input', (e) => {
+            const oldM = a.means[i], newM = +e.target.value;
+            a.means[i] = newM;
+            document.getElementById(`anMVal_${i}`).textContent = newM.toFixed(1);
+            if (a.groups[i]) a.groups[i].forEach((pt) => { pt.y += (newM - oldM); });
+            renderAnova();
+          });
+        }
+      }
+
+      let anovaLeftBox = null;
+
+      function renderAnova(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const a = state.anova;
+        if (a.groups.length !== a.k) resampleAnova();
+
+        const allY = a.groups.flat().map((p) => p.y);
+        const N = allY.length, yBar = meanArr(allY);
+        const gMeans = a.groups.map((g) => meanArr(g.map((p) => p.y)));
+        const gSEs = a.groups.map((g) => sdArr(g.map((p) => p.y)) / Math.sqrt(g.length));
+
+        let ssb = 0, ssw = 0;
+        a.groups.forEach((g, i) => {
+          ssb += g.length * (gMeans[i] - yBar) ** 2;
+          g.forEach((p) => { ssw += (p.y - gMeans[i]) ** 2; });
+        });
+        const sst = ssb + ssw;
+        const df1 = a.k - 1, df2 = N - a.k;
+        const msb = ssb / df1, msw = ssw / Math.max(1, df2);
+        const Fstat = msw > 1e-12 ? msb / msw : 0;
+        const pVal = 1 - fCdf(Fstat, df1, df2);
+        const eta2 = sst > 1e-12 ? ssb / sst : 0;
+        const fCrit = fInv(0.95, df1, df2);
+
+        const padL = 48, padR = 18, padT = 18, padB = 38;
+        const leftW = Math.floor((w - padL - padR - 42) * 0.58);
+        const rightX = padL + leftW + 42, rightW = w - rightX - padR;
+        const plotH = h - padT - padB;
+
+        const yMin = Math.min(4, ...allY) - 1, yMax = Math.max(19, ...allY) + 1;
+        const L = drawPlotBox(padL, padT, leftW, plotH, 0.3, a.k + 0.7, yMin, yMax,
+          '各組散佈圖與均值 (直接上下拖曳橘色組均值桿)', '組別 Group');
+        anovaLeftBox = L;
+
+        ctx.save(); ctx.beginPath(); ctx.rect(L.x, L.y, L.w, L.h); ctx.clip();
+        // 總平均線 ȳ
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(L.x, L.mapY(yBar)); ctx.lineTo(L.x + L.w, L.mapY(yBar)); ctx.stroke();
+        ctx.setLineDash([]);
+
+        a.groups.forEach((g, gi) => {
+          const gx = gi + 1, pxC = L.mapX(gx), pyM = L.mapY(gMeans[gi]);
+          // SSB 線段 (組均值到總平均)
+          if (a.showSS) {
+            ctx.strokeStyle = 'rgba(200, 90, 23, 0.55)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(pxC - 16, L.mapY(yBar)); ctx.lineTo(pxC - 16, pyM); ctx.stroke();
+          }
+          // 散佈點與 SSW 線段
+          g.forEach((p) => {
+            const px = L.mapX(gx + p.jit), py = L.mapY(p.y);
+            if (a.showSS) {
+              ctx.strokeStyle = 'rgba(31, 78, 121, 0.25)'; ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, pyM); ctx.stroke();
+            }
+            ctx.fillStyle = 'rgba(31, 78, 121, 0.65)';
+            ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+          });
+          // ±1 SE 誤差棒與可拖曳組均值橫桿
+          ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(pxC, L.mapY(gMeans[gi] - gSEs[gi])); ctx.lineTo(pxC, L.mapY(gMeans[gi] + gSEs[gi])); ctx.stroke();
+          ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(pxC - 22, pyM); ctx.lineTo(pxC + 22, pyM); ctx.stroke();
+        });
+        ctx.restore();
+
+        // 右圖：F(df1, df2) 分佈與拒絕域
+        const fMax = Math.max(fCrit * 1.8, Fstat * 1.25, 6);
+        let maxFpdf = 0.2;
+        for (let i = 1; i <= 80; i++) maxFpdf = Math.max(maxFpdf, fPdf((fMax * i) / 80, df1, df2));
+        const R = drawPlotBox(rightX, padT, rightW, plotH, 0, fMax, 0, maxFpdf * 1.15, `F(${df1}, ${df2}) 分佈與拒絕域 (α=0.05)`, 'F-統計量');
+        ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+        // 拒絕域
+        ctx.fillStyle = 'rgba(184, 51, 42, 0.28)'; ctx.beginPath(); ctx.moveTo(R.mapX(fCrit), R.mapY(0));
+        for (let i = 0; i <= 60; i++) { const vx = fCrit + ((fMax - fCrit) * i) / 60; ctx.lineTo(R.mapX(vx), R.mapY(fPdf(vx, df1, df2))); }
+        ctx.lineTo(R.mapX(fMax), R.mapY(0)); ctx.closePath(); ctx.fill();
+        // PDF 曲線
+        ctx.strokeStyle = COLORS.prussian; ctx.lineWidth = 2.2; ctx.beginPath();
+        for (let i = 1; i <= 120; i++) { const vx = (fMax * i) / 120; if (i === 1) ctx.moveTo(R.mapX(vx), R.mapY(fPdf(vx, df1, df2))); else ctx.lineTo(R.mapX(vx), R.mapY(fPdf(vx, df1, df2))); }
+        ctx.stroke();
+        // 觀測 F 線
+        const pxF = R.mapX(Math.min(fMax, Fstat));
+        ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(pxF, R.y); ctx.lineTo(pxF, R.y + R.h); ctx.stroke();
+        ctx.restore();
+
+        // 更新左側 ANOVA 報表
+        const sig = pVal < 0.05;
+        const badge = document.getElementById('anSigBadge');
+        badge.textContent = sig ? '拒絕 H₀ (組間顯著)' : '不拒絕 H₀';
+        badge.className = `badge ${sig ? 'badge-err' : 'badge-ok'}`;
+        document.getElementById('anTableWrap').innerHTML = `
+          <table class="stat-table">
+            <thead><tr><th>來源</th><th>SS</th><th>df</th><th>MS</th><th>F</th><th>p</th></tr></thead>
+            <tbody>
+              <tr><td>組間</td><td>${ssb.toFixed(1)}</td><td>${df1}</td><td>${msb.toFixed(2)}</td><td>${Fstat.toFixed(2)}</td><td>${pVal < 1e-4 ? '<1e-4' : pVal.toFixed(4)}</td></tr>
+              <tr><td>組內</td><td>${ssw.toFixed(1)}</td><td>${df2}</td><td>${msw.toFixed(2)}</td><td>—</td><td>—</td></tr>
+              <tr><td>總計</td><td>${sst.toFixed(1)}</td><td>${N - 1}</td><td>—</td><td>η²=${eta2.toFixed(3)}</td><td>—</td></tr>
+            </tbody>
+          </table>
+        `;
+        document.getElementById('telLeft').textContent = `ONE-WAY ANOVA · F(${df1}, ${df2}) = ${Fstat.toFixed(3)}`;
+        document.getElementById('telRight').textContent = '直接上下拖曳橘色組均值桿觀察 SSB 與 F 值變化';
+        setReadouts([
+          { label: 'F-統計量 / 臨界值 F_0.05', val: `${Fstat.toFixed(3)} / ${fCrit.toFixed(3)}`, color: sig ? COLORS.crimson : COLORS.emerald },
+          { label: 'p-value', val: pVal < 1e-4 ? pVal.toExponential(2) : pVal.toFixed(4), color: sig ? COLORS.crimson : COLORS.emerald },
+          { label: '效應量 η² = SSB / SST', val: eta2.toFixed(4), color: COLORS.prussian },
+        ]);
+      }
+
+      // =========================================================================
+      // 8. 模組 5：拔靴法與置換檢定 (Bootstrap & Permutation)
+      // =========================================================================
+      const BOOT_SAMPLES = {
+        income: [28, 31, 33, 35, 36, 38, 40, 41, 42, 44, 46, 48, 51, 54, 58, 62, 68, 75, 84, 96, 115, 138, 172, 220],
+        bimodal: [12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 27, 58, 61, 63, 64, 65, 67, 68, 70, 71, 73, 74, 76, 79],
+        outlier: [18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 33, 98],
+      };
+
+      function calcBootStat(arr, kind) {
+        if (kind === 'median') return medianArr(arr);
+        if (kind === 'trim') return trimmedMean(arr, 0.1);
+        return meanArr(arr);
+      }
+
+      function runBootstrap() {
+        const b = state.boot, smp = b.sample, n = smp.length;
+        const dist = [];
+        for (let i = 0; i < b.B; i++) {
+          const draw = [];
+          for (let j = 0; j < n; j++) draw.push(smp[Math.floor(Math.random() * n)]);
+          dist.push(calcBootStat(draw, b.stat));
+        }
+        dist.sort((x, y) => x - y);
+        b.bootDist = dist;
+      }
+
+      function runPermutation() {
+        const b = state.boot;
+        b.groupA = Array.from({ length: 14 }, () => 10 + b.pmEff + 2.0 * randNorm());
+        b.groupB = Array.from({ length: 14 }, () => 10 + 2.0 * randNorm());
+        const pooled = b.groupA.concat(b.groupB);
+        const nA = b.groupA.length, N = pooled.length;
+        const dist = [];
+        for (let k = 0; k < b.pmB; k++) {
+          const sh = pooled.slice();
+          for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sh[i], sh[j]] = [sh[j], sh[i]]; }
+          dist.push(meanArr(sh.slice(0, nA)) - meanArr(sh.slice(nA)));
+        }
+        dist.sort((x, y) => x - y);
+        b.permDist = dist;
+      }
+
+      function renderBoot(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const b = state.boot;
+        const padL = 52, padR = 22, padT = 18, padB = 38;
+
+        if (b.sub === 'boot') {
+          if (!b.sample.length) b.sample = BOOT_SAMPLES[b.preset].slice();
+          if (!b.bootDist.length) runBootstrap();
+
+          const origEst = calcBootStat(b.sample, b.stat);
+          const dist = b.bootDist;
+          const bootSE = sdArr(dist);
+          const pLo = quantileArr(dist, 0.025), pHi = quantileArr(dist, 0.975);
+          const basLo = 2 * origEst - pHi, basHi = 2 * origEst - pLo;
+
+          // 上方原始樣本點圖 (25%)，下方 Bootstrap 直方圖 (75%)
+          const topH = Math.floor(h * 0.24);
+          const sMin = Math.min(...b.sample), sMax = Math.max(...b.sample);
+          const T = drawPlotBox(padL, padT, w - padL - padR, topH, sMin - 2, sMax + 2, 0, 1, '原始樣本點圖 (橘點為單步重抽樣被選中項目)', '');
+          b.sample.forEach((v) => {
+            const hit = b.stepSample && b.stepSample.includes(v);
+            ctx.fillStyle = hit ? COLORS.hermes : COLORS.prussian;
+            ctx.beginPath(); ctx.arc(T.mapX(v), T.mapY(0.5), hit ? 5.5 : 3.8, 0, Math.PI * 2); ctx.fill();
+          });
+
+          const botY = padT + topH + 34, botH = h - botY - padB;
+          const dMin = dist[0], dMax = dist[dist.length - 1];
+          const bins = 34, bw = (dMax - dMin) / bins || 1, cnts = new Array(bins).fill(0);
+          dist.forEach((v) => { const idx = Math.min(bins - 1, Math.floor((v - dMin) / bw)); cnts[idx]++; });
+          const maxC = Math.max(10, ...cnts) * 1.15;
+
+          const B = drawPlotBox(padL, botY, w - padL - padR, botH, dMin, dMax, 0, maxC, `Bootstrap 抽樣分佈 (${b.stat.toUpperCase()}, B=${b.B})`, '估計量 θ*');
+          const barPx = B.w / bins;
+          for (let i = 0; i < bins; i++) {
+            const center = dMin + (i + 0.5) * bw;
+            const inCI = center >= pLo && center <= pHi;
+            const py = B.mapY(cnts[i]);
+            ctx.fillStyle = inCI ? 'rgba(31, 78, 121, 0.45)' : 'rgba(184, 51, 42, 0.42)';
+            ctx.fillRect(B.x + i * barPx + 0.5, py, barPx - 1, B.mapY(0) - py);
+          }
+          // 標記原始估計量與單步抽樣估計量
+          ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(B.mapX(origEst), B.y); ctx.lineTo(B.mapX(origEst), B.y + B.h); ctx.stroke();
+          if (b.stepSample) {
+            const stEst = calcBootStat(b.stepSample, b.stat);
+            ctx.fillStyle = COLORS.hermes;
+            ctx.beginPath(); ctx.arc(B.mapX(stEst), B.mapY(0) - 8, 6, 0, Math.PI * 2); ctx.fill();
+          }
+
+          document.getElementById('btInfoBox').innerHTML = `
+            <div>原始估計量 θ̂ = <strong>${origEst.toFixed(3)}</strong> · Boot SE = ${bootSE.toFixed(3)}</div>
+            <div>Percentile 95% CI：<strong style="color:var(--prussian);">[${pLo.toFixed(2)}, ${pHi.toFixed(2)}]</strong></div>
+            <div>Basic 95% CI：<strong style="color:var(--emerald);">[${basLo.toFixed(2)}, ${basHi.toFixed(2)}]</strong></div>
+          `;
+          document.getElementById('telLeft').textContent = `NONPARAMETRIC BOOTSTRAP · ${b.stat.toUpperCase()} (B=${b.B})`;
+          setReadouts([
+            { label: '原始估計量 θ̂ / SE', val: `${origEst.toFixed(3)} / ${bootSE.toFixed(3)}`, color: COLORS.ink },
+            { label: 'Percentile 95% CI', val: `[${pLo.toFixed(2)}, ${pHi.toFixed(2)}]`, color: COLORS.prussian },
+            { label: 'Basic 95% CI', val: `[${basLo.toFixed(2)}, ${basHi.toFixed(2)}]`, color: COLORS.emerald },
+          ]);
+        } else {
+          // 5B: Two-sample Permutation Test
+          if (!b.permDist.length) runPermutation();
+          const obsDiff = meanArr(b.groupA) - meanArr(b.groupB);
+          const dist = b.permDist;
+          const extreme = dist.filter((v) => Math.abs(v) >= Math.abs(obsDiff)).length;
+          const permP = (extreme + 1) / (dist.length + 1);
+
+          // 經典 Welch t-test p-value
+          const vA = sdArr(b.groupA) ** 2 / b.groupA.length, vB = sdArr(b.groupB) ** 2 / b.groupB.length;
+          const tWelch = obsDiff / Math.sqrt(vA + vB);
+          const dfW = (vA + vB) ** 2 / ((vA * vA) / (b.groupA.length - 1) + (vB * vB) / (b.groupB.length - 1));
+          const welchP = 2 * (1 - tCdf(Math.abs(tWelch), dfW));
+
+          const dMin = Math.min(dist[0], -Math.abs(obsDiff) - 0.3);
+          const dMax = Math.max(dist[dist.length - 1], Math.abs(obsDiff) + 0.3);
+          const bins = 36, bw = (dMax - dMin) / bins || 1, cnts = new Array(bins).fill(0);
+          dist.forEach((v) => { const idx = Math.min(bins - 1, Math.floor((v - dMin) / bw)); cnts[idx]++; });
+          const maxC = Math.max(10, ...cnts) * 1.15;
+
+          const B = drawPlotBox(padL, padT, w - padL - padR, h - padT - padB, dMin, dMax, 0, maxC,
+            `雙樣本置換虛無分佈 x̄_A - x̄_B (B=${b.pmB}) · 紅尾為極端區域`, '均值差 x̄_A - x̄_B');
+          const barPx = B.w / bins;
+          for (let i = 0; i < bins; i++) {
+            const center = dMin + (i + 0.5) * bw;
+            const isExt = Math.abs(center) >= Math.abs(obsDiff);
+            const py = B.mapY(cnts[i]);
+            ctx.fillStyle = isExt ? 'rgba(184, 51, 42, 0.65)' : 'rgba(31, 78, 121, 0.38)';
+            ctx.fillRect(B.x + i * barPx + 0.5, py, barPx - 1, B.mapY(0) - py);
+          }
+          // 觀測差異線
+          ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(B.mapX(obsDiff), B.y); ctx.lineTo(B.mapX(obsDiff), B.y + B.h); ctx.stroke();
+
+          document.getElementById('pmInfoBox').innerHTML = `
+            <div>觀測均值差 x̄_A - x̄_B = <strong style="color:var(--hermes);">${obsDiff.toFixed(3)}</strong></div>
+            <div>置換檢定 p-value = <strong style="color:var(--crimson);">${permP.toFixed(4)}</strong></div>
+            <div>Welch t-檢定 p-value = <strong style="color:var(--prussian);">${welchP.toFixed(4)}</strong> (t=${tWelch.toFixed(2)})</div>
+          `;
+          document.getElementById('telLeft').textContent = `PERMUTATION TEST · OBS DIFF = ${obsDiff.toFixed(3)}`;
+          setReadouts([
+            { label: '觀測差異 x̄_A - x̄_B', val: obsDiff.toFixed(3), color: COLORS.hermes },
+            { label: '置換檢定 p-value', val: permP.toFixed(4), color: COLORS.crimson },
+            { label: 'Welch t-檢定 p-value', val: welchP.toFixed(4), color: COLORS.prussian },
+          ]);
+        }
+      }
+
+      // =========================================================================
+      // 9. 統一渲染、動畫迴圈與 Pointer Events 互動
+      // =========================================================================
+      function render(bg = COLORS.paper) {
+        if (state.module === 'est') renderEst(bg);
+        else if (state.module === 'hyp') renderHyp(bg);
+        else if (state.module === 'reg') renderReg(bg);
+        else if (state.module === 'anova') renderAnova(bg);
+        else if (state.module === 'boot') renderBoot(bg);
+      }
+
+      let tick = 0;
+      function animLoop() {
+        tick++;
+        if (state.module === 'est' && state.est.sub === 'ci' && state.est.animating && tick % 4 === 0) {
+          state.est.showCount++;
+          if (state.est.showCount >= state.est.M) {
+            state.est.showCount = state.est.M;
+            state.est.animating = false;
+            document.getElementById('btnCiAnim').textContent = '▶ 動態逐條抽樣';
+          }
+          renderEst();
+        }
+        requestAnimationFrame(animLoop);
+      }
+
+      let dragMode = null;
+      function getPtr(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        const pt = getPtr(e);
+        if (state.module === 'hyp' && hypTopBox) {
+          if (pt.y >= hypTopBox.y && pt.y <= hypTopBox.y + hypTopBox.h) {
+            state.hyp.obs = +hypTopBox.unmapX(pt.x).toFixed(3);
+            document.getElementById('hObs').value = state.hyp.obs;
+            dragMode = 'hypObs'; renderHyp();
+          }
+        } else if (state.module === 'reg' && regTopBox) {
+          const b = regTopBox;
+          if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+            const hit = state.reg.pts.findIndex((p) => Math.hypot(pt.x - b.mapX(p.x), pt.y - b.mapY(p.y)) < 14);
+            if (hit >= 0) dragMode = { type: 'regPt', idx: hit };
+            else {
+              state.reg.pts.push({ x: b.unmapX(pt.x), y: b.unmapY(pt.y) });
+              renderReg();
+            }
+          }
+        } else if (state.module === 'anova' && anovaLeftBox) {
+          const b = anovaLeftBox;
+          if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+            const gIdx = Math.round(b.unmapX(pt.x)) - 1;
+            if (gIdx >= 0 && gIdx < state.anova.k) dragMode = { type: 'anMean', idx: gIdx };
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getPtr(e);
+        document.getElementById('telRight').textContent = `游標: (${Math.round(pt.x)}, ${Math.round(pt.y)})`;
+        if (!dragMode) return;
+        if (dragMode === 'hypObs' && hypTopBox) {
+          state.hyp.obs = +hypTopBox.unmapX(pt.x).toFixed(3);
+          document.getElementById('hObs').value = state.hyp.obs;
+          renderHyp();
+        } else if (dragMode.type === 'regPt' && regTopBox) {
+          state.reg.pts[dragMode.idx] = { x: regTopBox.unmapX(pt.x), y: regTopBox.unmapY(pt.y) };
+          renderReg();
+        } else if (dragMode.type === 'anMean' && anovaLeftBox) {
+          const idx = dragMode.idx;
+          const newM = Math.max(5, Math.min(18, anovaLeftBox.unmapY(pt.y)));
+          const oldM = state.anova.means[idx];
+          state.anova.means[idx] = newM;
+          if (state.anova.groups[idx]) state.anova.groups[idx].forEach((p) => { p.y += (newM - oldM); });
+          const sl = document.getElementById(`anM_${idx}`);
+          if (sl) { sl.value = newM; document.getElementById(`anMVal_${idx}`).textContent = newM.toFixed(1); }
+          renderAnova();
+        }
+      });
+      canvas.addEventListener('pointerup', () => { dragMode = null; });
+
+      canvas.addEventListener('dblclick', (e) => {
+        if (state.module === 'reg' && regTopBox && state.reg.pts.length > 3) {
+          const pt = getPtr(e);
+          const hit = state.reg.pts.findIndex((p) => Math.hypot(pt.x - regTopBox.mapX(p.x), pt.y - regTopBox.mapY(p.y)) < 14);
+          if (hit >= 0) { state.reg.pts.splice(hit, 1); renderReg(); }
+        }
+      });
+
+      // =========================================================================
+      // 10. 模組切換、UI 事件綁定、JSON 與 PNG 匯出
+      // =========================================================================
+      function switchModule(mod) {
+        state.module = mod;
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.mod === mod));
+        document.querySelectorAll('.mod-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `panel-${mod}`));
+        render();
+      }
+
+      function bindUI() {
+        document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchModule(b.dataset.mod)));
+
+        // 模組 1
+        document.querySelectorAll('#estSubGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.est.sub = b.dataset.sub;
+          document.querySelectorAll('#estSubGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          document.getElementById('estCiPanel').classList.toggle('hidden', b.dataset.sub !== 'ci');
+          document.getElementById('estMlePanel').classList.toggle('hidden', b.dataset.sub !== 'mle');
+          renderEst();
+        }));
+        document.getElementById('ciPop').addEventListener('change', (e) => { state.est.pop = e.target.value; resampleCI(); renderEst(); });
+        [['ciMu', 'mu', 1], ['ciSig', 'sig', 1], ['ciN', 'n', 0], ['ciM', 'M', 0]].forEach(([id, k, d]) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.est[k] = +e.target.value; document.getElementById(id + 'Val').textContent = state.est[k].toFixed(d);
+            resampleCI(); renderEst();
+          });
+        });
+        document.getElementById('ciConf').addEventListener('change', (e) => { state.est.conf = +e.target.value; resampleCI(); renderEst(); });
+        document.getElementById('ciType').addEventListener('change', (e) => { state.est.type = e.target.value; resampleCI(); renderEst(); });
+        document.getElementById('btnCiResample').addEventListener('click', () => { resampleCI(); renderEst(); });
+        document.getElementById('btnCiAnim').addEventListener('click', () => {
+          resampleCI(); state.est.showCount = 1; state.est.animating = true;
+          document.getElementById('btnCiAnim').textContent = '抽樣中...';
+        });
+
+        document.getElementById('mleModel').addEventListener('change', (e) => { state.est.mleModel = e.target.value; resampleMLE(); renderEst(); });
+        document.getElementById('mleN').addEventListener('input', (e) => { state.est.mleN = +e.target.value; document.getElementById('mleNVal').textContent = state.est.mleN; resampleMLE(); renderEst(); });
+        document.getElementById('mleTrue').addEventListener('input', (e) => { state.est.mleTrue = +e.target.value; document.getElementById('mleTrueVal').textContent = state.est.mleTrue.toFixed(2); resampleMLE(); renderEst(); });
+        document.getElementById('btnMleResample').addEventListener('click', () => { resampleMLE(); renderEst(); });
+
+        // 模組 2
+        document.querySelectorAll('#hypTestGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.hyp.test = b.dataset.t;
+          document.querySelectorAll('#hypTestGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          renderHyp();
+        }));
+        document.getElementById('hypTail').addEventListener('change', (e) => { state.hyp.tail = e.target.value; renderHyp(); });
+        [['hMu0', 'mu0', 2], ['hMu1', 'mu1', 2], ['hSig', 'sig', 2], ['hN', 'n', 0]].forEach(([id, k, d]) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.hyp[k] = +e.target.value; document.getElementById(id + 'Val').textContent = state.hyp[k].toFixed(d); renderHyp();
+          });
+        });
+        document.getElementById('hAlpha').addEventListener('change', (e) => { state.hyp.alpha = +e.target.value; renderHyp(); });
+        document.getElementById('hObs').addEventListener('input', (e) => { state.hyp.obs = parseFloat(e.target.value) || 0; renderHyp(); });
+        document.getElementById('btnSimPvalH0').addEventListener('click', () => { simPvalues('H0'); renderHyp(); });
+        document.getElementById('btnSimPvalH1').addEventListener('click', () => { simPvalues('H1'); renderHyp(); });
+
+        // 模組 3
+        document.getElementById('regPreset').addEventListener('change', (e) => {
+          state.reg.preset = e.target.value;
+          state.reg.pts = REG_PRESETS[e.target.value].map((p) => ({ ...p }));
+          renderReg();
+        });
+        [['chkRegCI', 'showCI'], ['chkRegPI', 'showPI'], ['chkRegRes', 'showRes'], ['chkRegSq', 'showSq']].forEach(([id, k]) => {
+          document.getElementById(id).addEventListener('change', (e) => { state.reg[k] = e.target.checked; renderReg(); });
+        });
+
+        // 模組 4
+        document.querySelectorAll('#anKGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.anova.k = +b.dataset.k;
+          document.querySelectorAll('#anKGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          renderAnovaSliders(); resampleAnova(); renderAnova();
+        }));
+        document.getElementById('anN').addEventListener('input', (e) => { state.anova.n = +e.target.value; document.getElementById('anNVal').textContent = state.anova.n; resampleAnova(); renderAnova(); });
+        document.getElementById('anSig').addEventListener('input', (e) => { state.anova.sig = +e.target.value; document.getElementById('anSigVal').textContent = state.anova.sig.toFixed(1); resampleAnova(); renderAnova(); });
+        document.getElementById('btnAnResample').addEventListener('click', () => { resampleAnova(); renderAnova(); });
+        document.getElementById('chkAnSS').addEventListener('change', (e) => { state.anova.showSS = e.target.checked; renderAnova(); });
+
+        // 模組 5
+        document.querySelectorAll('#bootSubGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.boot.sub = b.dataset.sub;
+          document.querySelectorAll('#bootSubGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          document.getElementById('bootPanelA').classList.toggle('hidden', b.dataset.sub !== 'boot');
+          document.getElementById('bootPanelB').classList.toggle('hidden', b.dataset.sub !== 'perm');
+          renderBoot();
+        }));
+        document.getElementById('btPreset').addEventListener('change', (e) => {
+          state.boot.preset = e.target.value; state.boot.sample = BOOT_SAMPLES[e.target.value].slice(); state.boot.stepSample = null;
+          runBootstrap(); renderBoot();
+        });
+        document.getElementById('btCustom').addEventListener('change', (e) => {
+          const nums = e.target.value.split(/[\s,]+/).map(Number).filter((x) => Number.isFinite(x));
+          if (nums.length >= 4) { state.boot.sample = nums; state.boot.stepSample = null; runBootstrap(); renderBoot(); }
+        });
+        document.getElementById('btStat').addEventListener('change', (e) => { state.boot.stat = e.target.value; runBootstrap(); renderBoot(); });
+        document.getElementById('btB').addEventListener('change', (e) => { state.boot.B = +e.target.value; runBootstrap(); renderBoot(); });
+        document.getElementById('btnBtRun').addEventListener('click', () => { state.boot.stepSample = null; runBootstrap(); renderBoot(); });
+        document.getElementById('btnBtStep').addEventListener('click', () => {
+          const smp = state.boot.sample;
+          state.boot.stepSample = Array.from({ length: smp.length }, () => smp[Math.floor(Math.random() * smp.length)]);
+          renderBoot();
+        });
+        document.getElementById('pmEff').addEventListener('input', (e) => { state.boot.pmEff = +e.target.value; document.getElementById('pmEffVal').textContent = state.boot.pmEff.toFixed(2); runPermutation(); renderBoot(); });
+        document.getElementById('pmB').addEventListener('input', (e) => { state.boot.pmB = +e.target.value; document.getElementById('pmBVal').textContent = state.boot.pmB; runPermutation(); renderBoot(); });
+        document.getElementById('btnPmRun').addEventListener('click', () => { runPermutation(); renderBoot(); });
+
+        // 全域隨機探索、JSON、PNG
+        document.getElementById('btnRandom').addEventListener('click', () => {
+          if (state.module === 'est') { resampleCI(); resampleMLE(); }
+          else if (state.module === 'hyp') simPvalues(Math.random() < 0.5 ? 'H0' : 'H1');
+          else if (state.module === 'reg') {
+            const ks = Object.keys(REG_PRESETS); const pk = ks[Math.floor(Math.random() * ks.length)];
+            document.getElementById('regPreset').value = pk; state.reg.preset = pk; state.reg.pts = REG_PRESETS[pk].map((p) => ({ ...p }));
+          } else if (state.module === 'anova') resampleAnova();
+          else if (state.module === 'boot') { runBootstrap(); runPermutation(); }
+          render(); showToast('已隨機更新統計實驗');
+        });
+
+        const jsonModal = document.getElementById('jsonModal');
+        const jsonTa = document.getElementById('jsonTextarea');
+        const jsonErr = document.getElementById('jsonErr');
+        document.getElementById('btnJson').addEventListener('click', () => {
+          jsonTa.value = JSON.stringify({ module: state.module, data: state[state.module] }, null, 2);
+          jsonErr.classList.add('hidden'); jsonModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.add('hidden'));
+        document.getElementById('btnCopyJson').addEventListener('click', () => { jsonTa.select(); document.execCommand('copy'); showToast('已複製 JSON 至剪貼簿'); });
+        document.getElementById('btnApplyJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(jsonTa.value);
+            if (!parsed.module || !state[parsed.module] || !parsed.data) throw new Error('JSON 結構不符');
+            state[parsed.module] = { ...state[parsed.module], ...parsed.data };
+            jsonModal.classList.add('hidden'); switchModule(parsed.module);
+            showToast('已成功還原統計實驗室狀態');
+          } catch (ex) { jsonErr.textContent = `解析失敗：${ex.message}`; jsonErr.classList.remove('hidden'); }
+        });
+
+        const pngModal = document.getElementById('pngModal');
+        document.getElementById('btnPng').addEventListener('click', () => pngModal.classList.remove('hidden'));
+        document.getElementById('btnClosePng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnCancelPng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnConfirmPng').addEventListener('click', () => {
+          const bg = document.querySelector('input[name="pngBg"]:checked').value;
+          render(bg === 'paper' ? COLORS.paper : 'transparent');
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `statistics-atelier-${state.module}-${Date.now()}.png`;
+          a.click();
+          render(); pngModal.classList.add('hidden');
+          showToast('已匯出高解析 PNG');
+        });
+
+        const ro = new ResizeObserver(() => { resizeCanvas(); render(); });
+        ro.observe(canvasWrap);
+      }
+
+      // 啟動初始化
+      window.addEventListener('load', () => {
+        state.reg.pts = REG_PRESETS.linear.map((p) => ({ ...p }));
+        resampleCI();
+        resampleMLE();
+        renderAnovaSliders();
+        resampleAnova();
+        bindUI();
+        resizeCanvas();
+        switchModule('est');
+        requestAnimationFrame(animLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

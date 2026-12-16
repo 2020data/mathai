@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>基礎數學實驗室 · Foundations of Math Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       典藏學術出版風格 (Archival Academic Publishing Theme)
+       ========================================================================= */
+    :root {
+      --paper: #F6F4EF;
+      --card: #FCFBF8;
+      --ink: #1F1E1C;
+      --muted: #5C5852;
+      --hairline: #D6D1C7;
+      --hermes: #F37021;
+      --hermes-dark: #D65C13;
+      --prussian: #1F4E78;
+      --forest: #2A6B53;
+      --crimson: #B83A2D;
+      --font-serif: Georgia, "Noto Serif TC", "Times New Roman", serif;
+      --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 細緻捲軸 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #EFECE5; }
+    ::-webkit-scrollbar-thumb { background: #C8C1B4; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9E978B; }
+
+    /* 頂部標頭 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 244, 239, 0.96);
+      backdrop-filter: blur(4px);
+      border-bottom: 1px solid var(--hairline);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    .brand-title .dot { color: var(--hermes); margin: 0 4px; }
+    .brand-title .en { font-weight: 600; font-size: 13px; color: var(--muted); }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+
+    /* 五大模組分頁 */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 3px;
+      gap: 2px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    /* 工具按鈕 */
+    .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-accent { background: var(--hermes); border-color: var(--hermes); color: #FFFFFF; }
+    .btn-accent:hover { background: var(--hermes-dark); border-color: var(--hermes-dark); }
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .btn-ink:hover { opacity: 0.9; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* 主雙欄工作區 */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    aside {
+      width: 410px;
+      min-width: 340px;
+      max-width: 440px;
+      background: var(--card);
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 60px);
+    }
+    .aside-header {
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--hairline);
+      background: #F2EFE8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .aside-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      color: var(--muted);
+    }
+    .aside-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    /* 右側畫布區 */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 60px);
+      background: var(--paper);
+      min-width: 0;
+    }
+    .stage-top {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stage-canvas-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(92, 88, 82, 0.2) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #mainCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #algebraView, #setView {
+      position: absolute;
+      inset: 0;
+      overflow: auto;
+      padding: 18px;
+      background: var(--paper);
+    }
+    .stage-bottom {
+      padding: 8px 16px;
+      border-top: 1px solid var(--hairline);
+      background: var(--card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* 卡片與表單 */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--ink);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--hermes); }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: var(--hairline);
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--hermes);
+      border: 2px solid var(--paper);
+      cursor: pointer;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .flex-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-ok { background: rgba(42, 107, 83, 0.14); color: var(--forest); }
+    .pill-warn { background: rgba(243, 112, 33, 0.16); color: var(--hermes-dark); }
+    .pill-err { background: rgba(184, 58, 45, 0.14); color: var(--crimson); }
+    .pill-info { background: rgba(31, 78, 120, 0.12); color: var(--prussian); }
+
+    /* 凱萊表與集合矩陣樣式 */
+    table.cayley-table {
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin: 0 auto;
+    }
+    table.cayley-table th, table.cayley-table td {
+      border: 1px solid var(--hairline);
+      width: 44px;
+      height: 38px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.1s, outline 0.1s;
+    }
+    table.cayley-table th {
+      background: #EFECE5;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    table.cayley-table td.hl-cell {
+      outline: 2.5px solid var(--hermes);
+      outline-offset: -2px;
+      font-weight: 700;
+    }
+    table.cayley-table td.hl-rc {
+      filter: brightness(0.95);
+    }
+
+    /* 康托爾對角矩陣 */
+    .cantor-grid {
+      display: inline-grid;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    .cantor-bit {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+    .cantor-bit.diag {
+      background: rgba(243, 112, 33, 0.18);
+      border-color: var(--hermes);
+      color: var(--hermes-dark);
+    }
+    .cantor-bit.anti {
+      background: rgba(31, 78, 120, 0.15);
+      border-color: var(--prussian);
+      color: var(--prussian);
+    }
+
+    /* 彈窗與吐司 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(31, 30, 28, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 500px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(31, 30, 28, 0.18);
+    }
+    .modal-head {
+      padding: 12px 18px;
+      background: var(--card);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    #toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      main { flex-direction: column; overflow: visible; }
+      aside { width: 100%; max-width: none; height: auto; border-right: none; border-bottom: 1px solid var(--hairline); }
+      .stage { height: 640px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 頂部導覽與工具列 ==================== -->
+  <header>
+    <div class="brand">
+      <div class="brand-mark">基</div>
+      <div>
+        <div class="brand-title">
+          基礎數學實驗室<span class="dot">·</span><span class="en">Foundations of Math Atelier</span>
+        </div>
+        <div class="brand-sub">ANALYSIS · LINEAR ALGEBRA · ABSTRACT ALGEBRA · SET THEORY · ODE</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="moduleTabs">
+      <button class="nav-tab active" data-mod="analysis">1. 實分析與極限</button>
+      <button class="nav-tab" data-mod="linalg">2. 線性代數與 SVD</button>
+      <button class="nav-tab" data-mod="algebra">3. 抽象代數與群論</button>
+      <button class="nav-tab" data-mod="settheory">4. 集合論與基數</button>
+      <button class="nav-tab" data-mod="ode">5. 微分方程相平面</button>
+    </nav>
+
+    <div class="toolbar">
+      <button class="btn" id="btnJson">JSON 分享</button>
+      <button class="btn" id="btnExportSvg">匯出 SVG</button>
+      <button class="btn btn-accent" id="btnExportPng">匯出 PNG</button>
+    </div>
+  </header>
+
+  <!-- ==================== 主雙欄工作區 ==================== -->
+  <main>
+    <!-- 左欄：參數與預設控制面板 -->
+    <aside>
+      <div class="aside-header">
+        <div class="aside-title" id="asideTitle">實分析與極限</div>
+        <span class="badge" id="asideBadge">REAL ANALYSIS</span>
+      </div>
+
+      <div class="aside-body">
+
+        <!-- ==================== 模組 1：實分析與極限 ==================== -->
+        <section id="panel-analysis" class="mod-panel" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="grid-2">
+            <button class="btn btn-sm btn-ink ana-sub" data-sub="epsdelta">ε-δ 極限驗證</button>
+            <button class="btn btn-sm ana-sub" data-sub="taylor">泰勒多項式逼近</button>
+          </div>
+
+          <!-- 子模式 1a：ε-δ 極限 -->
+          <div id="sub-epsdelta" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div class="card-title"><span>選擇目標函數 f(x)</span></div>
+              <select id="edFunc">
+                <option value="x2">f(x) = x² (連續)</option>
+                <option value="sinc">f(x) = sin(x) / x (可去不連續)</option>
+                <option value="sqrt">f(x) = √x (x ≥ 0)</option>
+                <option value="jump">分段跳躍函數 (x=1 不連續)</option>
+                <option value="xsin">f(x) = x · sin(1/x) (震盪收斂)</option>
+              </select>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+              <div>
+                <div class="flex-row" style="justify-content:space-between;font-size:11px;">
+                  <span style="color:var(--muted);">目標點 x₀</span>
+                  <strong class="mono" id="edX0Val" style="color:var(--ink);">1.20</strong>
+                </div>
+                <input type="range" id="edX0" min="-2.5" max="2.5" step="0.05" value="1.2" />
+              </div>
+              <div>
+                <div class="flex-row" style="justify-content:space-between;font-size:11px;">
+                  <span style="color:var(--muted);">誤差容許 ε (橘色帶)</span>
+                  <strong class="mono" id="edEpsVal" style="color:var(--hermes);">0.50</strong>
+                </div>
+                <input type="range" id="edEps" min="0.05" max="1.5" step="0.02" value="0.5" />
+              </div>
+              <div>
+                <div class="flex-row" style="justify-content:space-between;font-size:11px;">
+                  <span style="color:var(--muted);">鄰域半徑 δ (藍色帶)</span>
+                  <strong class="mono" id="edDeltaVal" style="color:var(--prussian);">0.18</strong>
+                </div>
+                <input type="range" id="edDelta" min="0.02" max="1.2" step="0.01" value="0.18" />
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>ε-δ 邏輯即時驗證</span>
+                <span id="edStatusPill" class="pill pill-ok">成立 ✓</span>
+              </div>
+              <div id="edResultBox" class="mono" style="font-size:11px;line-height:1.7;"></div>
+            </div>
+          </div>
+
+          <!-- 子模式 1b：泰勒逼近 -->
+          <div id="sub-taylor" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div class="card-title"><span>選擇展開函數</span></div>
+              <select id="tayFunc">
+                <option value="sin">sin(x) (R = ∞)</option>
+                <option value="cos">cos(x) (R = ∞)</option>
+                <option value="exp">eˣ (R = ∞)</option>
+                <option value="ln">ln(1 + x) (|x| &lt; 1)</option>
+                <option value="geo">1 / (1 - x) (|x| &lt; 1)</option>
+              </select>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+              <div>
+                <div class="flex-row" style="justify-content:space-between;font-size:11px;">
+                  <span style="color:var(--muted);">展開中心 a</span>
+                  <strong class="mono" id="tayAVal">0.00</strong>
+                </div>
+                <input type="range" id="tayA" min="-1.5" max="1.5" step="0.1" value="0" />
+              </div>
+              <div>
+                <div class="flex-row" style="justify-content:space-between;font-size:11px;">
+                  <span style="color:var(--muted);">多項式階數 n (0 ~ 12)</span>
+                  <strong class="mono" id="tayNVal" style="color:var(--hermes);">5</strong>
+                </div>
+                <input type="range" id="tayN" min="0" max="12" step="1" value="5" />
+              </div>
+              <label class="flex-row" style="font-size:12px;cursor:pointer;">
+                <input type="checkbox" id="chkTayErr" checked />
+                <span>疊加繪製誤差曲線 |f(x) - Pₙ(x)|</span>
+              </label>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>泰勒展開式與餘項誤差</span></div>
+              <div id="tayInfoBox" class="mono" style="font-size:11px;line-height:1.65;word-break:break-all;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 2：線性代數與 SVD ==================== -->
+        <section id="panel-linalg" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="card-title"><span>2×2 矩陣 A (或於畫布拖曳 e₁, e₂)</span></div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div><label class="label">a₁₁</label><input type="number" id="laA" step="0.1" value="1.4" /></div>
+              <div><label class="label">a₁₂</label><input type="number" id="laB" step="0.1" value="0.6" /></div>
+              <div><label class="label">a₂₁</label><input type="number" id="laC" step="0.1" value="0.3" /></div>
+              <div><label class="label">a₂₂</label><input type="number" id="laD" step="0.1" value="1.1" /></div>
+            </div>
+            <div class="grid-3">
+              <button class="btn btn-sm la-preset" data-p="rot">旋轉</button>
+              <button class="btn btn-sm la-preset" data-p="shear">推移</button>
+              <button class="btn btn-sm la-preset" data-p="proj">正交投影</button>
+              <button class="btn btn-sm la-preset" data-p="refl">鏡射</button>
+              <button class="btn btn-sm la-preset" data-p="scale">縮放</button>
+              <button class="btn btn-sm la-preset" data-p="rank1">秩虧缺 R=1</button>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="flex-row" style="justify-content:space-between;font-size:11px;">
+              <span style="color:var(--muted);">連續變形插值 (I → A)</span>
+              <strong class="mono" id="laTVal" style="color:var(--hermes);">100%</strong>
+            </div>
+            <input type="range" id="laT" min="0" max="1" step="0.01" value="1" />
+            <div class="flex-row">
+              <button class="btn btn-sm btn-accent" id="btnLaPlay" style="flex:1;">▶ 播放連續變形</button>
+              <label class="flex-row" style="font-size:11px;cursor:pointer;">
+                <input type="checkbox" id="chkLaSvd" checked />
+                <span>顯示 SVD 奇異向量</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>特徵值、SVD 與矩陣不變量</span></div>
+            <div id="laInfoBox" class="mono" style="font-size:11px;line-height:1.7;"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 3：抽象代數與群論 ==================== -->
+        <section id="panel-algebra" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="card-title"><span>選擇經典有限群 G</span></div>
+            <select id="grpSelect">
+              <option value="Z4">循環群 Z₄ (階數 4)</option>
+              <option value="Z6">循環群 Z₆ (階數 6)</option>
+              <option value="V4">克萊因四元群 V₄ (階數 4)</option>
+              <option value="D3" selected>二面體群 D₃ (正三角形對稱 · 階數 6)</option>
+              <option value="D4">二面體群 D₄ (正方形對稱 · 階數 8)</option>
+              <option value="S3">對稱群 S₃ (階數 6)</option>
+              <option value="Q8">四元數群 Q₈ (階數 8)</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>元素運算與階數查詢</span></div>
+            <div id="grpElemInfo" class="mono" style="font-size:11px;line-height:1.7;">
+              點擊或懸停右側凱萊表儲存格 (a, b) 以檢視運算結果與元素階數。
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>群結構與拉格朗日定理</span></div>
+            <div id="grpStructBox" class="mono" style="font-size:11px;line-height:1.65;max-height:260px;overflow-y:auto;"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 4：集合論與無窮基數 ==================== -->
+        <section id="panel-settheory" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="grid-2">
+            <button class="btn btn-sm btn-ink set-sub" data-sub="mapping">有限集合映射</button>
+            <button class="btn btn-sm set-sub" data-sub="cantor">康托爾對角與 ℚ⁺</button>
+          </div>
+
+          <div id="sub-mapping" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div class="card-title"><span>映射預設範例</span></div>
+              <div class="grid-2">
+                <button class="btn btn-sm map-preset" data-p="inj">單射非滿射</button>
+                <button class="btn btn-sm map-preset" data-p="surj">滿射非單射</button>
+                <button class="btn btn-sm map-preset" data-p="bij">雙射 (Bijection)</button>
+                <button class="btn btn-sm map-preset" data-p="nonfn">非函數 (一對多)</button>
+              </div>
+              <p style="font-size:11px;color:var(--muted);margin-top:8px;">
+                操作：在右側依序點擊定義域 A 與對應域 B 的節點即可建立或移除連線。
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>映射性質與原像分析</span></div>
+              <div id="mapInfoBox" class="mono" style="font-size:11px;line-height:1.7;"></div>
+            </div>
+          </div>
+
+          <div id="sub-cantor" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div class="card-title"><span>康托爾對角論證 (|ℝ| &gt; ℵ₀)</span></div>
+              <p style="font-size:11px;color:var(--muted);line-height:1.6;">
+                點擊右側矩陣任意位元可翻轉 0/1。系統即時高亮主對角線 (橘色) 並構造反對角序列 d* (藍色)，保證 d* 與第 k 列在第 k 位必不相同。
+              </p>
+              <button class="btn btn-sm" id="btnRandomCantor" style="margin-top:8px;">隨機重設二進位序列</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>ℚ⁺ 可數性之字形枚舉 (|ℚ| = ℵ₀)</span></div>
+              <div class="flex-row" style="margin-top:6px;">
+                <button class="btn btn-sm btn-accent" id="btnZigPlay" style="flex:1;">▶ 播放 / 暫停枚舉</button>
+                <button class="btn btn-sm" id="btnZigReset">重設</button>
+              </div>
+              <div id="zigSeqBox" class="mono" style="font-size:11px;margin-top:8px;line-height:1.6;max-height:120px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 5：微分方程與相平面 ==================== -->
+        <section id="panel-ode" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="card-title"><span>2D 自治微分方程系統</span></div>
+            <select id="odeSystem">
+              <option value="linear">線性系統 x' = Ax (附 τ-Δ 分岔圖)</option>
+              <option value="pendulum">阻尼單擺 (θ'' + 0.35θ' + sinθ = 0)</option>
+              <option value="lv">Lotka-Volterra 掠食者-獵物模型</option>
+              <option value="vdp">Van der Pol 振盪器 (μ = 1.2)</option>
+              <option value="sho">簡諧振盪 (x'=y, y'=-x)</option>
+            </select>
+          </div>
+
+          <div id="odeLinearCard" class="card">
+            <div class="card-title"><span>線性系統係數矩陣 A</span></div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div><label class="label">a₁₁</label><input type="number" id="odeA" step="0.2" value="-0.4" /></div>
+              <div><label class="label">a₁₂</label><input type="number" id="odeB" step="0.2" value="1.2" /></div>
+              <div><label class="label">a₂₁</label><input type="number" id="odeC" step="0.2" value="-1.2" /></div>
+              <div><label class="label">a₂₂</label><input type="number" id="odeD" step="0.2" value="-0.4" /></div>
+            </div>
+            <div class="grid-3">
+              <button class="btn btn-sm ode-preset" data-p="spiral">穩定螺線</button>
+              <button class="btn btn-sm ode-preset" data-p="saddle">鞍點</button>
+              <button class="btn btn-sm ode-preset" data-p="node">穩定節點</button>
+              <button class="btn btn-sm ode-preset" data-p="unode">不穩定節點</button>
+              <button class="btn btn-sm ode-preset" data-p="center">中心點</button>
+              <button class="btn btn-sm ode-preset" data-p="uspiral">不穩定螺線</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>相軌線控制 (RK4 積分)</span></div>
+            <p style="font-size:11px;color:var(--muted);margin-bottom:8px;">點擊右側畫布任意位置即以四階 Runge-Kutta 繪製正向與反向軌跡。</p>
+            <div class="flex-row">
+              <button class="btn btn-sm" id="btnOdeClear">清除所有軌跡</button>
+              <button class="btn btn-sm btn-ink" id="btnOdeSeed">預設 6 條軌跡</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>平衡點分類與跡-行列式分析</span></div>
+            <div id="odeInfoBox" class="mono" style="font-size:11px;line-height:1.7;"></div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- 右欄：互動繪圖畫布與即時監測列 -->
+    <section class="stage">
+      <div class="stage-top">
+        <div id="stageTopLeft">MODULE: REAL ANALYSIS · ε-δ LIMIT LAB</div>
+        <div id="stageTopRight">調整 x₀, ε, δ 驗證極限定義</div>
+      </div>
+
+      <div class="stage-canvas-wrap" id="canvasWrap">
+        <canvas id="mainCanvas"></canvas>
+        <!-- 模組 3 專用互動視圖 (凱萊表 + 多邊形對稱畫布) -->
+        <div id="algebraView" class="hidden"></div>
+        <!-- 模組 4 專用互動視圖 (映射 SVG / 康托爾對角與 Q+ 枚舉) -->
+        <div id="setView" class="hidden"></div>
+      </div>
+
+      <div class="stage-bottom">
+        <div id="stageBottomLeft">游標座標：(0.00, 0.00)</div>
+        <div id="stageBottomRight" style="color:var(--ink);">Foundations of Math Atelier · Archival Edition</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== JSON 分享 / 還原彈窗 ==================== -->
+  <div id="jsonModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>分享或還原實驗室狀態 (JSON)</span>
+        <button class="btn btn-sm" id="btnCloseJson">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="jsonTextarea" rows="10"></textarea>
+        <div id="jsonErr" class="mono hidden" style="color:var(--crimson);font-size:11px;"></div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCopyJson">複製 JSON</button>
+          <button class="btn btn-accent" id="btnApplyJson">套用狀態</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PNG 匯出選項彈窗 ==================== -->
+  <div id="pngModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <span>匯出高解析 PNG</span>
+        <button class="btn btn-sm" id="btnClosePng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="pngBg" value="paper" checked /><span>米白紙底</span>
+          </label>
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="pngBg" value="transparent" /><span>透明背景</span>
+          </label>
+        </div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCancelPng">取消</button>
+          <button class="btn btn-accent" id="btnConfirmPng">立即下載</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /**
+     * 基礎數學實驗室 · Foundations of Math Atelier
+     * 純 Vanilla JS 單頁應用：五大核心數學模組完整實作
+     */
+    (function () {
+      'use strict';
+
+      const COLORS = {
+        paper: '#F6F4EF',
+        card: '#FCFBF8',
+        ink: '#1F1E1C',
+        muted: '#5C5852',
+        hairline: '#D6D1C7',
+        hermes: '#F37021',
+        prussian: '#1F4E78',
+        forest: '#2A6B53',
+        crimson: '#B83A2D',
+      };
+
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const algebraView = document.getElementById('algebraView');
+      const setView = document.getElementById('setView');
+
+      // =========================================================================
+      // 1. 全域狀態
+      // =========================================================================
+      const state = {
+        module: 'analysis', // 'analysis' | 'linalg' | 'algebra' | 'settheory' | 'ode'
+        analysis: {
+          sub: 'epsdelta', // 'epsdelta' | 'taylor'
+          edFunc: 'x2',
+          x0: 1.2,
+          eps: 0.5,
+          delta: 0.18,
+          tayFunc: 'sin',
+          tayA: 0,
+          tayN: 5,
+          showErr: true,
+        },
+        linalg: {
+          a: 1.4, b: 0.6, c: 0.3, d: 1.1,
+          t: 1.0,
+          animating: false,
+          showSvd: true,
+        },
+        algebra: {
+          group: 'D3',
+          hoverA: 0,
+          hoverB: 0,
+          polyAngle: 0,
+          polyFlip: false,
+        },
+        settheory: {
+          sub: 'mapping', // 'mapping' | 'cantor'
+          domain: ['a₁', 'a₂', 'a₃'],
+          codomain: ['b₁', 'b₂', 'b₃', 'b₄'],
+          edges: [[0, 0], [1, 2], [2, 3]],
+          selectedA: -1,
+          cantorRows: [
+            [0, 1, 0, 1, 1, 0, 1, 0],
+            [1, 1, 0, 0, 1, 1, 0, 1],
+            [0, 0, 1, 1, 0, 1, 0, 0],
+            [1, 0, 1, 0, 0, 0, 1, 1],
+            [0, 1, 1, 0, 1, 0, 0, 1],
+            [1, 0, 0, 1, 1, 1, 0, 0],
+            [0, 1, 0, 0, 0, 1, 1, 0],
+            [1, 1, 1, 0, 1, 0, 1, 1],
+          ],
+          zigStep: 0,
+          zigPlaying: false,
+          zigTimer: null,
+        },
+        ode: {
+          system: 'linear',
+          a: -0.4, b: 1.2, c: -1.2, d: -0.4,
+          seeds: [
+            { x: 2.2, y: 0.5 }, { x: -2.2, y: -0.5 },
+            { x: 0.6, y: 2.2 }, { x: -0.6, y: -2.2 },
+            { x: 1.8, y: -1.6 }, { x: -1.8, y: 1.6 }
+          ],
+          particleT: 0,
+        },
+      };
+
+      // Toast 提示
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      // =========================================================================
+      // 2. 畫布基礎繪圖與座標系統
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function makeCoord(scalePx = 72) {
+        const w = canvasWrap.clientWidth || 700;
+        const h = canvasWrap.clientHeight || 500;
+        const cx = w / 2, cy = h / 2;
+        return {
+          w, h, cx, cy, scale: scalePx,
+          toPx: (x, y) => ({ x: cx + x * scalePx, y: cy - y * scalePx }),
+          toWorld: (px, py) => ({ x: (px - cx) / scalePx, y: (cy - py) / scalePx }),
+        };
+      }
+
+      function drawAxes(coord) {
+        const { w, h, cx, cy, scale } = coord;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(214, 209, 199, 0.72)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const maxX = Math.ceil(w / (2 * scale)) + 1;
+        const maxY = Math.ceil(h / (2 * scale)) + 1;
+        for (let i = -maxX; i <= maxX; i++) {
+          const x = cx + i * scale;
+          ctx.moveTo(x, 0); ctx.lineTo(x, h);
+        }
+        for (let j = -maxY; j <= maxY; j++) {
+          const y = cy - j * scale;
+          ctx.moveTo(0, y); ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+
+        // 主座標軸
+        ctx.strokeStyle = 'rgba(92, 88, 82, 0.55)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+        ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+        ctx.stroke();
+
+        // 刻度數字
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        for (let i = -maxX; i <= maxX; i++) {
+          if (i !== 0) ctx.fillText(String(i), cx + i * scale - 4, cy + 13);
+        }
+        for (let j = -maxY; j <= maxY; j++) {
+          if (j !== 0) ctx.fillText(String(j), cx + 6, cy - j * scale + 3);
+        }
+        ctx.restore();
+      }
+
+      function drawArrowPx(x1, y1, x2, y2, color, width = 2) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const hl = 9;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hl * Math.cos(ang - 0.42), y2 - hl * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - hl * Math.cos(ang + 0.42), y2 - hl * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 3. 模組 1：實分析與極限 (ε-δ 實驗室 & 泰勒逼近)
+      // =========================================================================
+      function evalAnalysisFunc(key, x) {
+        if (key === 'x2') return x * x;
+        if (key === 'sinc') return Math.abs(x) < 1e-6 ? 1 : Math.sin(x) / x;
+        if (key === 'sqrt') return x >= 0 ? Math.sqrt(x) : NaN;
+        if (key === 'jump') return x < 1 ? 0.5 * x + 0.2 : 0.5 * x + 1.4;
+        if (key === 'xsin') return Math.abs(x) < 1e-6 ? 0 : x * Math.sin(1 / x);
+        return x;
+      }
+
+      function renderAnalysis(bg = COLORS.paper) {
+        const coord = makeCoord(78);
+        if (bg === 'transparent') ctx.clearRect(0, 0, coord.w, coord.h);
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, coord.w, coord.h); }
+        drawAxes(coord);
+
+        const ana = state.analysis;
+        if (ana.sub === 'epsdelta') {
+          document.getElementById('stageTopLeft').textContent = 'MODULE: REAL ANALYSIS · ε-δ LIMIT VERIFICATION';
+          document.getElementById('stageTopRight').textContent = '橘帶：|f(x)-L| < ε · 藍帶：0 < |x-x₀| < δ';
+
+          const x0 = ana.edFunc === 'sqrt' ? Math.max(0.05, ana.x0) : ana.x0;
+          const L = evalAnalysisFunc(ana.edFunc, x0);
+          const eps = ana.eps;
+          const delta = ana.delta;
+
+          // 繪製 ε 水平帶與 δ 垂直帶
+          const pTop = coord.toPx(0, L + eps);
+          const pBot = coord.toPx(0, L - eps);
+          const pLeft = coord.toPx(x0 - delta, 0);
+          const pRight = coord.toPx(x0 + delta, 0);
+
+          ctx.fillStyle = 'rgba(243, 112, 33, 0.13)';
+          ctx.fillRect(0, pTop.y, coord.w, pBot.y - pTop.y);
+          ctx.fillStyle = 'rgba(31, 78, 120, 0.12)';
+          ctx.fillRect(pLeft.x, 0, pRight.x - pLeft.x, coord.h);
+
+          // 邊界虛線
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = COLORS.hermes; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, pTop.y); ctx.lineTo(coord.w, pTop.y);
+          ctx.moveTo(0, pBot.y); ctx.lineTo(coord.w, pBot.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = COLORS.prussian;
+          ctx.beginPath();
+          ctx.moveTo(pLeft.x, 0); ctx.lineTo(pLeft.x, coord.h);
+          ctx.moveTo(pRight.x, 0); ctx.lineTo(pRight.x, coord.h);
+          ctx.stroke();
+          ctx.restore();
+
+          // 繪製函數曲線
+          ctx.save();
+          ctx.strokeStyle = COLORS.ink;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          let started = false;
+          for (let px = 0; px <= coord.w; px += 2) {
+            const wx = coord.toWorld(px, 0).x;
+            const wy = evalAnalysisFunc(ana.edFunc, wx);
+            if (!Number.isFinite(wy) || Math.abs(wy) > 15) { started = false; continue; }
+            // 分段跳躍處斷開
+            if (ana.edFunc === 'jump' && px > 0) {
+              const prevX = coord.toWorld(px - 2, 0).x;
+              if (prevX < 1 && wx >= 1) started = false;
+            }
+            const pt = coord.toPx(wx, wy);
+            if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // 高密度採樣驗證 ∀x, 0 < |x - x₀| < δ ⇒ |f(x) - L| < ε
+          let ok = true;
+          let counterX = null, counterY = null, maxDiff = 0;
+          const samples = 600;
+          for (let i = 1; i < samples; i++) {
+            const sx = (x0 - delta) + (2 * delta * i) / samples;
+            if (Math.abs(sx - x0) < 1e-6) continue;
+            const sy = evalAnalysisFunc(ana.edFunc, sx);
+            if (!Number.isFinite(sy)) continue;
+            const diff = Math.abs(sy - L);
+            if (diff > maxDiff) maxDiff = diff;
+            if (diff >= eps) {
+              ok = false;
+              if (counterX === null || diff > Math.abs(counterY - L)) {
+                counterX = sx; counterY = sy;
+              }
+            }
+          }
+
+          // 標示目標點 (x0, L)
+          const p0 = coord.toPx(x0, L);
+          ctx.fillStyle = COLORS.ink;
+          ctx.beginPath(); ctx.arc(p0.x, p0.y, 5, 0, Math.PI * 2); ctx.fill();
+
+          // 若不成立，以朱紅點標出反例 x*
+          if (!ok && counterX !== null) {
+            const pc = coord.toPx(counterX, counterY);
+            ctx.fillStyle = COLORS.crimson;
+            ctx.beginPath(); ctx.arc(pc.x, pc.y, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.fillStyle = COLORS.crimson;
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.fillText(`反例 x*=${counterX.toFixed(3)}`, pc.x + 8, pc.y - 6);
+          }
+
+          const pill = document.getElementById('edStatusPill');
+          pill.textContent = ok ? '條件成立 ✓' : '發現反例 ✕';
+          pill.className = ok ? 'pill pill-ok' : 'pill pill-err';
+
+          document.getElementById('edResultBox').innerHTML = `
+            <div>目標點 x₀ = ${x0.toFixed(2)} · 極限值 L = ${L.toFixed(3)}</div>
+            <div>區間內最大偏差 sup|f(x)-L| = <strong>${maxDiff.toFixed(4)}</strong></div>
+            ${ok
+              ? `<div style="color:var(--forest);">在 0 &lt; |x - ${x0.toFixed(2)}| &lt; ${delta.toFixed(2)} 內皆滿足 |f(x)-L| &lt; ${eps.toFixed(2)}</div>`
+              : `<div style="color:var(--crimson);">反例 x* = ${counterX.toFixed(4)}，|f(x*)-L| = ${Math.abs(counterY - L).toFixed(4)} ≥ ε</div>`
+            }
+          `;
+          document.getElementById('stageBottomRight').textContent = ok ? `ε-δ 驗證通過 (δ=${delta.toFixed(2)}, ε=${eps.toFixed(2)})` : `反例 x*=${counterX.toFixed(3)}`;
+        } else {
+          // 子模式 1b：泰勒多項式逼近
+          document.getElementById('stageTopLeft').textContent = `MODULE: REAL ANALYSIS · TAYLOR POLYNOMIAL P_${ana.tayN}(x)`;
+          document.getElementById('stageTopRight').textContent = '黑線：f(x) · 橘線：Pₙ(x) · 綠虛線：誤差 |f(x)-Pₙ(x)|';
+
+          const a = ana.tayA;
+          const n = ana.tayN;
+          const fKey = ana.tayFunc;
+
+          const fEval = (x) => {
+            if (fKey === 'sin') return Math.sin(x);
+            if (fKey === 'cos') return Math.cos(x);
+            if (fKey === 'exp') return Math.exp(x);
+            if (fKey === 'ln') return x > -1 ? Math.log(1 + x) : NaN;
+            if (fKey === 'geo') return Math.abs(1 - x) > 1e-4 ? 1 / (1 - x) : NaN;
+            return 0;
+          };
+
+          // 計算 k 階導數於 a 處的值
+          const derivAtA = (k) => {
+            if (fKey === 'sin') return [Math.sin(a), Math.cos(a), -Math.sin(a), -Math.cos(a)][k % 4];
+            if (fKey === 'cos') return [Math.cos(a), -Math.sin(a), -Math.cos(a), Math.sin(a)][k % 4];
+            if (fKey === 'exp') return Math.exp(a);
+            if (fKey === 'ln') {
+              if (1 + a <= 0.05) return 0;
+              if (k === 0) return Math.log(1 + a);
+              let fact = 1; for (let i = 2; i < k; i++) fact *= i;
+              return ((k % 2 === 1 ? 1 : -1) * fact) / Math.pow(1 + a, k);
+            }
+            if (fKey === 'geo') {
+              if (Math.abs(1 - a) < 0.05) return 0;
+              let fact = 1; for (let i = 2; i <= k; i++) fact *= i;
+              return fact / Math.pow(1 - a, k + 1);
+            }
+            return 0;
+          };
+
+          // 預計算係數 c_k = f^(k)(a) / k!
+          const coeffs = [];
+          let fact = 1;
+          for (let k = 0; k <= n; k++) {
+            if (k > 1) fact *= k;
+            coeffs.push(derivAtA(k) / fact);
+          }
+
+          const pEval = (x) => {
+            let sum = 0, pow = 1;
+            const dx = x - a;
+            for (let k = 0; k <= n; k++) {
+              sum += coeffs[k] * pow;
+              pow *= dx;
+            }
+            return sum;
+          };
+
+          // 收斂區間標示 (ln(1+x), 1/(1-x))
+          if (fKey === 'ln' || fKey === 'geo') {
+            const R = fKey === 'ln' ? Math.abs(1 + a) : Math.abs(1 - a);
+            const pL = coord.toPx(a - R, 0);
+            const pR = coord.toPx(a + R, 0);
+            ctx.fillStyle = 'rgba(42, 107, 83, 0.07)';
+            ctx.fillRect(pL.x, 0, pR.x - pL.x, coord.h);
+          }
+
+          // 繪製原函數 f(x)
+          const plotCurve = (fn, color, width, dash = []) => {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.setLineDash(dash);
+            ctx.beginPath();
+            let started = false;
+            for (let px = 0; px <= coord.w; px += 2) {
+              const wx = coord.toWorld(px, 0).x;
+              const wy = fn(wx);
+              if (!Number.isFinite(wy) || Math.abs(wy) > 12) { started = false; continue; }
+              const pt = coord.toPx(wx, wy);
+              if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+              else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          };
+
+          plotCurve(fEval, COLORS.ink, 2.2);
+          plotCurve(pEval, COLORS.hermes, 2.2);
+          if (ana.showErr) {
+            plotCurve((x) => Math.abs(fEval(x) - pEval(x)), COLORS.forest, 1.4, [4, 3]);
+          }
+
+          // 標記展開中心
+          const pa = coord.toPx(a, fEval(a));
+          if (Number.isFinite(pa.y)) {
+            ctx.fillStyle = COLORS.prussian;
+            ctx.beginPath(); ctx.arc(pa.x, pa.y, 5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // 計算 [a-1, a+1] 最大誤差
+          let maxErr = 0;
+          for (let i = -50; i <= 50; i++) {
+            const sx = a + i * 0.02;
+            const e = Math.abs(fEval(sx) - pEval(sx));
+            if (Number.isFinite(e) && e > maxErr) maxErr = e;
+          }
+
+          const terms = coeffs.map((c, k) => {
+            if (Math.abs(c) < 1e-4) return null;
+            const cs = c.toFixed(2);
+            if (k === 0) return cs;
+            const base = Math.abs(a) < 1e-4 ? 'x' : `(x${a > 0 ? '-' : '+'}${Math.abs(a).toFixed(1)})`;
+            return `${cs}·${base}${k > 1 ? '^' + k : ''}`;
+          }).filter(Boolean).slice(0, 6);
+
+          document.getElementById('tayInfoBox').innerHTML = `
+            <div>P_${n}(x) ≈ ${terms.join(' + ') || '0'}</div>
+            <div style="margin-top:6px;color:var(--forest);">區間 [a-1, a+1] 最大誤差 = <strong>${maxErr.toExponential(3)}</strong></div>
+          `;
+          document.getElementById('stageBottomRight').textContent = `Taylor P_${n}(x) at a=${a.toFixed(1)} · MaxErr=${maxErr.toExponential(2)}`;
+        }
+      }
+
+      // =========================================================================
+      // 4. 模組 2：線性代數 (2D 變換、特徵值與完整 SVD 計算)
+      // =========================================================================
+      function computeSVD2x2(a, b, c, d) {
+        // 計算 A^T A 的對稱特徵分解以求 V 與奇異值 σ1, σ2
+        const m11 = a * a + c * c;
+        const m12 = a * b + c * d;
+        const m22 = b * b + d * d;
+        const tr = m11 + m22;
+        const det = m11 * m22 - m12 * m12;
+        const disc = Math.max(0, tr * tr - 4 * det);
+        const l1 = Math.max(0, (tr + Math.sqrt(disc)) / 2);
+        const l2 = Math.max(0, (tr - Math.sqrt(disc)) / 2);
+        const s1 = Math.sqrt(l1), s2 = Math.sqrt(l2);
+
+        let v1 = { x: 1, y: 0 };
+        if (Math.abs(m12) > 1e-8) {
+          const vx = m12, vy = l1 - m11;
+          const len = Math.hypot(vx, vy) || 1;
+          v1 = { x: vx / len, y: vy / len };
+        } else if (m22 > m11) {
+          v1 = { x: 0, y: 1 };
+        }
+        const v2 = { x: -v1.y, y: v1.x };
+
+        // u_i = A v_i / σ_i
+        const av1 = { x: a * v1.x + b * v1.y, y: c * v1.x + d * v1.y };
+        const u1 = s1 > 1e-6 ? { x: av1.x / s1, y: av1.y / s1 } : { x: 1, y: 0 };
+        const av2 = { x: a * v2.x + b * v2.y, y: c * v2.x + d * v2.y };
+        const u2 = s2 > 1e-6 ? { x: av2.x / s2, y: av2.y / s2 } : { x: -u1.y, y: u1.x };
+
+        return { s1, s2, v1, v2, u1, u2 };
+      }
+
+      function renderLinAlg(bg = COLORS.paper) {
+        const coord = makeCoord(80);
+        if (bg === 'transparent') ctx.clearRect(0, 0, coord.w, coord.h);
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, coord.w, coord.h); }
+        drawAxes(coord);
+
+        const la = state.linalg;
+        const t = la.t;
+        const ma = 1 + (la.a - 1) * t;
+        const mb = la.b * t;
+        const mc = la.c * t;
+        const md = 1 + (la.d - 1) * t;
+        const applyM = (x, y) => ({ x: ma * x + mb * y, y: mc * x + md * y });
+
+        // 1. 變換後網格
+        ctx.save();
+        ctx.strokeStyle = 'rgba(31, 78, 120, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let k = -5; k <= 5; k++) {
+          const p1 = applyM(k, -5), p2 = applyM(k, 5);
+          const s1 = coord.toPx(p1.x, p1.y), s2 = coord.toPx(p2.x, p2.y);
+          ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y);
+          const q1 = applyM(-5, k), q2 = applyM(5, k);
+          const t1 = coord.toPx(q1.x, q1.y), t2 = coord.toPx(q2.x, q2.y);
+          ctx.moveTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. 單位正方形 → 平行四邊形
+        const sq = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => {
+          const p = applyM(x, y);
+          return coord.toPx(p.x, p.y);
+        });
+        ctx.save();
+        ctx.fillStyle = 'rgba(243, 112, 33, 0.14)';
+        ctx.strokeStyle = COLORS.hermes;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        sq.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        // 3. 單位圓 → 橢圓 (SVD 視覺化)
+        ctx.save();
+        ctx.strokeStyle = COLORS.prussian;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const ang = (i / 120) * Math.PI * 2;
+          const p = applyM(Math.cos(ang), Math.sin(ang));
+          const sp = coord.toPx(p.x, p.y);
+          if (i === 0) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+
+        const O = coord.toPx(0, 0);
+
+        // 4. SVD 奇異向量 σ₁u₁, σ₂u₂
+        const svd = computeSVD2x2(la.a, la.b, la.c, la.d);
+        if (la.showSvd && t > 0.95) {
+          const pU1 = coord.toPx(svd.s1 * svd.u1.x, svd.s1 * svd.u1.y);
+          const pU2 = coord.toPx(svd.s2 * svd.u2.x, svd.s2 * svd.u2.y);
+          drawArrowPx(O.x, O.y, pU1.x, pU1.y, COLORS.prussian, 2.2);
+          if (svd.s2 > 1e-4) drawArrowPx(O.x, O.y, pU2.x, pU2.y, COLORS.prussian, 2.2);
+          ctx.fillStyle = COLORS.prussian;
+          ctx.font = '600 11px "JetBrains Mono", monospace';
+          ctx.fillText(`σ₁u₁`, pU1.x + 6, pU1.y - 4);
+        }
+
+        // 5. 特徵值與實特徵向量
+        const det = la.a * la.d - la.b * la.c;
+        const tr = la.a + la.d;
+        const disc = tr * tr - 4 * det;
+        let eigText = '';
+        if (disc >= 0) {
+          const l1 = (tr + Math.sqrt(disc)) / 2;
+          const l2 = (tr - Math.sqrt(disc)) / 2;
+          eigText = `λ₁ = ${l1.toFixed(3)}, λ₂ = ${l2.toFixed(3)}`;
+          const drawEig = (lam) => {
+            let vx = la.b, vy = lam - la.a;
+            if (Math.hypot(vx, vy) < 1e-5) { vx = lam - la.d; vy = la.c; }
+            if (Math.hypot(vx, vy) < 1e-5) { vx = 1; vy = 0; }
+            const len = Math.hypot(vx, vy);
+            const pE = coord.toPx((vx / len) * 2.2, (vy / len) * 2.2);
+            drawArrowPx(O.x, O.y, pE.x, pE.y, COLORS.forest, 2.0);
+          };
+          drawEig(l1);
+          if (Math.abs(l1 - l2) > 1e-4) drawEig(l2);
+        } else {
+          const re = tr / 2, im = Math.sqrt(-disc) / 2;
+          eigText = `${re.toFixed(2)} ± ${im.toFixed(2)}i (純旋轉縮放，無實特徵方向)`;
+        }
+
+        // 6. 基底向量 e₁, e₂ (可拖曳)
+        const pe1 = coord.toPx(ma, mc);
+        const pe2 = coord.toPx(mb, md);
+        drawArrowPx(O.x, O.y, pe1.x, pe1.y, COLORS.hermes, 2.6);
+        drawArrowPx(O.x, O.y, pe2.x, pe2.y, COLORS.crimson, 2.6);
+        ctx.fillStyle = COLORS.hermes; ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.fillText('Ae₁', pe1.x + 8, pe1.y - 4);
+        ctx.fillStyle = COLORS.crimson;
+        ctx.fillText('Ae₂', pe2.x + 8, pe2.y - 4);
+
+        const rank = Math.abs(det) > 1e-6 ? 2 : (Math.hypot(la.a, la.b, la.c, la.d) > 1e-6 ? 1 : 0);
+        const kappa = svd.s2 > 1e-6 ? (svd.s1 / svd.s2).toFixed(3) : '∞';
+
+        document.getElementById('laInfoBox').innerHTML = `
+          <div>det(A) = <strong style="color:var(--hermes);">${det.toFixed(4)}</strong> · tr(A) = ${tr.toFixed(4)}</div>
+          <div>rank(A) = ${rank} · 條件數 κ(A) = ${kappa}</div>
+          <div>特徵多項式：λ² ${tr >= 0 ? '-' : '+'} ${Math.abs(tr).toFixed(2)}λ ${det >= 0 ? '+' : '-'} ${Math.abs(det).toFixed(2)} = 0</div>
+          <div>特徵值：${eigText}</div>
+          <div style="color:var(--prussian);">SVD 奇異值：σ₁ = ${svd.s1.toFixed(3)}, σ₂ = ${svd.s2.toFixed(3)}</div>
+        `;
+        document.getElementById('stageTopLeft').textContent = 'MODULE: LINEAR ALGEBRA · 2D TRANSFORMATION & SVD';
+        document.getElementById('stageTopRight').textContent = '可直接拖曳橘色 Ae₁ 與紅色 Ae₂ 箭頭終點';
+        document.getElementById('stageBottomRight').textContent = `det(A)=${det.toFixed(2)} · σ₁=${svd.s1.toFixed(2)}, σ₂=${svd.s2.toFixed(2)}`;
+      }
+
+      // =========================================================================
+      // 5. 模組 3：抽象代數 (有限群、凱萊表、子群結構與 D3/D4 多邊形對稱)
+      // =========================================================================
+      function buildGroups() {
+        const makeCyclic = (n) => {
+          const elems = Array.from({ length: n }, (_, i) => String(i));
+          const mul = (i, j) => (i + j) % n;
+          return { name: `Z_${n}`, elems, mul };
+        };
+        const makeDihedral = (n) => {
+          const elems = [];
+          for (let k = 0; k < n; k++) elems.push(k === 0 ? 'e' : `r${k}`);
+          for (let k = 0; k < n; k++) elems.push(`s${k}`);
+          // r^a * r^b = r^(a+b), r^a * s*r^b = s*r^(b-a), s*r^a * r^b = s*r^(a+b), s*r^a * s*r^b = r^(b-a)
+          const mul = (i, j) => {
+            const isS1 = i >= n, a = i % n;
+            const isS2 = j >= n, b = j % n;
+            if (!isS1 && !isS2) return (a + b) % n;
+            if (!isS1 && isS2) return n + ((b - a) % n + n) % n;
+            if (isS1 && !isS2) return n + (a + b) % n;
+            return ((b - a) % n + n) % n;
+          };
+          return { name: `D_${n}`, nSides: n, elems, mul };
+        };
+        const V4 = {
+          name: 'V_4', elems: ['e', 'a', 'b', 'c'],
+          table: [[0,1,2,3],[1,0,3,2],[2,3,0,1],[3,2,1,0]],
+          mul(i, j) { return this.table[i][j]; }
+        };
+        const S3 = {
+          name: 'S_3', elems: ['e', '(12)', '(13)', '(23)', '(123)', '(132)'],
+          table: [
+            [0,1,2,3,4,5],[1,0,4,5,2,3],[2,5,0,4,3,1],
+            [3,4,5,0,1,2],[4,3,1,2,5,0],[5,2,3,1,0,4]
+          ],
+          mul(i, j) { return this.table[i][j]; }
+        };
+        const Q8 = {
+          name: 'Q_8', elems: ['1', '-1', 'i', '-i', 'j', '-j', 'k', '-k'],
+          table: [
+            [0,1,2,3,4,5,6,7],[1,0,3,2,5,4,7,6],
+            [2,3,1,0,6,7,5,4],[3,2,0,1,7,6,4,5],
+            [4,5,7,6,1,0,2,3],[5,4,6,7,0,1,3,2],
+            [6,7,4,5,3,2,1,0],[7,6,5,4,2,3,0,1]
+          ],
+          mul(i, j) { return this.table[i][j]; }
+        };
+        return { Z4: makeCyclic(4), Z6: makeCyclic(6), V4, D3: makeDihedral(3), D4: makeDihedral(4), S3, Q8 };
+      }
+
+      const GROUPS = buildGroups();
+
+      function renderAlgebraModule() {
+        const g = GROUPS[state.algebra.group];
+        const n = g.elems.length;
+        const palette = ['#FCFBF8', '#FDE8D7', '#D9E8F5', '#D9EFE4', '#F6E6C2', '#F4D8D5', '#E6E0F0', '#E5E2DC'];
+
+        // 計算元素階數、反元素、阿貝爾性、群中心與所有子群
+        let isAbelian = true;
+        const center = [];
+        for (let i = 0; i < n; i++) {
+          let inZ = true;
+          for (let j = 0; j < n; j++) {
+            if (g.mul(i, j) !== g.mul(j, i)) { isAbelian = false; inZ = false; }
+          }
+          if (inZ) center.push(g.elems[i]);
+        }
+
+        // 枚舉所有子集找子群 (n <= 8, 2^8 = 256 極快)
+        const subgroups = [];
+        for (let mask = 1; mask < (1 << n); mask++) {
+          if (!(mask & 1)) continue; // 必含單位元 0
+          const members = [];
+          for (let i = 0; i < n; i++) if ((mask >> i) & 1) members.push(i);
+          if (n % members.length !== 0) continue;
+          let closed = true;
+          for (const a of members) {
+            for (const b of members) {
+              if (!((mask >> g.mul(a, b)) & 1)) { closed = false; break; }
+            }
+            if (!closed) break;
+          }
+          if (closed) {
+            // 檢查正規性 g H g^-1 = H
+            let normal = true;
+            for (let x = 0; x < n && normal; x++) {
+              let xInv = 0;
+              for (let y = 0; y < n; y++) if (g.mul(x, y) === 0) { xInv = y; break; }
+              for (const h of members) {
+                const conj = g.mul(g.mul(x, h), xInv);
+                if (!((mask >> conj) & 1)) { normal = false; break; }
+              }
+            }
+            subgroups.push({ members, normal });
+          }
+        }
+
+        document.getElementById('grpStructBox').innerHTML = `
+          <div>階數 |G| = <strong>${n}</strong> · ${isAbelian ? '<span class="pill pill-ok">阿貝爾群 (Abelian)</span>' : '<span class="pill pill-warn">非阿貝爾群</span>'}</div>
+          <div style="margin-top:4px;">群中心 Z(G) = { ${center.join(', ')} }</div>
+          <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--hairline);"><strong>所有子群 H ≤ G (共 ${subgroups.length} 個，皆滿足 |H| | |G|)：</strong></div>
+          ${subgroups.map((sg) => {
+            const sym = sg.normal ? '◁' : '≤';
+            return `<div>|H|=${sg.members.length} ${sym} G : { ${sg.members.map((i) => g.elems[i]).join(', ')} }</div>`;
+          }).join('')}
+        `;
+
+        // 建構右側凱萊表與 (若為 D3/D4) 多邊形對稱視覺化
+        let html = `<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:center;padding-top:10px;">`;
+        html += `<div class="card" style="padding:16px;"><div class="card-title"><span>凱萊表 Cayley Table (${g.name})</span></div><table class="cayley-table"><thead><tr><th>·</th>`;
+        g.elems.forEach((e) => { html += `<th>${e}</th>`; });
+        html += '</tr></thead><tbody>';
+        for (let i = 0; i < n; i++) {
+          html += `<tr><th>${g.elems[i]}</th>`;
+          for (let j = 0; j < n; j++) {
+            const res = g.mul(i, j);
+            const hl = (i === state.algebra.hoverA && j === state.algebra.hoverB) ? 'hl-cell' : '';
+            html += `<td class="${hl}" data-ga="${i}" data-gb="${j}" style="background:${palette[res % palette.length]};">${g.elems[res]}</td>`;
+          }
+          html += '</tr>';
+        }
+        html += '</tbody></table></div>';
+
+        // 若為 D3 或 D4，加入幾何多邊形對稱互動卡片
+        if (g.nSides) {
+          html += `<div class="card" style="width:280px;text-align:center;">
+            <div class="card-title"><span>${g.nSides === 3 ? '正三角形' : '正方形'}對稱動作</span></div>
+            <svg id="polySvg" width="220" height="200" viewBox="-110 -100 220 200" style="margin:0 auto;display:block;"></svg>
+            <div class="flex-row" style="justify-content:center;margin-top:8px;">
+              ${g.elems.map((el, idx) => `<button class="btn btn-sm poly-act" data-idx="${idx}">${el}</button>`).join('')}
+            </div>
+          </div>`;
+        }
+        html += '</div>';
+        algebraView.innerHTML = html;
+
+        // 綁定凱萊表點擊/懸停
+        const showElemDetails = (i, j) => {
+          state.algebra.hoverA = i;
+          state.algebra.hoverB = j;
+          const res = g.mul(i, j);
+          // 計算 ord(a) 與 a^-1
+          let ord = 1, cur = i;
+          while (cur !== 0 && ord <= n) { cur = g.mul(cur, i); ord++; }
+          let inv = 0;
+          for (let y = 0; y < n; y++) if (g.mul(i, y) === 0) { inv = y; break; }
+          document.getElementById('grpElemInfo').innerHTML = `
+            <div style="font-size:13px;color:var(--hermes);font-weight:700;">${g.elems[i]} · ${g.elems[j]} = ${g.elems[res]}</div>
+            <div>元素 ${g.elems[i]} 之階數 ord(${g.elems[i]}) = <strong>${ord}</strong></div>
+            <div>反元素 (${g.elems[i]})⁻¹ = <strong>${g.elems[inv]}</strong></div>
+          `;
+          algebraView.querySelectorAll('td[data-ga]').forEach((td) => {
+            td.classList.toggle('hl-cell', +td.dataset.ga === i && +td.dataset.gb === j);
+          });
+        };
+
+        algebraView.querySelectorAll('td[data-ga]').forEach((td) => {
+          td.addEventListener('mouseenter', () => showElemDetails(+td.dataset.ga, +td.dataset.gb));
+          td.addEventListener('click', () => showElemDetails(+td.dataset.ga, +td.dataset.gb));
+        });
+        showElemDetails(state.algebra.hoverA % n, state.algebra.hoverB % n);
+
+        if (g.nSides) {
+          drawSymmetryPolygon(g.nSides, 0);
+          algebraView.querySelectorAll('.poly-act').forEach((btn) => {
+            btn.addEventListener('click', () => drawSymmetryPolygon(g.nSides, +btn.dataset.idx));
+          });
+        }
+
+        document.getElementById('stageTopLeft').textContent = `MODULE: ABSTRACT ALGEBRA · FINITE GROUP ${g.name}`;
+        document.getElementById('stageTopRight').textContent = `點擊凱萊表或對稱按鈕探索群運算`;
+        document.getElementById('stageBottomRight').textContent = `|${g.name}| = ${n} · 子群數 = ${subgroups.length}`;
+      }
+
+      function drawSymmetryPolygon(sides, elemIdx) {
+        const svg = document.getElementById('polySvg');
+        if (!svg) return;
+        const isFlip = elemIdx >= sides;
+        const rotK = elemIdx % sides;
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const baseAng = -Math.PI / 2 + (i * 2 * Math.PI) / sides;
+          // 套用翻轉與旋轉
+          let x = Math.cos(baseAng) * 72;
+          let y = Math.sin(baseAng) * 72;
+          if (isFlip) x = -x;
+          const rad = (rotK * 2 * Math.PI) / sides;
+          const rx = x * Math.cos(rad) - y * Math.sin(rad);
+          const ry = x * Math.sin(rad) + y * Math.cos(rad);
+          pts.push({ x: rx, y: ry, label: i + 1 });
+        }
+        const polyStr = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const vCols = [COLORS.hermes, COLORS.prussian, COLORS.forest, COLORS.crimson];
+        svg.innerHTML = `
+          <polygon points="${polyStr}" fill="rgba(31,78,120,0.08)" stroke="${COLORS.ink}" stroke-width="2"/>
+          ${pts.map((p, i) => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="${vCols[i % 4]}" stroke="#FCFBF8" stroke-width="1.5"/>
+            <text x="${p.x.toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#FFFFFF">${p.label}</text>
+          `).join('')}
+        `;
+      }
+
+      // =========================================================================
+      // 6. 模組 4：集合論、函數映射與康托爾對角論證
+      // =========================================================================
+      function renderSetTheoryModule() {
+        const st = state.settheory;
+        if (st.sub === 'mapping') {
+          document.getElementById('stageTopLeft').textContent = 'MODULE: SET THEORY · FUNCTION MAPPING BUILDER';
+          document.getElementById('stageTopRight').textContent = '依序點擊 A 與 B 中節點建立或移除連線';
+
+          // 驗證函數性質
+          const outDeg = st.domain.map((_, i) => st.edges.filter(([a]) => a === i).length);
+          const inDeg = st.codomain.map((_, j) => st.edges.filter(([, b]) => b === j).length);
+          const isFunc = outDeg.every((d) => d === 1);
+          const isInj = isFunc && inDeg.every((d) => d <= 1);
+          const isSurj = isFunc && inDeg.every((d) => d >= 1);
+          const isBij = isInj && isSurj;
+
+          const imgSet = st.codomain.filter((_, j) => inDeg[j] > 0);
+          const preImgs = st.codomain.map((b, j) => {
+            const srcs = st.edges.filter(([, bj]) => bj === j).map(([ai]) => st.domain[ai]);
+            return `f⁻¹(${b}) = {${srcs.join(', ')}}`;
+          });
+
+          document.getElementById('mapInfoBox').innerHTML = `
+            <div>合法函數：<span class="pill ${isFunc ? 'pill-ok' : 'pill-err'}">${isFunc ? '是 ✓' : '否 ✕'}</span></div>
+            <div>單射 Injective：<span class="pill ${isInj ? 'pill-ok' : 'pill-err'}">${isInj ? '是 ✓' : '否'}</span></div>
+            <div>滿射 Surjective：<span class="pill ${isSurj ? 'pill-ok' : 'pill-err'}">${isSurj ? '是 ✓' : '否'}</span></div>
+            <div>雙射 Bijective：<span class="pill ${isBij ? 'pill-ok' : 'pill-info'}">${isBij ? '是 ✓' : '否'}</span></div>
+            <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--hairline);">像集 f(A) = { ${imgSet.join(', ')} }</div>
+            <div>${preImgs.join('<br>')}</div>
+          `;
+
+          // 繪製左右橢圓與互動連線 SVG
+          const w = 680, h = 440;
+          const ax = 180, bx = 500;
+          const aPos = st.domain.map((_, i) => ({ x: ax, y: 120 + i * 95 }));
+          const bPos = st.codomain.map((_, j) => ({ x: bx, y: 95 + j * 82 }));
+
+          setView.innerHTML = `<div style="display:flex;justify-content:center;align-items:center;height:100%;">
+            <svg id="mapSvg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto;">
+              <defs><marker id="mArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="${COLORS.hermes}"/></marker></defs>
+              <ellipse cx="${ax}" cy="220" rx="85" ry="170" fill="#FCFBF8" stroke="${COLORS.ink}" stroke-width="1.6"/>
+              <ellipse cx="${bx}" cy="220" rx="85" ry="170" fill="#FCFBF8" stroke="${COLORS.ink}" stroke-width="1.6"/>
+              <text x="${ax}" y="35" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="700" fill="${COLORS.ink}">定義域 A</text>
+              <text x="${bx}" y="35" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="700" fill="${COLORS.ink}">對應域 B</text>
+              ${st.edges.map(([i, j]) => {
+                const p1 = aPos[i], p2 = bPos[j];
+                return `<line x1="${p1.x + 20}" y1="${p1.y}" x2="${p2.x - 22}" y2="${p2.y}" stroke="${COLORS.hermes}" stroke-width="2.2" marker-end="url(#mArr)"/>`;
+              }).join('')}
+              ${st.domain.map((lbl, i) => `
+                <g class="map-node-a" data-i="${i}" style="cursor:pointer;">
+                  <circle cx="${aPos[i].x}" cy="${aPos[i].y}" r="18" fill="${st.selectedA === i ? COLORS.hermes : '#FFFFFF'}" stroke="${COLORS.ink}" stroke-width="1.8"/>
+                  <text x="${aPos[i].x}" y="${aPos[i].y + 5}" text-anchor="middle" font-family="monospace" font-size="13" font-weight="600" fill="${st.selectedA === i ? '#FFFFFF' : COLORS.ink}">${lbl}</text>
+                </g>
+              `).join('')}
+              ${st.codomain.map((lbl, j) => `
+                <g class="map-node-b" data-j="${j}" style="cursor:pointer;">
+                  <circle cx="${bPos[j].x}" cy="${bPos[j].y}" r="18" fill="#FFFFFF" stroke="${COLORS.prussian}" stroke-width="1.8"/>
+                  <text x="${bPos[j].x}" y="${bPos[j].y + 5}" text-anchor="middle" font-family="monospace" font-size="13" font-weight="600" fill="${COLORS.prussian}">${lbl}</text>
+                </g>
+              `).join('')}
+            </svg>
+          </div>`;
+
+          setView.querySelectorAll('.map-node-a').forEach((g) => {
+            g.addEventListener('click', () => {
+              st.selectedA = +g.dataset.i;
+              renderSetTheoryModule();
+            });
+          });
+          setView.querySelectorAll('.map-node-b').forEach((g) => {
+            g.addEventListener('click', () => {
+              if (st.selectedA < 0) { showToast('請先點擊左側定義域 A 的元素'); return; }
+              const j = +g.dataset.j;
+              const idx = st.edges.findIndex(([a, b]) => a === st.selectedA && b === j);
+              if (idx >= 0) st.edges.splice(idx, 1);
+              else st.edges.push([st.selectedA, j]);
+              st.selectedA = -1;
+              renderSetTheoryModule();
+            });
+          });
+          document.getElementById('stageBottomRight').textContent = isBij ? '雙射 Bijection' : (isFunc ? '合法函數' : '非函數');
+        } else {
+          // 康托爾對角論證 + Q+ 之字形枚舉
+          document.getElementById('stageTopLeft').textContent = 'MODULE: SET THEORY · CANTOR DIAGONAL & COUNTABILITY';
+          document.getElementById('stageTopRight').textContent = '點擊任意位元 0/1 觀察反對角序列 d* 即時變化';
+
+          const rows = st.cantorRows;
+          const anti = rows.map((r, k) => (r[k] === 0 ? 1 : 0));
+
+          // 建立 Q+ 之字形順序 (5x5 格點)
+          const zigOrder = [];
+          for (let s = 2; s <= 10; s++) {
+            const diag = [];
+            for (let p = 1; p <= 5; p++) {
+              const q = s - p;
+              if (q >= 1 && q <= 5) diag.push([p, q]);
+            }
+            if (s % 2 === 0) diag.reverse();
+            zigOrder.push(...diag);
+          }
+
+          let html = `<div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:flex-start;">`;
+          // 左卡：康托爾對角矩陣
+          html += `<div class="card" style="padding:16px;">
+            <div class="card-title"><span>二進位無窮小數序列矩陣 (點擊位元翻轉)</span></div>
+            <div class="cantor-grid" style="grid-template-columns: 54px repeat(8, 32px);">
+              <div></div>${Array.from({ length: 8 }, (_, k) => `<div style="text-align:center;font-size:10px;color:var(--muted);">b_${k + 1}</div>`).join('')}
+              ${rows.map((r, i) => `
+                <div style="display:flex;align-items:center;font-size:11px;color:var(--muted);">r_${i + 1} = 0.</div>
+                ${r.map((bit, j) => `<div class="cantor-bit ${i === j ? 'diag' : ''}" data-ci="${i}" data-cj="${j}">${bit}</div>`).join('')}
+              `).join('')}
+              <div style="display:flex;align-items:center;font-size:11px;font-weight:700;color:var(--prussian);margin-top:8px;">d* = 0.</div>
+              ${anti.map((b) => `<div class="cantor-bit anti" style="margin-top:8px;">${b}</div>`).join('')}
+            </div>
+            <div class="mono" style="font-size:11px;color:var(--prussian);margin-top:10px;">
+              ∀k, d*[k] ≠ r_k[k] ⇒ d* 不在任何列中 (證明 |ℝ| &gt; ℵ₀)
+            </div>
+          </div>`;
+
+          // 右卡：Q+ 之字形枚舉
+          html += `<div class="card" style="padding:16px;">
+            <div class="card-title"><span>ℚ⁺ 康托爾之字形枚舉</span></div>
+            <svg width="260" height="260" viewBox="0 0 260 260" style="display:block;">
+              ${zigOrder.slice(0, st.zigStep).map((pt, idx) => {
+                if (idx === 0) return '';
+                const prev = zigOrder[idx - 1];
+                return `<line x1="${prev[1] * 46}" y1="${prev[0] * 46}" x2="${pt[1] * 46}" y2="${pt[0] * 46}" stroke="${COLORS.hermes}" stroke-width="2"/>`;
+              }).join('')}
+              ${zigOrder.map(([p, q], idx) => {
+                const active = idx < st.zigStep;
+                return `<circle cx="${q * 46}" cy="${p * 46}" r="16" fill="${active ? COLORS.prussian : '#FCFBF8'}" stroke="${COLORS.ink}" stroke-width="1.3"/>
+                        <text x="${q * 46}" y="${p * 46 + 4}" text-anchor="middle" font-family="monospace" font-size="11" fill="${active ? '#FFFFFF' : COLORS.ink}">${p}/${q}</text>`;
+              }).join('')}
+            </svg>
+          </div></div>`;
+
+          setView.innerHTML = html;
+          setView.querySelectorAll('.cantor-bit[data-ci]').forEach((el) => {
+            el.addEventListener('click', () => {
+              const i = +el.dataset.ci, j = +el.dataset.cj;
+              st.cantorRows[i][j] = st.cantorRows[i][j] ? 0 : 1;
+              renderSetTheoryModule();
+            });
+          });
+
+          const seqStr = zigOrder.slice(0, st.zigStep).map(([p, q]) => `${p}/${q}`).join(', ');
+          document.getElementById('zigSeqBox').textContent = seqStr ? `枚舉序列：${seqStr}` : '點擊「播放」觀察 ℚ⁺ 可數枚舉。';
+          document.getElementById('stageBottomRight').textContent = `d* = 0.${anti.join('')}...`;
+        }
+      }
+
+      // =========================================================================
+      // 7. 模組 5：微分方程與相平面 (RK4 + 方向場 + 跡-行列式分岔平面小圖)
+      // =========================================================================
+      function odeField(x, y) {
+        const o = state.ode;
+        if (o.system === 'linear') return { dx: o.a * x + o.b * y, dy: o.c * x + o.d * y };
+        if (o.system === 'pendulum') return { dx: y, dy: -0.35 * y - Math.sin(x) };
+        if (o.system === 'lv') return { dx: 1.1 * x - 0.4 * x * y, dy: 0.2 * x * y - 0.8 * y };
+        if (o.system === 'vdp') return { dx: y, dy: 1.2 * (1 - x * x) * y - x };
+        return { dx: y, dy: -x }; // sho
+      }
+
+      function integrateRK4(x0, y0, dt, steps) {
+        const pts = [{ x: x0, y: y0 }];
+        let x = x0, y = y0;
+        for (let i = 0; i < steps; i++) {
+          const k1 = odeField(x, y);
+          const k2 = odeField(x + 0.5 * dt * k1.dx, y + 0.5 * dt * k1.dy);
+          const k3 = odeField(x + 0.5 * dt * k2.dx, y + 0.5 * dt * k2.dy);
+          const k4 = odeField(x + dt * k3.dx, y + dt * k3.dy);
+          x += (dt / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx);
+          y += (dt / 6) * (k1.dy + 2 * k2.dy + 2 * k3.dy + k4.dy);
+          if (!Number.isFinite(x) || !Number.isFinite(y) || Math.hypot(x, y) > 15) break;
+          pts.push({ x, y });
+        }
+        return pts;
+      }
+
+      function renderODE(bg = COLORS.paper) {
+        const coord = makeCoord(70);
+        if (bg === 'transparent') ctx.clearRect(0, 0, coord.w, coord.h);
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, coord.w, coord.h); }
+        drawAxes(coord);
+
+        // 1. 方向場箭頭
+        ctx.save();
+        ctx.strokeStyle = 'rgba(92, 88, 82, 0.42)';
+        ctx.lineWidth = 1.1;
+        const step = 0.55;
+        for (let x = -5; x <= 5; x += step) {
+          for (let y = -4; y <= 4; y += step) {
+            const v = odeField(x, y);
+            const len = Math.hypot(v.dx, v.dy);
+            if (len < 1e-5) continue;
+            const ux = (v.dx / len) * 0.22, uy = (v.dy / len) * 0.22;
+            const p1 = coord.toPx(x - ux * 0.5, y - uy * 0.5);
+            const p2 = coord.toPx(x + ux * 0.5, y + uy * 0.5);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // 2. RK4 正向與反向相軌線 + 動態粒子
+        for (const seed of state.ode.seeds) {
+          const fwd = integrateRK4(seed.x, seed.y, 0.04, 160);
+          const bwd = integrateRK4(seed.x, seed.y, -0.04, 80);
+
+          const drawTraj = (pts, col) => {
+            ctx.save();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            pts.forEach((p, i) => {
+              const sp = coord.toPx(p.x, p.y);
+              if (i === 0) ctx.moveTo(sp.x, sp.y);
+              else ctx.lineTo(sp.x, sp.y);
+            });
+            ctx.stroke();
+            ctx.restore();
+          };
+          drawTraj(bwd, 'rgba(31, 78, 120, 0.45)');
+          drawTraj(fwd, COLORS.prussian);
+
+          // 動態流動粒子
+          if (fwd.length > 2) {
+            const idx = Math.floor(state.ode.particleT * (fwd.length - 1));
+            const sp = coord.toPx(fwd[idx].x, fwd[idx].y);
+            ctx.fillStyle = COLORS.hermes;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 3.8, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // 3. 若為線性系統，於右上角繪製「跡-行列式 (τ-Δ) 分岔平面小圖」
+        const o = state.ode;
+        if (o.system === 'linear') {
+          const tau = o.a + o.d;
+          const delta = o.a * o.d - o.b * o.c;
+          const disc = tau * tau - 4 * delta;
+          let cls = '';
+          if (delta < 0) cls = '鞍點 (Saddle Point · 不穩定)';
+          else if (Math.abs(tau) < 1e-4 && delta > 0) cls = '中心點 (Center · 中性穩定)';
+          else if (disc < 0) cls = tau < 0 ? '穩定螺線 (Stable Spiral)' : '不穩定螺線 (Unstable Spiral)';
+          else cls = tau < 0 ? '穩定節點 (Stable Node)' : '不穩定節點 (Unstable Node)';
+
+          document.getElementById('odeInfoBox').innerHTML = `
+            <div>跡 τ = tr(A) = <strong>${tau.toFixed(3)}</strong></div>
+            <div>行列式 Δ = det(A) = <strong>${delta.toFixed(3)}</strong></div>
+            <div>判別式 τ² - 4Δ = ${disc.toFixed(3)}</div>
+            <div style="margin-top:4px;color:var(--hermes);font-weight:700;">分類：${cls}</div>
+          `;
+
+          // 繪製右上角 τ-Δ 小圖
+          const bx = coord.w - 195, by = 16, bw = 180, bh = 135;
+          ctx.save();
+          ctx.fillStyle = 'rgba(252, 251, 248, 0.94)';
+          ctx.strokeStyle = COLORS.hairline;
+          ctx.lineWidth = 1;
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeRect(bx, by, bw, bh);
+
+          const ox = bx + bw / 2, oy = by + bh * 0.65;
+          ctx.strokeStyle = COLORS.muted;
+          ctx.beginPath();
+          ctx.moveTo(bx + 10, oy); ctx.lineTo(bx + bw - 10, oy);
+          ctx.moveTo(ox, by + 10); ctx.lineTo(ox, by + bh - 10);
+          ctx.stroke();
+
+          // 拋物線 Δ = τ² / 4
+          ctx.strokeStyle = COLORS.prussian;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let tVal = -4; tVal <= 4; tVal += 0.2) {
+            const px = ox + tVal * 18;
+            const py = oy - (tVal * tVal / 4) * 18;
+            if (tVal === -4) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // 當前系統點 (τ, Δ)
+          const ptX = Math.max(bx + 8, Math.min(bx + bw - 8, ox + tau * 18));
+          const ptY = Math.max(by + 8, Math.min(by + bh - 8, oy - delta * 18));
+          ctx.fillStyle = COLORS.hermes;
+          ctx.beginPath(); ctx.arc(ptX, ptY, 4.5, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = COLORS.ink;
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillText('τ-Δ 分岔圖', bx + 8, by + 14);
+          ctx.restore();
+          document.getElementById('stageBottomRight').textContent = `τ=${tau.toFixed(2)}, Δ=${delta.toFixed(2)} · ${cls}`;
+        } else {
+          document.getElementById('odeInfoBox').innerHTML = `<div>非線性 / 物理自治系統：點擊畫布任意點新增 RK4 積分軌跡。</div><div>目前軌跡數：${state.ode.seeds.length}</div>`;
+          document.getElementById('stageBottomRight').textContent = `RK4 Phase Portrait · ${state.ode.seeds.length} 條軌跡`;
+        }
+
+        document.getElementById('stageTopLeft').textContent = `MODULE: ODE PHASE PORTRAIT · ${o.system.toUpperCase()}`;
+        document.getElementById('stageTopRight').textContent = '點擊畫布任意處新增 RK4 相軌線';
+      }
+
+      // =========================================================================
+      // 8. 統一渲染與動畫主迴圈
+      // =========================================================================
+      function renderAll(bg = COLORS.paper) {
+        if (state.module === 'analysis') renderAnalysis(bg);
+        else if (state.module === 'linalg') renderLinAlg(bg);
+        else if (state.module === 'algebra') renderAlgebraModule();
+        else if (state.module === 'settheory') renderSetTheoryModule();
+        else if (state.module === 'ode') renderODE(bg);
+      }
+
+      function animLoop() {
+        if (state.module === 'linalg' && state.linalg.animating) {
+          state.linalg.t += 0.016;
+          if (state.linalg.t >= 1) { state.linalg.t = 1; state.linalg.animating = false; }
+          document.getElementById('laT').value = state.linalg.t;
+          document.getElementById('laTVal').textContent = `${Math.round(state.linalg.t * 100)}%`;
+          renderLinAlg();
+        }
+        if (state.module === 'ode') {
+          state.ode.particleT = (state.ode.particleT + 0.005) % 1;
+          renderODE();
+        }
+        requestAnimationFrame(animLoop);
+      }
+
+      // =========================================================================
+      // 9. 畫布滑鼠互動 (拖曳基底向量 e1, e2 / 點擊新增 ODE 軌跡)
+      // =========================================================================
+      let draggingVec = null;
+
+      canvas.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left, py = e.clientY - rect.top;
+        if (state.module === 'linalg') {
+          const coord = makeCoord(80);
+          const pe1 = coord.toPx(state.linalg.a, state.linalg.c);
+          const pe2 = coord.toPx(state.linalg.b, state.linalg.d);
+          if (Math.hypot(px - pe1.x, py - pe1.y) < 18) draggingVec = 'e1';
+          else if (Math.hypot(px - pe2.x, py - pe2.y) < 18) draggingVec = 'e2';
+        } else if (state.module === 'ode') {
+          const coord = makeCoord(70);
+          const wPos = coord.toWorld(px, py);
+          state.ode.seeds.push({ x: wPos.x, y: wPos.y });
+          if (state.ode.seeds.length > 24) state.ode.seeds.shift();
+          renderODE();
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left, py = e.clientY - rect.top;
+        if (px >= 0 && py >= 0 && px <= rect.width && py <= rect.height) {
+          const sc = state.module === 'analysis' ? 78 : (state.module === 'linalg' ? 80 : 70);
+          const wp = makeCoord(sc).toWorld(px, py);
+          document.getElementById('stageBottomLeft').textContent = `游標座標：(${wp.x.toFixed(2)}, ${wp.y.toFixed(2)})`;
+        }
+        if (draggingVec && state.module === 'linalg') {
+          const wp = makeCoord(80).toWorld(px, py);
+          if (draggingVec === 'e1') {
+            state.linalg.a = +wp.x.toFixed(2);
+            state.linalg.c = +wp.y.toFixed(2);
+          } else {
+            state.linalg.b = +wp.x.toFixed(2);
+            state.linalg.d = +wp.y.toFixed(2);
+          }
+          syncLinAlgInputs();
+          renderLinAlg();
+        }
+      });
+
+      window.addEventListener('mouseup', () => { draggingVec = null; });
+
+      // =========================================================================
+      // 10. 模組切換、事件綁定與匯出工具
+      // =========================================================================
+      function switchModule(mod) {
+        state.module = mod;
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.mod === mod));
+        document.querySelectorAll('.mod-panel').forEach((sec) => sec.classList.toggle('hidden', sec.id !== `panel-${mod}`));
+
+        const isCanvasMod = mod === 'analysis' || mod === 'linalg' || mod === 'ode';
+        canvas.classList.toggle('hidden', !isCanvasMod);
+        algebraView.classList.toggle('hidden', mod !== 'algebra');
+        setView.classList.toggle('hidden', mod !== 'settheory');
+
+        const meta = {
+          analysis: ['實分析與極限', 'REAL ANALYSIS'],
+          linalg: ['線性代數與 SVD', 'LINEAR ALGEBRA'],
+          algebra: ['抽象代數與有限群', 'ABSTRACT ALGEBRA'],
+          settheory: ['集合論與無窮基數', 'SET THEORY'],
+          ode: ['微分方程與相平面', 'ODE PHASE PLANE'],
+        };
+        document.getElementById('asideTitle').textContent = meta[mod][0];
+        document.getElementById('asideBadge').textContent = meta[mod][1];
+
+        if (isCanvasMod) resizeCanvas();
+        renderAll();
+      }
+
+      function syncLinAlgInputs() {
+        document.getElementById('laA').value = state.linalg.a;
+        document.getElementById('laB').value = state.linalg.b;
+        document.getElementById('laC').value = state.linalg.c;
+        document.getElementById('laD').value = state.linalg.d;
+      }
+
+      function bindUI() {
+        document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchModule(b.dataset.mod)));
+
+        // 模組 1 事件
+        document.querySelectorAll('.ana-sub').forEach((b) => b.addEventListener('click', () => {
+          state.analysis.sub = b.dataset.sub;
+          document.querySelectorAll('.ana-sub').forEach((x) => x.classList.toggle('btn-ink', x === b));
+          document.getElementById('sub-epsdelta').classList.toggle('hidden', state.analysis.sub !== 'epsdelta');
+          document.getElementById('sub-taylor').classList.toggle('hidden', state.analysis.sub !== 'taylor');
+          renderAnalysis();
+        }));
+        document.getElementById('edFunc').addEventListener('change', (e) => { state.analysis.edFunc = e.target.value; renderAnalysis(); });
+        document.getElementById('edX0').addEventListener('input', (e) => { state.analysis.x0 = +e.target.value; document.getElementById('edX0Val').textContent = state.analysis.x0.toFixed(2); renderAnalysis(); });
+        document.getElementById('edEps').addEventListener('input', (e) => { state.analysis.eps = +e.target.value; document.getElementById('edEpsVal').textContent = state.analysis.eps.toFixed(2); renderAnalysis(); });
+        document.getElementById('edDelta').addEventListener('input', (e) => { state.analysis.delta = +e.target.value; document.getElementById('edDeltaVal').textContent = state.analysis.delta.toFixed(2); renderAnalysis(); });
+
+        document.getElementById('tayFunc').addEventListener('change', (e) => { state.analysis.tayFunc = e.target.value; renderAnalysis(); });
+        document.getElementById('tayA').addEventListener('input', (e) => { state.analysis.tayA = +e.target.value; document.getElementById('tayAVal').textContent = state.analysis.tayA.toFixed(2); renderAnalysis(); });
+        document.getElementById('tayN').addEventListener('input', (e) => { state.analysis.tayN = +e.target.value; document.getElementById('tayNVal').textContent = state.analysis.tayN; renderAnalysis(); });
+        document.getElementById('chkTayErr').addEventListener('change', (e) => { state.analysis.showErr = e.target.checked; renderAnalysis(); });
+
+        // 模組 2 事件
+        ['A', 'B', 'C', 'D'].forEach((k) => {
+          document.getElementById(`la${k}`).addEventListener('input', (e) => {
+            state.linalg[k.toLowerCase()] = parseFloat(e.target.value) || 0;
+            renderLinAlg();
+          });
+        });
+        const laPresets = {
+          rot: { a: 0.71, b: -0.71, c: 0.71, d: 0.71 },
+          shear: { a: 1, b: 0.9, c: 0, d: 1 },
+          proj: { a: 0.5, b: 0.5, c: 0.5, d: 0.5 },
+          refl: { a: 1, b: 0, c: 0, d: -1 },
+          scale: { a: 1.6, b: 0, c: 0, d: 0.7 },
+          rank1: { a: 1.2, b: 0.6, c: 0.8, d: 0.4 },
+        };
+        document.querySelectorAll('.la-preset').forEach((b) => b.addEventListener('click', () => {
+          Object.assign(state.linalg, laPresets[b.dataset.p]);
+          syncLinAlgInputs();
+          renderLinAlg();
+        }));
+        document.getElementById('laT').addEventListener('input', (e) => {
+          state.linalg.t = +e.target.value;
+          document.getElementById('laTVal').textContent = `${Math.round(state.linalg.t * 100)}%`;
+          renderLinAlg();
+        });
+        document.getElementById('btnLaPlay').addEventListener('click', () => { state.linalg.t = 0; state.linalg.animating = true; });
+        document.getElementById('chkLaSvd').addEventListener('change', (e) => { state.linalg.showSvd = e.target.checked; renderLinAlg(); });
+
+        // 模組 3 事件
+        document.getElementById('grpSelect').addEventListener('change', (e) => {
+          state.algebra.group = e.target.value;
+          state.algebra.hoverA = 0; state.algebra.hoverB = 0;
+          renderAlgebraModule();
+        });
+
+        // 模組 4 事件
+        document.querySelectorAll('.set-sub').forEach((b) => b.addEventListener('click', () => {
+          state.settheory.sub = b.dataset.sub;
+          document.querySelectorAll('.set-sub').forEach((x) => x.classList.toggle('btn-ink', x === b));
+          document.getElementById('sub-mapping').classList.toggle('hidden', state.settheory.sub !== 'mapping');
+          document.getElementById('sub-cantor').classList.toggle('hidden', state.settheory.sub !== 'cantor');
+          renderSetTheoryModule();
+        }));
+        document.querySelectorAll('.map-preset').forEach((b) => b.addEventListener('click', () => {
+          const p = b.dataset.p;
+          if (p === 'inj') { state.settheory.domain = ['a₁', 'a₂', 'a₃']; state.settheory.codomain = ['b₁', 'b₂', 'b₃', 'b₄']; state.settheory.edges = [[0,0],[1,2],[2,3]]; }
+          else if (p === 'surj') { state.settheory.domain = ['a₁', 'a₂', 'a₃', 'a₄']; state.settheory.codomain = ['b₁', 'b₂', 'b₃']; state.settheory.edges = [[0,0],[1,1],[2,2],[3,2]]; }
+          else if (p === 'bij') { state.settheory.domain = ['a₁', 'a₂', 'a₃']; state.settheory.codomain = ['b₁', 'b₂', 'b₃']; state.settheory.edges = [[0,1],[1,2],[2,0]]; }
+          else { state.settheory.domain = ['a₁', 'a₂', 'a₃']; state.settheory.codomain = ['b₁', 'b₂', 'b₃']; state.settheory.edges = [[0,0],[0,1],[1,2]]; }
+          renderSetTheoryModule();
+        }));
+        document.getElementById('btnRandomCantor').addEventListener('click', () => {
+          state.settheory.cantorRows = Array.from({ length: 8 }, () => Array.from({ length: 8 }, () => Math.random() < 0.5 ? 0 : 1));
+          renderSetTheoryModule();
+        });
+        document.getElementById('btnZigPlay').addEventListener('click', () => {
+          const st = state.settheory;
+          if (st.zigPlaying) { clearInterval(st.zigTimer); st.zigPlaying = false; return; }
+          if (st.zigStep >= 25) st.zigStep = 0;
+          st.zigPlaying = true;
+          st.zigTimer = setInterval(() => {
+            st.zigStep++;
+            if (st.zigStep >= 25) { clearInterval(st.zigTimer); st.zigPlaying = false; }
+            renderSetTheoryModule();
+          }, 320);
+        });
+        document.getElementById('btnZigReset').addEventListener('click', () => {
+          clearInterval(state.settheory.zigTimer);
+          state.settheory.zigPlaying = false;
+          state.settheory.zigStep = 0;
+          renderSetTheoryModule();
+        });
+
+        // 模組 5 事件
+        document.getElementById('odeSystem').addEventListener('change', (e) => {
+          state.ode.system = e.target.value;
+          document.getElementById('odeLinearCard').classList.toggle('hidden', state.ode.system !== 'linear');
+          renderODE();
+        });
+        ['A', 'B', 'C', 'D'].forEach((k) => {
+          document.getElementById(`ode${k}`).addEventListener('input', (e) => {
+            state.ode[k.toLowerCase()] = parseFloat(e.target.value) || 0;
+            renderODE();
+          });
+        });
+        const odePresets = {
+          spiral: { a: -0.4, b: 1.2, c: -1.2, d: -0.4 },
+          saddle: { a: 1.0, b: 0.2, c: 0.2, d: -1.0 },
+          node: { a: -1.2, b: 0.2, c: 0, d: -0.5 },
+          unode: { a: 1.0, b: 0.3, c: 0, d: 0.6 },
+          center: { a: 0, b: 1.2, c: -1.2, d: 0 },
+          uspiral: { a: 0.3, b: 1.2, c: -1.2, d: 0.3 },
+        };
+        document.querySelectorAll('.ode-preset').forEach((b) => b.addEventListener('click', () => {
+          Object.assign(state.ode, odePresets[b.dataset.p]);
+          document.getElementById('odeA').value = state.ode.a;
+          document.getElementById('odeB').value = state.ode.b;
+          document.getElementById('odeC').value = state.ode.c;
+          document.getElementById('odeD').value = state.ode.d;
+          renderODE();
+        }));
+        document.getElementById('btnOdeClear').addEventListener('click', () => { state.ode.seeds = []; renderODE(); });
+        document.getElementById('btnOdeSeed').addEventListener('click', () => {
+          state.ode.seeds = [{ x: 2.2, y: 0.5 }, { x: -2.2, y: -0.5 }, { x: 0.6, y: 2.2 }, { x: -0.6, y: -2.2 }, { x: 1.8, y: -1.6 }, { x: -1.8, y: 1.6 }];
+          renderODE();
+        });
+
+        // 匯出 SVG
+        document.getElementById('btnExportSvg').addEventListener('click', () => {
+          const activeSvg = (state.module === 'settheory' && document.getElementById('mapSvg')) || (state.module === 'algebra' && document.getElementById('polySvg'));
+          let svgContent = '';
+          if (activeSvg) {
+            svgContent = new XMLSerializer().serializeToString(activeSvg);
+          } else {
+            const dataUrl = canvas.toDataURL('image/png');
+            svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><image href="${dataUrl}" width="100%" height="100%"/></svg>`;
+          }
+          const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = `foundations-math-${state.module}-${Date.now()}.svg`; a.click();
+          URL.revokeObjectURL(url);
+          showToast('已匯出 SVG 檔案');
+        });
+
+        // 匯出 PNG 彈窗
+        const pngModal = document.getElementById('pngModal');
+        document.getElementById('btnExportPng').addEventListener('click', () => pngModal.classList.remove('hidden'));
+        document.getElementById('btnClosePng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnCancelPng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnConfirmPng').addEventListener('click', () => {
+          const bg = document.querySelector('input[name="pngBg"]:checked').value;
+          renderAll(bg === 'paper' ? COLORS.paper : 'transparent');
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `foundations-math-${state.module}-${Date.now()}.png`;
+          a.click();
+          renderAll();
+          pngModal.classList.add('hidden');
+          showToast('已匯出高解析 PNG');
+        });
+
+        // JSON 分享彈窗
+        const jsonModal = document.getElementById('jsonModal');
+        const jsonTa = document.getElementById('jsonTextarea');
+        const jsonErr = document.getElementById('jsonErr');
+        document.getElementById('btnJson').addEventListener('click', () => {
+          jsonTa.value = JSON.stringify({ module: state.module, data: state[state.module] }, null, 2);
+          jsonErr.classList.add('hidden');
+          jsonModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.add('hidden'));
+        document.getElementById('btnCopyJson').addEventListener('click', () => {
+          jsonTa.select(); document.execCommand('copy');
+          showToast('已複製 JSON 狀態至剪貼簿');
+        });
+        document.getElementById('btnApplyJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(jsonTa.value);
+            if (!parsed.module || !state[parsed.module] || !parsed.data) throw new Error('JSON 結構不符');
+            state[parsed.module] = { ...state[parsed.module], ...parsed.data };
+            jsonModal.classList.add('hidden');
+            switchModule(parsed.module);
+            showToast('已成功還原狀態');
+          } catch (err) {
+            jsonErr.textContent = `解析失敗：${err.message}`;
+            jsonErr.classList.remove('hidden');
+          }
+        });
+
+        window.addEventListener('resize', () => { resizeCanvas(); renderAll(); });
+      }
+
+      // 初始化
+      window.addEventListener('load', () => {
+        bindUI();
+        resizeCanvas();
+        switchModule('analysis');
+        requestAnimationFrame(animLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

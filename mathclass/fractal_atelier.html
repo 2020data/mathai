@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>碎形實驗室 · Fractal Atelier</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC, Noto Sans TC, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F6F4EF',
+            paperAlt: '#EFECE5',
+            ink: '#1C1B18',
+            inkMuted: '#646056',
+            hairline: '#D6D1C7',
+            hermes: '#F37021',
+            hermesDark: '#D95D14',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 典藏紙張與極簡捲軸樣式 */
+    body {
+      background-color: #F6F4EF;
+      color: #1C1B18;
+      font-family: "Noto Sans TC", system-ui, sans-serif;
+    }
+
+    /* 自訂細緻捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFECE5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C7C1B5;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9E978A;
+    }
+
+    /* 典藏範圍滑桿 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #D6D1C7;
+      height: 3px;
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #F37021;
+      border: 2px solid #F6F4EF;
+      box-shadow: 0 1px 3px rgba(28, 27, 24, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* 畫布格線背景（微弱） */
+    .canvas-bg-grid {
+      background-color: #F6F4EF;
+      background-image:
+        linear-gradient(to right, rgba(214, 209, 199, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(214, 209, 199, 0.35) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-paper text-ink selection:bg-hermes/20 selection:text-ink">
+
+  <!-- 頂部導覽與引擎切換列 -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b border-hairline">
+    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌識別 -->
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-ink text-paper flex items-center justify-center font-serif font-bold text-lg tracking-tight select-none">
+          碎
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-base sm:text-lg leading-tight tracking-wide text-ink">
+            碎形實驗室 <span class="text-hermes font-normal">·</span> <span class="font-normal text-sm sm:text-base text-inkMuted">Fractal Atelier</span>
+          </h1>
+          <p class="text-[11px] font-mono text-inkMuted hidden sm:block">ARCHIVAL FRACTAL GENERATION ENGINE // VOL. IV</p>
+        </div>
+      </div>
+
+      <!-- 四大引擎頁籤 -->
+      <nav id="engineTabs" class="flex items-center bg-paperAlt p-1 rounded-md border border-hairline overflow-x-auto max-w-full" role="tablist">
+        <button data-engine="lsystem" class="engine-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-ink text-paper shadow-sm">
+          1. L-System
+        </button>
+        <button data-engine="complex" class="engine-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-inkMuted hover:text-ink">
+          2. 複數平面逃逸
+        </button>
+        <button data-engine="ifs" class="engine-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-inkMuted hover:text-ink">
+          3. IFS 仿射變換
+        </button>
+        <button data-engine="generator" class="engine-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-inkMuted hover:text-ink">
+          4. 幾何生成元
+        </button>
+      </nav>
+
+      <!-- 全域工具列 -->
+      <div class="flex items-center gap-2">
+        <button id="btnRandom" title="隨機探索一組具數學結構的初始條件" class="px-3 py-1.5 rounded border border-hairline bg-white hover:border-hermes hover:text-hermes text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+          <span>✦</span><span>隨機探索</span>
+        </button>
+        <button id="btnJson" title="複製或匯入 JSON 參數設定" class="px-3 py-1.5 rounded border border-hairline bg-white hover:border-ink text-xs sm:text-sm font-medium transition-colors">
+          分享 JSON
+        </button>
+        <button id="btnExport" title="匯出高解析度 PNG 圖片" class="px-3 py-1.5 rounded bg-hermes hover:bg-hermesDark text-white text-xs sm:text-sm font-medium transition-colors shadow-sm">
+          匯出 PNG
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要雙欄工作區 -->
+  <main class="flex-1 flex flex-col lg:flex-row max-w-[1920px] w-full mx-auto overflow-hidden">
+
+    <!-- 左欄：初始條件與參數控制面板 -->
+    <aside class="w-full lg:w-[400px] xl:w-[430px] border-b lg:border-b-0 lg:border-r border-hairline bg-paper flex flex-col lg:h-[calc(100vh-61px)]">
+      <div class="px-5 py-3 border-b border-hairline bg-paperAlt/60 flex items-center justify-between">
+        <h2 id="panelTitle" class="font-serif font-semibold text-sm tracking-wide text-ink">
+          L-System 林登邁爾系統
+        </h2>
+        <span id="panelBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-paper border border-hairline text-inkMuted">
+          REWRITING
+        </span>
+      </div>
+
+      <!-- 可捲動參數區 -->
+      <div id="controlContainer" class="flex-1 overflow-y-auto p-5 space-y-5">
+
+        <!-- ==================== 1. L-SYSTEM 面板 ==================== -->
+        <section id="panel-lsystem" class="engine-panel space-y-4">
+          <!-- 預設範本 -->
+          <div>
+            <label class="block text-xs font-medium text-inkMuted mb-1.5">典藏經典預設</label>
+            <div class="grid grid-cols-2 gap-1.5" id="lsysPresets"></div>
+          </div>
+
+          <hr class="border-hairline" />
+
+          <!-- 公理與規則 -->
+          <div>
+            <label for="lsysAxiom" class="block text-xs font-medium text-inkMuted mb-1">初始公理 (Axiom)</label>
+            <input id="lsysAxiom" type="text" value="F--F--F" class="w-full px-3 py-1.5 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="lsysRules" class="text-xs font-medium text-inkMuted">生成規則 (每行一組，如 F=F+F--F+F)</label>
+              <span class="text-[10px] font-mono text-inkMuted">支援 F,G,X,Y,+,-,[,]</span>
+            </div>
+            <textarea id="lsysRules" rows="3" class="w-full px-3 py-2 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes leading-relaxed">F=F+F--F+F</textarea>
+          </div>
+
+          <!-- 角度與迭代 -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="lsysAngle" class="block text-xs font-medium text-inkMuted mb-1">旋轉角度 (°)</label>
+              <input id="lsysAngle" type="number" step="0.5" value="60" class="w-full px-2.5 py-1.5 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes" />
+            </div>
+            <div>
+              <label for="lsysHeading" class="block text-xs font-medium text-inkMuted mb-1">初始方向角 (°)</label>
+              <input id="lsysHeading" type="number" step="1" value="0" class="w-full px-2.5 py-1.5 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-inkMuted font-medium">迭代次數 (Iterations)</span>
+              <span id="lsysIterVal" class="font-mono font-semibold text-hermes">4</span>
+            </div>
+            <input id="lsysIter" type="range" min="0" max="12" value="4" class="w-full" />
+          </div>
+
+          <!-- 視覺樣式 -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="lsysColorMode" class="block text-xs font-medium text-inkMuted mb-1">線段著色模式</label>
+              <select id="lsysColorMode" class="w-full px-2.5 py-1.5 text-xs bg-white border border-hairline rounded focus:outline-none focus:border-hermes">
+                <option value="ink">典藏炭墨單色</option>
+                <option value="hermes">愛馬仕橘漸層</option>
+                <option value="depth">分支深度光譜</option>
+                <option value="porcelain">青花瓷漸層</option>
+              </select>
+            </div>
+            <div>
+              <label for="lsysLineWidth" class="block text-xs font-medium text-inkMuted mb-1">線段寬度 (px)</label>
+              <input id="lsysLineWidth" type="number" step="0.2" min="0.2" max="5" value="1.2" class="w-full px-2.5 py-1.5 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes" />
+            </div>
+          </div>
+
+          <div id="lsysWarning" class="hidden p-2.5 rounded bg-hermes/10 border border-hermes/40 text-xs text-ink"></div>
+        </section>
+
+        <!-- ==================== 2. 複數平面逃逸面板 ==================== -->
+        <section id="panel-complex" class="engine-panel hidden space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-inkMuted mb-1.5">典藏經典預設</label>
+            <div class="grid grid-cols-2 gap-1.5" id="complexPresets"></div>
+          </div>
+
+          <hr class="border-hairline" />
+
+          <!-- 公式輸入 -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="complexFormula" class="text-xs font-medium text-inkMuted">迭代公式 zₙ₊₁ = f(zₙ, c)</label>
+              <span class="text-[10px] font-mono text-inkMuted">sin,cos,exp,abs,conj,re,im</span>
+            </div>
+            <input id="complexFormula" type="text" value="z^2 + c" class="w-full px-3 py-1.5 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes" />
+            <div id="complexError" class="hidden mt-1.5 text-xs font-mono text-red-700 bg-red-50 border border-red-200 rounded px-2 py-1"></div>
+          </div>
+
+          <!-- 平面模式切換 -->
+          <div>
+            <label class="block text-xs font-medium text-inkMuted mb-1.5">複數平面模式</label>
+            <div class="grid grid-cols-2 gap-1.5 bg-paperAlt p-1 rounded border border-hairline">
+              <button id="modeMandelbrot" class="py-1.5 text-xs font-medium rounded bg-ink text-paper transition-colors">
+                參數平面 (Mandelbrot)
+              </button>
+              <button id="modeJulia" class="py-1.5 text-xs font-medium rounded text-inkMuted hover:text-ink transition-colors">
+                動力平面 (Julia)
+              </button>
+            </div>
+          </div>
+
+          <!-- 初始值 z0 或常數 c -->
+          <div id="complexParamBox" class="p-3 rounded bg-paperAlt/60 border border-hairline space-y-2">
+            <div id="complexParamLabel" class="text-xs font-medium text-ink">初始值 z₀ = x₀ + y₀i</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-mono text-inkMuted mb-0.5">實部 (Re)</label>
+                <input id="complexParamRe" type="number" step="0.01" value="0" class="w-full px-2.5 py-1 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono text-inkMuted mb-0.5">虛部 (Im)</label>
+                <input id="complexParamIm" type="number" step="0.01" value="0" class="w-full px-2.5 py-1 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 迭代與逃逸半徑 -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-inkMuted font-medium">最大迭代次數</span>
+              <span id="complexIterVal" class="font-mono font-semibold text-hermes">120</span>
+            </div>
+            <input id="complexIter" type="range" min="20" max="500" step="10" value="120" class="w-full" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 items-end">
+            <div>
+              <label for="complexBailout" class="block text-xs font-medium text-inkMuted mb-1">逃逸半徑 (Bailout)</label>
+              <input id="complexBailout" type="number" step="0.5" min="1.5" max="100" value="4" class="w-full px-2.5 py-1.5 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes" />
+            </div>
+            <label class="flex items-center gap-2 pb-1.5 cursor-pointer select-none">
+              <input id="complexSmooth" type="checkbox" checked class="accent-hermes w-4 h-4 rounded" />
+              <span class="text-xs font-medium text-ink">平滑著色演算法</span>
+            </label>
+          </div>
+
+          <!-- 配色盤 -->
+          <div>
+            <label for="complexPalette" class="block text-xs font-medium text-inkMuted mb-1">典藏配色盤</label>
+            <select id="complexPalette" class="w-full px-2.5 py-1.5 text-xs bg-white border border-hairline rounded focus:outline-none focus:border-hermes">
+              <option value="ink">墨韻炭黑 (Charcoal Ink)</option>
+              <option value="hermes" selected>愛馬仕橘銅 (Hermès Copper)</option>
+              <option value="porcelain">青花瓷藍 (Cobalt Porcelain)</option>
+              <option value="bronze">古銅金箔 (Antique Bronze)</option>
+              <option value="ivory">象牙灰階 (Ivory Archival)</option>
+            </select>
+          </div>
+
+          <p class="text-[11px] text-inkMuted leading-relaxed">
+            提示：在畫布上<strong class="text-ink">點擊</strong>放大、<strong class="text-ink">Shift+點擊</strong>縮小、<strong class="text-ink">拖曳</strong>平移、或使用滾輪縮放。
+          </p>
+        </section>
+
+        <!-- ==================== 3. IFS 仿射變換面板 ==================== -->
+        <section id="panel-ifs" class="engine-panel hidden space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-inkMuted mb-1.5">典藏經典預設</label>
+            <div class="grid grid-cols-2 gap-1.5" id="ifsPresets"></div>
+          </div>
+
+          <hr class="border-hairline" />
+
+          <!-- 點數與著色 -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-inkMuted font-medium">混沌遊戲繪製點數</span>
+              <span id="ifsPointsVal" class="font-mono font-semibold text-hermes">100,000</span>
+            </div>
+            <input id="ifsPoints" type="range" min="10000" max="300000" step="10000" value="100000" class="w-full" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="ifsColorMode" class="block text-xs font-medium text-inkMuted mb-1">著色方式</label>
+              <select id="ifsColorMode" class="w-full px-2.5 py-1.5 text-xs bg-white border border-hairline rounded focus:outline-none focus:border-hermes">
+                <option value="index">依變換索引著色</option>
+                <option value="ink">單色炭墨點</option>
+                <option value="hermes">愛馬仕橘墨</option>
+              </select>
+            </div>
+            <div>
+              <label for="ifsPointSize" class="block text-xs font-medium text-inkMuted mb-1">點大小 (px)</label>
+              <input id="ifsPointSize" type="number" step="0.2" min="0.4" max="3" value="1.0" class="w-full px-2.5 py-1.5 text-sm font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes" />
+            </div>
+          </div>
+
+          <!-- 仿射變換矩陣表 -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-medium text-inkMuted">仿射變換列 (x'=ax+by+e, y'=cx+dy+f)</span>
+              <button id="btnAddIfsRow" class="text-xs font-medium text-hermes hover:text-hermesDark">+ 新增變換</button>
+            </div>
+            <div class="overflow-x-auto border border-hairline rounded bg-white">
+              <table class="w-full text-[11px] font-mono">
+                <thead class="bg-paperAlt border-b border-hairline text-inkMuted">
+                  <tr>
+                    <th class="py-1 px-1">a</th>
+                    <th class="py-1 px-1">b</th>
+                    <th class="py-1 px-1">c</th>
+                    <th class="py-1 px-1">d</th>
+                    <th class="py-1 px-1">e</th>
+                    <th class="py-1 px-1">f</th>
+                    <th class="py-1 px-1">p</th>
+                    <th class="py-1 px-1"></th>
+                  </tr>
+                </thead>
+                <tbody id="ifsTableBody" class="divide-y divide-hairline"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. 幾何生成元面板 ==================== -->
+        <section id="panel-generator" class="engine-panel hidden space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-inkMuted mb-1.5">快速範例</label>
+            <div class="grid grid-cols-2 gap-1.5" id="genPresets"></div>
+          </div>
+
+          <hr class="border-hairline" />
+
+          <!-- 互動式生成元編輯小畫布 -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-medium text-inkMuted">生成元編輯器 (Generator)</label>
+              <button id="btnClearGen" class="text-[11px] text-inkMuted hover:text-hermes">重設直線</button>
+            </div>
+            <div class="relative rounded border border-hairline bg-white overflow-hidden">
+              <canvas id="genEditorCanvas" class="w-full h-[180px] block cursor-crosshair"></canvas>
+            </div>
+            <p class="text-[11px] text-inkMuted mt-1">
+              點擊空白處新增節點；拖曳節點調整形狀；雙擊節點刪除。起點 (0,0) 與終點 (1,0) 固定。
+            </p>
+          </div>
+
+          <!-- 起始元形狀與迭代次數 -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="genInitiator" class="block text-xs font-medium text-inkMuted mb-1">起始元 (Initiator)</label>
+              <select id="genInitiator" class="w-full px-2.5 py-1.5 text-xs bg-white border border-hairline rounded focus:outline-none focus:border-hermes">
+                <option value="line">單線段</option>
+                <option value="triangle" selected>正三角形</option>
+                <option value="square">正方形</option>
+                <option value="pentagon">正五邊形</option>
+                <option value="hexagon">正六邊形</option>
+              </select>
+            </div>
+            <div>
+              <label for="genColorMode" class="block text-xs font-medium text-inkMuted mb-1">線條風格</label>
+              <select id="genColorMode" class="w-full px-2.5 py-1.5 text-xs bg-white border border-hairline rounded focus:outline-none focus:border-hermes">
+                <option value="ink">典藏炭墨</option>
+                <option value="hermes">愛馬仕橘漸層</option>
+                <option value="porcelain">青花瓷漸層</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-inkMuted font-medium">替換迭代次數</span>
+              <span id="genIterVal" class="font-mono font-semibold text-hermes">3</span>
+            </div>
+            <input id="genIter" type="range" min="0" max="6" value="3" class="w-full" />
+          </div>
+
+          <!-- 相似維度估算卡片 -->
+          <div class="p-3 rounded bg-paperAlt/80 border border-hairline flex items-center justify-between">
+            <div>
+              <div class="text-xs text-inkMuted">估算相似維度 (Similarity Dimension)</div>
+              <div class="text-[11px] font-mono text-inkMuted mt-0.5">Σ rᵢᴰ = 1 (Moran Equation)</div>
+            </div>
+            <div id="genDimensionVal" class="text-xl font-mono font-semibold text-hermes">1.2619</div>
+          </div>
+
+          <div id="genWarning" class="hidden p-2.5 rounded bg-hermes/10 border border-hermes/40 text-xs text-ink"></div>
+        </section>
+
+        <!-- 手動重繪按鈕 -->
+        <div class="pt-2">
+          <button id="btnRender" class="w-full py-2.5 rounded bg-ink hover:bg-ink/90 text-paper text-sm font-medium tracking-wide transition-colors shadow-sm">
+            重新計算並繪製
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右欄：大面積互動式畫布與狀態列 -->
+    <section class="flex-1 flex flex-col min-h-[520px] lg:h-[calc(100vh-61px)] bg-paper relative">
+      <!-- 頂部極簡數據列 -->
+      <div class="px-4 py-2 border-b border-hairline bg-paper/90 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-inkMuted">
+        <div class="flex items-center gap-3">
+          <span id="topStatusEngine" class="text-ink font-semibold">L-SYSTEM</span>
+          <span class="text-hairline">|</span>
+          <span id="topStatusSummary">Axiom: F--F--F</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnZoomIn" title="放大" class="px-2 py-0.5 rounded border border-hairline bg-white hover:border-ink text-ink">+</button>
+          <button id="btnZoomOut" title="縮小" class="px-2 py-0.5 rounded border border-hairline bg-white hover:border-ink text-ink">−</button>
+          <button id="btnResetView" title="重設視角" class="px-2.5 py-0.5 rounded border border-hairline bg-white hover:border-hermes hover:text-hermes text-ink">重設視角</button>
+        </div>
+      </div>
+
+      <!-- 主畫布容器 -->
+      <div id="canvasWrapper" class="flex-1 relative overflow-hidden canvas-bg-grid select-none">
+        <canvas id="mainCanvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- 計算中指示器 -->
+        <div id="loadingBadge" class="hidden absolute top-4 right-4 px-3 py-1.5 rounded bg-ink/90 text-paper text-xs font-mono shadow flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-hermes animate-pulse"></span>
+          <span>計算中...</span>
+        </div>
+      </div>
+
+      <!-- 底部極簡數據狀態列 -->
+      <div class="px-4 py-2 border-t border-hairline bg-paperAlt/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-inkMuted">
+        <div class="flex flex-wrap items-center gap-4">
+          <span>游標座標: <strong id="statCoords" class="text-ink">0.0000, 0.0000</strong></span>
+          <span>縮放倍率: <strong id="statZoom" class="text-ink">1.00×</strong></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <span>元素 / 迭代: <strong id="statIter" class="text-ink">—</strong></span>
+          <span>計算耗時: <strong id="statTime" class="text-hermes">0.0 ms</strong></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- JSON 分享 / 匯入彈窗 -->
+  <div id="jsonModal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-paper border border-hairline rounded-lg shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-hairline bg-paperAlt flex items-center justify-between">
+        <h3 class="font-serif font-semibold text-base text-ink">分享或還原碎形參數 (JSON)</h3>
+        <button id="btnCloseJson" class="text-inkMuted hover:text-ink text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-inkMuted">複製下方 JSON 即可分享當前碎形設定；或貼上他人分享的 JSON 並點擊「套用參數」。</p>
+        <textarea id="jsonTextarea" rows="10" class="w-full p-3 text-xs font-mono bg-white border border-hairline rounded focus:outline-none focus:border-hermes"></textarea>
+        <div id="jsonError" class="hidden text-xs text-red-700 font-mono"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btnCopyJson" class="px-3.5 py-1.5 rounded border border-hairline bg-white hover:border-ink text-xs font-medium">複製 JSON</button>
+          <button id="btnApplyJson" class="px-3.5 py-1.5 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium">套用參數</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 匯出 PNG 選項彈窗 -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-paper border border-hairline rounded-lg shadow-xl max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-hairline bg-paperAlt flex items-center justify-between">
+        <h3 class="font-serif font-semibold text-base text-ink">匯出高解析 PNG</h3>
+        <button id="btnCloseExport" class="text-inkMuted hover:text-ink text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-inkMuted">底色選擇</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded border border-hairline bg-white cursor-pointer">
+              <input type="radio" name="exportBg" value="paper" checked class="accent-hermes" />
+              <span class="text-xs">典藏米白紙底</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded border border-hairline bg-white cursor-pointer">
+              <input type="radio" name="exportBg" value="transparent" class="accent-hermes" />
+              <span class="text-xs">透明背景</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="btnCancelExport" class="px-3.5 py-1.5 rounded border border-hairline bg-white text-xs font-medium">取消</button>
+          <button id="btnConfirmExport" class="px-4 py-1.5 rounded bg-hermes hover:bg-hermesDark text-white text-xs font-medium">立即下載</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司 (Toast) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded bg-ink text-paper text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    /**
+     * 碎形實驗室 · Fractal Atelier
+     * 核心架構：單頁四大引擎狀態機 + 響應式高 DPI 畫布 + 自訂複數表達式編譯器
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 全域狀態與 DOM 參照
+      // =========================================================================
+      const state = {
+        engine: 'lsystem', // 'lsystem' | 'complex' | 'ifs' | 'generator'
+        view: {
+          // 向量引擎通用視角 (lsystem, ifs, generator)
+          panX: 0,
+          panY: 0,
+          zoom: 1,
+          // 複數平面專用視角
+          cx: -0.5,
+          cy: 0.0,
+          scale: 3.0, // 畫布短邊對應的複數寬度
+        },
+        lsystem: {
+          axiom: 'F--F--F',
+          rules: 'F=F+F--F+F',
+          angle: 60,
+          heading: 0,
+          iterations: 4,
+          colorMode: 'ink',
+          lineWidth: 1.2,
+        },
+        complex: {
+          formula: 'z^2 + c',
+          mode: 'mandelbrot', // 'mandelbrot' | 'julia'
+          paramRe: 0,
+          paramIm: 0,
+          maxIter: 120,
+          bailout: 4,
+          smooth: true,
+          palette: 'hermes',
+        },
+        ifs: {
+          points: 100000,
+          colorMode: 'index',
+          pointSize: 1.0,
+          transforms: [
+            { a: 0.00, b: 0.00, c: 0.00, d: 0.16, e: 0.00, f: 0.00, p: 0.01 },
+            { a: 0.85, b: 0.04, c: -0.04, d: 0.85, e: 0.00, f: 1.60, p: 0.85 },
+            { a: 0.20, b: -0.26, c: 0.23, d: 0.22, e: 0.00, f: 1.60, p: 0.07 },
+            { a: -0.15, b: 0.28, c: 0.26, d: 0.24, e: 0.00, f: 0.44, p: 0.07 },
+          ],
+        },
+        generator: {
+          initiator: 'triangle',
+          iterations: 3,
+          colorMode: 'ink',
+          // 生成元頂點陣列，首尾固定 (0,0) 與 (1,0)
+          points: [
+            { x: 0, y: 0 },
+            { x: 1 / 3, y: 0 },
+            { x: 0.5, y: Math.sqrt(3) / 6 },
+            { x: 2 / 3, y: 0 },
+            { x: 1, y: 0 },
+          ],
+        },
+      };
+
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const canvasWrapper = document.getElementById('canvasWrapper');
+      const genEditorCanvas = document.getElementById('genEditorCanvas');
+      const genEditorCtx = genEditorCanvas.getContext('2d');
+
+      // 狀態列元素
+      const statCoords = document.getElementById('statCoords');
+      const statZoom = document.getElementById('statZoom');
+      const statIter = document.getElementById('statIter');
+      const statTime = document.getElementById('statTime');
+      const topStatusEngine = document.getElementById('topStatusEngine');
+      const topStatusSummary = document.getElementById('topStatusSummary');
+      const loadingBadge = document.getElementById('loadingBadge');
+
+      // 提示吐司
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      // =========================================================================
+      // 2. 典藏預設資料集
+      // =========================================================================
+      const LSYSTEM_PRESETS = [
+        { name: '科赫雪花', axiom: 'F--F--F', rules: 'F=F+F--F+F', angle: 60, heading: 0, iterations: 4, colorMode: 'ink' },
+        { name: '龍形曲線', axiom: 'FX', rules: 'X=X+YF+\nY=-FX-Y', angle: 90, heading: 0, iterations: 11, colorMode: 'hermes' },
+        { name: '謝爾賓斯基', axiom: 'F-G-G', rules: 'F=F-G+F+G-F\nG=GG', angle: 120, heading: 0, iterations: 6, colorMode: 'ink' },
+        { name: '分形植物', axiom: 'X', rules: 'X=F+[[X]-X]-F[-FX]+X\nF=FF', angle: 25, heading: -70, iterations: 5, colorMode: 'depth' },
+        { name: '希爾伯特曲線', axiom: 'X', rules: 'X=-YF+XFX+FY-\nY=+XF-YFY-FX+', angle: 90, heading: 0, iterations: 5, colorMode: 'porcelain' },
+        { name: '高斯帕曲線', axiom: 'F', rules: 'F=F-G--G+F++FF+G-\nG=+F-GG--G-F++F+G', angle: 60, heading: 0, iterations: 4, colorMode: 'hermes' },
+      ];
+
+      const COMPLEX_PRESETS = [
+        { name: 'Mandelbrot', formula: 'z^2 + c', mode: 'mandelbrot', paramRe: 0, paramIm: 0, cx: -0.5, cy: 0, scale: 3.0, palette: 'hermes' },
+        { name: '燃燒船', formula: '(abs(re(z)) + i*abs(im(z)))^2 + c', mode: 'mandelbrot', paramRe: 0, paramIm: 0, cx: -0.4, cy: -0.5, scale: 3.2, palette: 'bronze' },
+        { name: '三角帽', formula: 'conj(z)^2 + c', mode: 'mandelbrot', paramRe: 0, paramIm: 0, cx: -0.2, cy: 0, scale: 3.2, palette: 'porcelain' },
+        { name: 'Multibrot z³', formula: 'z^3 + c', mode: 'mandelbrot', paramRe: 0, paramIm: 0, cx: 0, cy: 0, scale: 3.0, palette: 'ink' },
+        { name: 'Julia 海馬谷', formula: 'z^2 + c', mode: 'julia', paramRe: -0.745, paramIm: 0.186, cx: 0, cy: 0, scale: 3.2, palette: 'hermes' },
+        { name: '正弦碎形', formula: 'sin(z) + c', mode: 'mandelbrot', paramRe: 0, paramIm: 0, cx: 0, cy: 0, scale: 5.5, palette: 'ivory' },
+      ];
+
+      const IFS_PRESETS = [
+        {
+          name: '巴恩斯利蕨',
+          colorMode: 'index',
+          transforms: [
+            { a: 0.00, b: 0.00, c: 0.00, d: 0.16, e: 0.00, f: 0.00, p: 0.01 },
+            { a: 0.85, b: 0.04, c: -0.04, d: 0.85, e: 0.00, f: 1.60, p: 0.85 },
+            { a: 0.20, b: -0.26, c: 0.23, d: 0.22, e: 0.00, f: 1.60, p: 0.07 },
+            { a: -0.15, b: 0.28, c: 0.26, d: 0.24, e: 0.00, f: 0.44, p: 0.07 },
+          ],
+        },
+        {
+          name: '謝爾賓斯基墊片',
+          colorMode: 'ink',
+          transforms: [
+            { a: 0.5, b: 0, c: 0, d: 0.5, e: 0, f: 0, p: 0.333 },
+            { a: 0.5, b: 0, c: 0, d: 0.5, e: 0.5, f: 0, p: 0.333 },
+            { a: 0.5, b: 0, c: 0, d: 0.5, e: 0.25, f: 0.433, p: 0.334 },
+          ],
+        },
+        {
+          name: '楓葉',
+          colorMode: 'hermes',
+          transforms: [
+            { a: 0.14, b: 0.01, c: 0.00, d: 0.51, e: -0.08, f: -1.31, p: 0.10 },
+            { a: 0.43, b: 0.52, c: -0.45, d: 0.50, e: 1.49, f: -0.75, p: 0.35 },
+            { a: 0.45, b: -0.49, c: 0.47, d: 0.47, e: -1.62, f: -0.74, p: 0.35 },
+            { a: 0.49, b: 0.00, c: 0.00, d: 0.51, e: 0.02, f: 1.62, p: 0.20 },
+          ],
+        },
+        {
+          name: '龍形 IFS',
+          colorMode: 'index',
+          transforms: [
+            { a: 0.5, b: -0.5, c: 0.5, d: 0.5, e: 0, f: 0, p: 0.5 },
+            { a: -0.5, b: -0.5, c: 0.5, d: -0.5, e: 1, f: 0, p: 0.5 },
+          ],
+        },
+        {
+          name: '螺旋星系',
+          colorMode: 'index',
+          transforms: [
+            { a: 0.787879, b: -0.424242, c: 0.242424, d: 0.859848, e: 1.758647, f: 1.408065, p: 0.895 },
+            { a: -0.121212, b: 0.257576, c: 0.151515, d: 0.053030, e: -6.721654, f: 1.377236, p: 0.052 },
+            { a: 0.181818, b: -0.136364, c: 0.090909, d: 0.181818, e: 6.086107, f: 1.568035, p: 0.053 },
+          ],
+        },
+      ];
+
+      const GEN_PRESETS = [
+        {
+          name: '科赫曲線',
+          initiator: 'triangle',
+          iterations: 3,
+          points: [
+            { x: 0, y: 0 },
+            { x: 1 / 3, y: 0 },
+            { x: 0.5, y: Math.sqrt(3) / 6 },
+            { x: 2 / 3, y: 0 },
+            { x: 1, y: 0 },
+          ],
+        },
+        {
+          name: '明可夫斯基香腸',
+          initiator: 'square',
+          iterations: 3,
+          points: [
+            { x: 0, y: 0 },
+            { x: 0.25, y: 0 },
+            { x: 0.25, y: 0.25 },
+            { x: 0.5, y: 0.25 },
+            { x: 0.5, y: -0.25 },
+            { x: 0.75, y: -0.25 },
+            { x: 0.75, y: 0 },
+            { x: 1, y: 0 },
+          ],
+        },
+        {
+          name: '列維 C 形曲線',
+          initiator: 'line',
+          iterations: 6,
+          points: [
+            { x: 0, y: 0 },
+            { x: 0.5, y: 0.5 },
+            { x: 1, y: 0 },
+          ],
+        },
+        {
+          name: '隨機自訂折線',
+          initiator: 'pentagon',
+          iterations: 3,
+          points: [
+            { x: 0, y: 0 },
+            { x: 0.28, y: 0.22 },
+            { x: 0.55, y: -0.18 },
+            { x: 0.78, y: 0.15 },
+            { x: 1, y: 0 },
+          ],
+        },
+      ];
+
+      // =========================================================================
+      // 3. 複數表達式解析與編譯器 (安全、高速、支援任意公式)
+      // =========================================================================
+      function compileComplexFormula(exprStr) {
+        // 1. 詞法分析 (Tokenizer)
+        const tokens = [];
+        let i = 0;
+        const s = exprStr.trim();
+        if (!s) throw new Error('公式不可為空');
+
+        while (i < s.length) {
+          const ch = s[i];
+          if (/\s/.test(ch)) {
+            i++;
+            continue;
+          }
+          if (/[0-9.]/.test(ch)) {
+            let num = '';
+            while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+            const val = parseFloat(num);
+            if (Number.isNaN(val)) throw new Error(`無效數字: ${num}`);
+            tokens.push({ type: 'num', value: val });
+            continue;
+          }
+          if (/[a-zA-Z]/.test(ch)) {
+            let id = '';
+            while (i < s.length && /[a-zA-Z0-9_]/.test(s[i])) id += s[i++];
+            tokens.push({ type: 'id', value: id.toLowerCase() });
+            continue;
+          }
+          if ('+-*/^()'.includes(ch)) {
+            tokens.push({ type: 'op', value: ch });
+            i++;
+            continue;
+          }
+          throw new Error(`不支援的字元: "${ch}"`);
+        }
+
+        // 2. 遞迴下降語法分析 (Recursive Descent Parser -> AST)
+        let pos = 0;
+        function peek() { return tokens[pos]; }
+        function consume() { return tokens[pos++]; }
+
+        function parseExpr() {
+          let node = parseTerm();
+          while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const right = parseTerm();
+            node = { type: 'bin', op, left: node, right };
+          }
+          return node;
+        }
+
+        function parseTerm() {
+          let node = parsePower();
+          while (peek()) {
+            if (peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+              const op = consume().value;
+              const right = parsePower();
+              node = { type: 'bin', op, left: node, right };
+            } else if (peek().type === 'id' || (peek().type === 'op' && peek().value === '(')) {
+              // 支援隱式乘法，如 2z, 3i, (z+1)(z-1)
+              const right = parsePower();
+              node = { type: 'bin', op: '*', left: node, right };
+            } else {
+              break;
+            }
+          }
+          return node;
+        }
+
+        function parsePower() {
+          let node = parseUnary();
+          if (peek() && peek().type === 'op' && peek().value === '^') {
+            consume();
+            const right = parsePower(); // 右結合
+            node = { type: 'bin', op: '^', left: node, right };
+          }
+          return node;
+        }
+
+        function parseUnary() {
+          if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const operand = parseUnary();
+            return op === '-' ? { type: 'neg', operand } : operand;
+          }
+          return parsePrimary();
+        }
+
+        const ALLOWED_FUNCS = new Set(['sin', 'cos', 'exp', 'abs', 'conj', 're', 'im', 'sinh', 'cosh']);
+
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error('公式語法不完整');
+          if (tok.type === 'num') {
+            consume();
+            return { type: 'num', value: tok.value };
+          }
+          if (tok.type === 'id') {
+            consume();
+            if (tok.value === 'z' || tok.value === 'c' || tok.value === 'i') {
+              return { type: 'var', name: tok.value };
+            }
+            if (ALLOWED_FUNCS.has(tok.value)) {
+              if (!peek() || peek().value !== '(') throw new Error(`函數 ${tok.value} 缺少括號`);
+              consume(); // '('
+              const arg = parseExpr();
+              if (!peek() || peek().value !== ')') throw new Error(`函數 ${tok.value} 缺少右括號`);
+              consume(); // ')'
+              return { type: 'fn', name: tok.value, arg };
+            }
+            throw new Error(`未知識別字: "${tok.value}"`);
+          }
+          if (tok.type === 'op' && tok.value === '(') {
+            consume();
+            const inner = parseExpr();
+            if (!peek() || peek().value !== ')') throw new Error('缺少右括號 ")"');
+            consume();
+            return inner;
+          }
+          throw new Error(`非預期的符號: "${tok.value}"`);
+        }
+
+        const ast = parseExpr();
+        if (pos < tokens.length) throw new Error(`多餘的符號: "${tokens[pos].value}"`);
+
+        // 3. 將 AST 編譯為高速求值函數 (使用固定回傳物件減少 GC)
+        function buildEval(node) {
+          switch (node.type) {
+            case 'num': {
+              const v = node.value;
+              return (zr, zi, cr, ci, out) => { out.r = v; out.i = 0; };
+            }
+            case 'var': {
+              if (node.name === 'z') return (zr, zi, cr, ci, out) => { out.r = zr; out.i = zi; };
+              if (node.name === 'c') return (zr, zi, cr, ci, out) => { out.r = cr; out.i = ci; };
+              return (zr, zi, cr, ci, out) => { out.r = 0; out.i = 1; }; // i
+            }
+            case 'neg': {
+              const f = buildEval(node.operand);
+              return (zr, zi, cr, ci, out) => { f(zr, zi, cr, ci, out); out.r = -out.r; out.i = -out.i; };
+            }
+            case 'fn': {
+              const f = buildEval(node.arg);
+              switch (node.name) {
+                case 're': return (zr, zi, cr, ci, out) => { f(zr, zi, cr, ci, out); out.i = 0; };
+                case 'im': return (zr, zi, cr, ci, out) => { f(zr, zi, cr, ci, out); out.r = out.i; out.i = 0; };
+                case 'conj': return (zr, zi, cr, ci, out) => { f(zr, zi, cr, ci, out); out.i = -out.i; };
+                case 'abs': return (zr, zi, cr, ci, out) => { f(zr, zi, cr, ci, out); out.r = Math.hypot(out.r, out.i); out.i = 0; };
+                case 'exp': return (zr, zi, cr, ci, out) => {
+                  f(zr, zi, cr, ci, out);
+                  const er = Math.exp(out.r);
+                  const ii = out.i;
+                  out.r = er * Math.cos(ii);
+                  out.i = er * Math.sin(ii);
+                };
+                case 'sin': return (zr, zi, cr, ci, out) => {
+                  f(zr, zi, cr, ci, out);
+                  const a = out.r, b = out.i;
+                  out.r = Math.sin(a) * Math.cosh(b);
+                  out.i = Math.cos(a) * Math.sinh(b);
+                };
+                case 'cos': return (zr, zi, cr, ci, out) => {
+                  f(zr, zi, cr, ci, out);
+                  const a = out.r, b = out.i;
+                  out.r = Math.cos(a) * Math.cosh(b);
+                  out.i = -Math.sin(a) * Math.sinh(b);
+                };
+                case 'sinh': return (zr, zi, cr, ci, out) => {
+                  f(zr, zi, cr, ci, out);
+                  const a = out.r, b = out.i;
+                  out.r = Math.sinh(a) * Math.cos(b);
+                  out.i = Math.cosh(a) * Math.sin(b);
+                };
+                case 'cosh': return (zr, zi, cr, ci, out) => {
+                  f(zr, zi, cr, ci, out);
+                  const a = out.r, b = out.i;
+                  out.r = Math.cosh(a) * Math.cos(b);
+                  out.i = Math.sinh(a) * Math.sin(b);
+                };
+              }
+              break;
+            }
+            case 'bin': {
+              const fl = buildEval(node.left);
+              const fr = buildEval(node.right);
+              const tmpL = { r: 0, i: 0 };
+              const tmpR = { r: 0, i: 0 };
+              if (node.op === '+') {
+                return (zr, zi, cr, ci, out) => {
+                  fl(zr, zi, cr, ci, tmpL); fr(zr, zi, cr, ci, tmpR);
+                  out.r = tmpL.r + tmpR.r; out.i = tmpL.i + tmpR.i;
+                };
+              }
+              if (node.op === '-') {
+                return (zr, zi, cr, ci, out) => {
+                  fl(zr, zi, cr, ci, tmpL); fr(zr, zi, cr, ci, tmpR);
+                  out.r = tmpL.r - tmpR.r; out.i = tmpL.i - tmpR.i;
+                };
+              }
+              if (node.op === '*') {
+                return (zr, zi, cr, ci, out) => {
+                  fl(zr, zi, cr, ci, tmpL); fr(zr, zi, cr, ci, tmpR);
+                  out.r = tmpL.r * tmpR.r - tmpL.i * tmpR.i;
+                  out.i = tmpL.r * tmpR.i + tmpL.i * tmpR.r;
+                };
+              }
+              if (node.op === '/') {
+                return (zr, zi, cr, ci, out) => {
+                  fl(zr, zi, cr, ci, tmpL); fr(zr, zi, cr, ci, tmpR);
+                  const denom = tmpR.r * tmpR.r + tmpR.i * tmpR.i || 1e-12;
+                  out.r = (tmpL.r * tmpR.r + tmpL.i * tmpR.i) / denom;
+                  out.i = (tmpL.i * tmpR.r - tmpL.r * tmpR.i) / denom;
+                };
+              }
+              if (node.op === '^') {
+                // 常見整數次方特化加速 (z^2, z^3)
+                if (node.right.type === 'num' && node.right.value === 2) {
+                  return (zr, zi, cr, ci, out) => {
+                    fl(zr, zi, cr, ci, tmpL);
+                    out.r = tmpL.r * tmpL.r - tmpL.i * tmpL.i;
+                    out.i = 2 * tmpL.r * tmpL.i;
+                  };
+                }
+                if (node.right.type === 'num' && node.right.value === 3) {
+                  return (zr, zi, cr, ci, out) => {
+                    fl(zr, zi, cr, ci, tmpL);
+                    const a = tmpL.r, b = tmpL.i;
+                    out.r = a * a * a - 3 * a * b * b;
+                    out.i = 3 * a * a * b - b * b * b;
+                  };
+                }
+                return (zr, zi, cr, ci, out) => {
+                  fl(zr, zi, cr, ci, tmpL); fr(zr, zi, cr, ci, tmpR);
+                  const r = Math.hypot(tmpL.r, tmpL.i);
+                  if (r === 0) { out.r = 0; out.i = 0; return; }
+                  const theta = Math.atan2(tmpL.i, tmpL.r);
+                  const lnR = Math.log(r);
+                  // exp((tmpR.r + i*tmpR.i) * (lnR + i*theta))
+                  const realExp = tmpR.r * lnR - tmpR.i * theta;
+                  const imagExp = tmpR.r * theta + tmpR.i * lnR;
+                  const mag = Math.exp(realExp);
+                  out.r = mag * Math.cos(imagExp);
+                  out.i = mag * Math.sin(imagExp);
+                };
+              }
+            }
+          }
+        }
+
+        return buildEval(ast);
+      }
+
+      // =========================================================================
+      // 4. 典藏配色盤演算法
+      // =========================================================================
+      function samplePalette(t, name) {
+        // t in [0, 1]
+        const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+        const lerp = (a, b, k) => a + (b - a) * k;
+        const stopsMap = {
+          ink: [
+            [246, 244, 239], [208, 202, 191], [125, 120, 110], [52, 50, 45], [28, 27, 24]
+          ],
+          hermes: [
+            [246, 244, 239], [244, 189, 146], [243, 112, 33], [142, 54, 16], [28, 27, 24]
+          ],
+          porcelain: [
+            [246, 244, 239], [169, 198, 224], [49, 98, 152], [22, 46, 82], [18, 23, 33]
+          ],
+          bronze: [
+            [246, 244, 239], [218, 191, 134], [163, 118, 52], [87, 59, 25], [28, 24, 18]
+          ],
+          ivory: [
+            [28, 27, 24], [85, 81, 74], [156, 150, 138], [214, 209, 199], [246, 244, 239]
+          ],
+        };
+        const stops = stopsMap[name] || stopsMap.hermes;
+        const scaled = (t % 1 + 1) % 1 * (stops.length - 1);
+        const idx = Math.floor(scaled);
+        const frac = scaled - idx;
+        const c1 = stops[idx];
+        const c2 = stops[Math.min(idx + 1, stops.length - 1)];
+        return [
+          clamp(lerp(c1[0], c2[0], frac)),
+          clamp(lerp(c1[1], c2[1], frac)),
+          clamp(lerp(c1[2], c2[2], frac)),
+        ];
+      }
+
+      // =========================================================================
+      // 5. 四大引擎繪製實作
+      // =========================================================================
+
+      // --- 5.1 畫布尺寸自適應 ---
+      function resizeMainCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function clearCanvas(bgColor = '#F6F4EF') {
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        if (bgColor === 'transparent') {
+          ctx.clearRect(0, 0, w, h);
+        } else {
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      // --- 5.2 引擎 1：L-System ---
+      function renderLSystem(bgColor = '#F6F4EF') {
+        const t0 = performance.now();
+        clearCanvas(bgColor);
+        const warnEl = document.getElementById('lsysWarning');
+        warnEl.classList.add('hidden');
+
+        // 解析規則
+        const ruleMap = {};
+        state.lsystem.rules.split('\n').forEach((line) => {
+          const idx = line.indexOf('=');
+          if (idx > 0) {
+            const key = line.slice(0, idx).trim();
+            const val = line.slice(idx + 1).trim();
+            if (key) ruleMap[key] = val;
+          }
+        });
+
+        // 字串展開 (附帶安全上限防止當機)
+        const MAX_LEN = 380000;
+        let current = state.lsystem.axiom;
+        let truncated = false;
+        const iters = Math.max(0, Math.min(12, state.lsystem.iterations));
+
+        for (let step = 0; step < iters; step++) {
+          let next = '';
+          for (let i = 0; i < current.length; i++) {
+            const ch = current[i];
+            next += ruleMap[ch] !== undefined ? ruleMap[ch] : ch;
+            if (next.length > MAX_LEN) {
+              truncated = true;
+              break;
+            }
+          }
+          current = next;
+          if (truncated) break;
+        }
+
+        if (truncated) {
+          warnEl.textContent = `安全保護：展開字串已超過 ${MAX_LEN.toLocaleString()} 字元上限，已自動截斷以避免瀏覽器卡頓。建議降低迭代次數。`;
+          warnEl.classList.remove('hidden');
+        }
+
+        // 海龜繪圖模擬：收集線段與邊界盒
+        const radAngle = (state.lsystem.angle * Math.PI) / 180;
+        let x = 0, y = 0;
+        let heading = (state.lsystem.heading * Math.PI) / 180;
+        const stack = [];
+        const segments = [];
+        let minX = 0, maxX = 0, minY = 0, maxY = 0;
+        let maxDepth = 1;
+
+        for (let i = 0; i < current.length; i++) {
+          const ch = current[i];
+          if (ch === 'F' || ch === 'G') {
+            const nx = x + Math.cos(heading);
+            const ny = y + Math.sin(heading);
+            const depth = stack.length;
+            if (depth > maxDepth) maxDepth = depth;
+            segments.push(x, y, nx, ny, depth);
+            x = nx; y = ny;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          } else if (ch === '+') {
+            heading += radAngle;
+          } else if (ch === '-') {
+            heading -= radAngle;
+          } else if (ch === '[') {
+            stack.push(x, y, heading);
+          } else if (ch === ']') {
+            if (stack.length >= 3) {
+              heading = stack.pop();
+              y = stack.pop();
+              x = stack.pop();
+            }
+          }
+        }
+
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        const bw = Math.max(maxX - minX, 1e-6);
+        const bh = Math.max(maxY - minY, 1e-6);
+        const pad = 48;
+        const baseScale = Math.min((w - pad * 2) / bw, (h - pad * 2) / bh);
+        const scale = baseScale * state.view.zoom;
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const ox = w / 2 + state.view.panX;
+        const oy = h / 2 + state.view.panY;
+
+        ctx.save();
+        ctx.lineWidth = state.lsystem.lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const segCount = segments.length / 5;
+        const mode = state.lsystem.colorMode;
+
+        if (mode === 'ink') {
+          ctx.strokeStyle = '#1C1B18';
+          ctx.beginPath();
+          for (let i = 0; i < segments.length; i += 5) {
+            ctx.moveTo(ox + (segments[i] - cx) * scale, oy + (segments[i + 1] - cy) * scale);
+            ctx.lineTo(ox + (segments[i + 2] - cx) * scale, oy + (segments[i + 3] - cy) * scale);
+          }
+          ctx.stroke();
+        } else {
+          // 分批次著色提升效能
+          const batches = 64;
+          const batchSize = Math.max(1, Math.ceil(segCount / batches));
+          for (let b = 0; b < batches; b++) {
+            const start = b * batchSize;
+            const end = Math.min(segCount, start + batchSize);
+            if (start >= end) break;
+            const t = b / (batches - 1);
+            let rgb;
+            if (mode === 'hermes') rgb = samplePalette(0.25 + t * 0.7, 'hermes');
+            else if (mode === 'porcelain') rgb = samplePalette(0.25 + t * 0.7, 'porcelain');
+            else {
+              // depth 模式
+              const d = segments[start * 5 + 4] / Math.max(1, maxDepth);
+              rgb = samplePalette(0.2 + d * 0.75, 'hermes');
+            }
+            ctx.strokeStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+            ctx.beginPath();
+            for (let sIdx = start; sIdx < end; sIdx++) {
+              const p = sIdx * 5;
+              ctx.moveTo(ox + (segments[p] - cx) * scale, oy + (segments[p + 1] - cy) * scale);
+              ctx.lineTo(ox + (segments[p + 2] - cx) * scale, oy + (segments[p + 3] - cy) * scale);
+            }
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        const dt = performance.now() - t0;
+        topStatusEngine.textContent = 'L-SYSTEM';
+        topStatusSummary.textContent = `Axiom: ${state.lsystem.axiom} · θ=${state.lsystem.angle}°`;
+        statIter.textContent = `${segCount.toLocaleString()} 線段 (Iter ${iters})`;
+        statZoom.textContent = `${state.view.zoom.toFixed(2)}×`;
+        statTime.textContent = `${dt.toFixed(1)} ms`;
+      }
+
+      // --- 5.3 引擎 2：複數平面逃逸系統 ---
+      let compiledComplexFn = null;
+      let lastCompiledStr = '';
+
+      function renderComplex(lowRes = false) {
+        const t0 = performance.now();
+        const errEl = document.getElementById('complexError');
+        errEl.classList.add('hidden');
+
+        // 編譯公式
+        if (state.complex.formula !== lastCompiledStr || !compiledComplexFn) {
+          try {
+            compiledComplexFn = compileComplexFormula(state.complex.formula);
+            lastCompiledStr = state.complex.formula;
+          } catch (err) {
+            errEl.textContent = `公式解析錯誤：${err.message}`;
+            errEl.classList.remove('hidden');
+            return;
+          }
+        }
+
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        const step = lowRes ? 3 : 1;
+        const rw = Math.max(1, Math.floor(w / step));
+        const rh = Math.max(1, Math.floor(h / step));
+
+        const imgData = ctx.createImageData(rw, rh);
+        const data = imgData.data;
+
+        const maxIter = state.complex.maxIter;
+        const bailoutSq = state.complex.bailout * state.complex.bailout;
+        const smooth = state.complex.smooth;
+        const palette = state.complex.palette;
+        const isJulia = state.complex.mode === 'julia';
+        const pRe = state.complex.paramRe;
+        const pIm = state.complex.paramIm;
+
+        const minDim = Math.min(w, h);
+        const unitPerPx = state.view.scale / minDim;
+        const cx = state.view.cx;
+        const cy = state.view.cy;
+        const out = { r: 0, i: 0 };
+        const fn = compiledComplexFn;
+
+        let ptr = 0;
+        for (let py = 0; py < rh; py++) {
+          const yCoord = cy - ((py * step - h / 2) * unitPerPx);
+          for (let px = 0; px < rw; px++) {
+            const xCoord = cx + ((px * step - w / 2) * unitPerPx);
+            let zr, zi, cr, ci;
+            if (isJulia) {
+              zr = xCoord; zi = yCoord;
+              cr = pRe; ci = pIm;
+            } else {
+              zr = pRe; zi = pIm;
+              cr = xCoord; ci = yCoord;
+            }
+
+            let iter = 0;
+            let magSq = zr * zr + zi * zi;
+            while (iter < maxIter && magSq <= bailoutSq) {
+              fn(zr, zi, cr, ci, out);
+              zr = out.r;
+              zi = out.i;
+              magSq = zr * zr + zi * zi;
+              if (!Number.isFinite(magSq)) {
+                magSq = bailoutSq + 1;
+                break;
+              }
+              iter++;
+            }
+
+            if (iter === maxIter) {
+              // 收斂集合內部：深炭墨色
+              data[ptr++] = 24;
+              data[ptr++] = 23;
+              data[ptr++] = 20;
+              data[ptr++] = 255;
+            } else {
+              let mu = iter;
+              if (smooth && magSq > 1) {
+                const logZn = Math.log(magSq) / 2;
+                const nu = Math.log(Math.max(1e-6, logZn / Math.LN2)) / Math.LN2;
+                mu = iter + 1 - nu;
+              }
+              const t = Math.max(0, (mu / maxIter) * 2.8);
+              const rgb = samplePalette(t, palette);
+              data[ptr++] = rgb[0];
+              data[ptr++] = rgb[1];
+              data[ptr++] = rgb[2];
+              data[ptr++] = 255;
+            }
+          }
+        }
+
+        // 繪製到主畫布 (支援縮放低解析度預覽)
+        if (step === 1) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          // 使用離屏 canvas 避免 DPR 縮放失真
+          const off = document.createElement('canvas');
+          off.width = rw;
+          off.height = rh;
+          off.getContext('2d').putImageData(imgData, 0, 0);
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(off, 0, 0, w, h);
+          ctx.restore();
+        } else {
+          const off = document.createElement('canvas');
+          off.width = rw;
+          off.height = rh;
+          off.getContext('2d').putImageData(imgData, 0, 0);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(off, 0, 0, w, h);
+        }
+
+        const dt = performance.now() - t0;
+        topStatusEngine.textContent = isJulia ? 'JULIA SET' : 'MANDELBROT';
+        topStatusSummary.textContent = `zₙ₊₁ = ${state.complex.formula}`;
+        statIter.textContent = `Max Iter: ${maxIter}`;
+        statZoom.textContent = `${(3.0 / state.view.scale).toFixed(2)}×`;
+        statTime.textContent = `${dt.toFixed(1)} ms`;
+      }
+
+      // --- 5.4 引擎 3：IFS 迭代函數系統 ---
+      function renderIFS(bgColor = '#F6F4EF') {
+        const t0 = performance.now();
+        clearCanvas(bgColor);
+
+        const transforms = state.ifs.transforms;
+        if (!transforms.length) return;
+
+        // 正規化權重機率
+        let sumP = 0;
+        for (const t of transforms) sumP += Math.max(0, t.p);
+        if (sumP <= 0) sumP = 1;
+        const cdf = [];
+        let acc = 0;
+        for (const t of transforms) {
+          acc += Math.max(0, t.p) / sumP;
+          cdf.push(acc);
+        }
+        cdf[cdf.length - 1] = 1;
+
+        const n = state.ifs.points;
+        const xs = new Float32Array(n);
+        const ys = new Float32Array(n);
+        const idxs = new Uint8Array(n);
+
+        let x = 0, y = 0;
+        // 前 25 次迭代讓點落入吸引子
+        for (let i = 0; i < 25; i++) {
+          const r = Math.random();
+          let k = 0;
+          while (k < cdf.length - 1 && r > cdf[k]) k++;
+          const tr = transforms[k];
+          const nx = tr.a * x + tr.b * y + tr.e;
+          const ny = tr.c * x + tr.d * y + tr.f;
+          x = nx; y = ny;
+        }
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (let i = 0; i < n; i++) {
+          const r = Math.random();
+          let k = 0;
+          while (k < cdf.length - 1 && r > cdf[k]) k++;
+          const tr = transforms[k];
+          const nx = tr.a * x + tr.b * y + tr.e;
+          const ny = tr.c * x + tr.d * y + tr.f;
+          x = nx; y = ny;
+          if (!Number.isFinite(x) || !Number.isFinite(y)) { x = 0; y = 0; }
+          xs[i] = x;
+          ys[i] = y;
+          idxs[i] = k;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        const bw = Math.max(maxX - minX, 1e-6);
+        const bh = Math.max(maxY - minY, 1e-6);
+        const pad = 48;
+        const baseScale = Math.min((w - pad * 2) / bw, (h - pad * 2) / bh);
+        const scale = baseScale * state.view.zoom;
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const ox = w / 2 + state.view.panX;
+        const oy = h / 2 + state.view.panY;
+
+        const indexColors = ['#1C1B18', '#F37021', '#2B5B84', '#8B6220', '#5A6B4C', '#7D3C4E'];
+        const mode = state.ifs.colorMode;
+        const pSize = state.ifs.pointSize;
+
+        ctx.save();
+        if (mode === 'ink') {
+          ctx.fillStyle = 'rgba(28, 27, 24, 0.72)';
+          for (let i = 0; i < n; i++) {
+            const sx = ox + (xs[i] - cx) * scale;
+            const sy = oy - (ys[i] - cy) * scale;
+            ctx.fillRect(sx, sy, pSize, pSize);
+          }
+        } else if (mode === 'hermes') {
+          ctx.fillStyle = 'rgba(243, 112, 33, 0.75)';
+          for (let i = 0; i < n; i++) {
+            const sx = ox + (xs[i] - cx) * scale;
+            const sy = oy - (ys[i] - cy) * scale;
+            ctx.fillRect(sx, sy, pSize, pSize);
+          }
+        } else {
+          // 依變換索引分組繪製，減少 fillStyle 切換次數
+          for (let k = 0; k < transforms.length; k++) {
+            ctx.fillStyle = indexColors[k % indexColors.length];
+            ctx.globalAlpha = 0.78;
+            for (let i = 0; i < n; i++) {
+              if (idxs[i] === k) {
+                const sx = ox + (xs[i] - cx) * scale;
+                const sy = oy - (ys[i] - cy) * scale;
+                ctx.fillRect(sx, sy, pSize, pSize);
+              }
+            }
+          }
+        }
+        ctx.restore();
+
+        const dt = performance.now() - t0;
+        topStatusEngine.textContent = 'IFS ATTRACTOR';
+        topStatusSummary.textContent = `${transforms.length} 組仿射變換矩陣`;
+        statIter.textContent = `${n.toLocaleString()} 點`;
+        statZoom.textContent = `${state.view.zoom.toFixed(2)}×`;
+        statTime.textContent = `${dt.toFixed(1)} ms`;
+      }
+
+      // --- 5.5 引擎 4：自訂幾何生成元 ---
+      function computeSimilarityDimension(pts) {
+        // Moran 方程式：sum(r_k^D) = 1，使用二分法求解
+        const ratios = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const r = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          if (r > 1e-6) ratios.push(r);
+        }
+        if (ratios.length <= 1) return 1.0;
+        // 檢查是否所有比例都 >= 1（發散情況）
+        if (ratios.every((r) => r >= 1)) return NaN;
+
+        let lo = 0.01, hi = 4.0;
+        for (let iter = 0; iter < 50; iter++) {
+          const mid = (lo + hi) / 2;
+          let sum = 0;
+          for (const r of ratios) sum += Math.pow(r, mid);
+          if (sum > 1) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+
+      function getInitiatorPoints(type) {
+        if (type === 'line') return [{ x: -0.5, y: 0 }, { x: 0.5, y: 0 }];
+        const sidesMap = { triangle: 3, square: 4, pentagon: 5, hexagon: 6 };
+        const sides = sidesMap[type] || 3;
+        const pts = [];
+        const startAngle = -Math.PI / 2 - Math.PI / sides;
+        for (let i = 0; i <= sides; i++) {
+          const a = startAngle + (i * 2 * Math.PI) / sides;
+          pts.push({ x: Math.cos(a), y: Math.sin(a) });
+        }
+        return pts;
+      }
+
+      function renderGenerator(bgColor = '#F6F4EF') {
+        const t0 = performance.now();
+        clearCanvas(bgColor);
+        const warnEl = document.getElementById('genWarning');
+        warnEl.classList.add('hidden');
+
+        const genPts = state.generator.points;
+        const dim = computeSimilarityDimension(genPts);
+        document.getElementById('genDimensionVal').textContent = Number.isFinite(dim) ? dim.toFixed(4) : '發散 (>2)';
+
+        let poly = getInitiatorPoints(state.generator.initiator);
+        const iters = state.generator.iterations;
+        const MAX_SEGS = 220000;
+        let truncated = false;
+
+        for (let step = 0; step < iters; step++) {
+          const segsPerEdge = genPts.length - 1;
+          if ((poly.length - 1) * segsPerEdge > MAX_SEGS) {
+            truncated = true;
+            break;
+          }
+          const next = [poly[0]];
+          for (let i = 0; i < poly.length - 1; i++) {
+            const p0 = poly[i];
+            const p1 = poly[i + 1];
+            const dx = p1.x - p0.x;
+            const dy = p1.y - p0.y;
+            for (let j = 1; j < genPts.length; j++) {
+              const gx = genPts[j].x;
+              const gy = genPts[j].y;
+              // 旋轉並等比例縮放生成元 (注意螢幕 Y 軸向下，故用 -gy 讓向上凸起對應正向)
+              next.push({
+                x: p0.x + gx * dx + gy * dy,
+                y: p0.y + gx * dy - gy * dx,
+              });
+            }
+          }
+          poly = next;
+        }
+
+        if (truncated) {
+          warnEl.textContent = `安全保護：線段數即將超過 ${MAX_SEGS.toLocaleString()} 上限，已停止進一步替換。`;
+          warnEl.classList.remove('hidden');
+        }
+
+        // 計算邊界盒並置中縮放
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of poly) {
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
+        }
+
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        const bw = Math.max(maxX - minX, 1e-6);
+        const bh = Math.max(maxY - minY, 1e-6);
+        const pad = 48;
+        const baseScale = Math.min((w - pad * 2) / bw, (h - pad * 2) / bh);
+        const scale = baseScale * state.view.zoom;
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const ox = w / 2 + state.view.panX;
+        const oy = h / 2 + state.view.panY;
+
+        ctx.save();
+        ctx.lineWidth = 1.3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const mode = state.generator.colorMode;
+        if (mode === 'ink') {
+          ctx.strokeStyle = '#1C1B18';
+          ctx.beginPath();
+          for (let i = 0; i < poly.length; i++) {
+            const sx = ox + (poly[i].x - cx) * scale;
+            const sy = oy + (poly[i].y - cy) * scale;
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        } else {
+          const batches = 64;
+          const total = poly.length - 1;
+          const batchSize = Math.max(1, Math.ceil(total / batches));
+          for (let b = 0; b < batches; b++) {
+            const start = b * batchSize;
+            const end = Math.min(total, start + batchSize);
+            if (start >= end) break;
+            const rgb = samplePalette(0.25 + (b / (batches - 1)) * 0.7, mode === 'hermes' ? 'hermes' : 'porcelain');
+            ctx.strokeStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+            ctx.beginPath();
+            for (let i = start; i <= end; i++) {
+              const sx = ox + (poly[i].x - cx) * scale;
+              const sy = oy + (poly[i].y - cy) * scale;
+              if (i === start) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        const dt = performance.now() - t0;
+        topStatusEngine.textContent = 'GENERATOR';
+        topStatusSummary.textContent = `D ≈ ${Number.isFinite(dim) ? dim.toFixed(3) : '∞'} · ${genPts.length - 1} 段生成元`;
+        statIter.textContent = `${(poly.length - 1).toLocaleString()} 線段 (Iter ${iters})`;
+        statZoom.textContent = `${state.view.zoom.toFixed(2)}×`;
+        statTime.textContent = `${dt.toFixed(1)} ms`;
+      }
+
+      // 統一渲染入口
+      function renderCurrent(opts = {}) {
+        const bg = opts.bgColor || '#F6F4EF';
+        if (state.engine === 'lsystem') renderLSystem(bg);
+        else if (state.engine === 'complex') renderComplex(Boolean(opts.lowRes));
+        else if (state.engine === 'ifs') renderIFS(bg);
+        else if (state.engine === 'generator') renderGenerator(bg);
+      }
+
+      // =========================================================================
+      // 6. 生成元互動小畫布 (Generator Editor)
+      // =========================================================================
+      let draggingGenIdx = -1;
+
+      function drawGenEditor() {
+        const rect = genEditorCanvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        genEditorCanvas.width = Math.floor(rect.width * dpr);
+        genEditorCanvas.height = Math.floor(rect.height * dpr);
+        genEditorCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        const padX = 28;
+        const baseY = h * 0.55;
+        const span = w - padX * 2;
+
+        // 座標轉換：邏輯 (x in [0,1], y up) <-> 畫布像素
+        const toPx = (pt) => ({ x: padX + pt.x * span, y: baseY - pt.y * span });
+
+        genEditorCtx.fillStyle = '#FFFFFF';
+        genEditorCtx.fillRect(0, 0, w, h);
+
+        // 參考基準線
+        genEditorCtx.strokeStyle = '#EFECE5';
+        genEditorCtx.lineWidth = 1;
+        genEditorCtx.beginPath();
+        genEditorCtx.moveTo(0, baseY);
+        genEditorCtx.lineTo(w, baseY);
+        genEditorCtx.moveTo(padX, 0);
+        genEditorCtx.lineTo(padX, h);
+        genEditorCtx.moveTo(w - padX, 0);
+        genEditorCtx.lineTo(w - padX, h);
+        genEditorCtx.stroke();
+
+        // 折線
+        const pts = state.generator.points;
+        genEditorCtx.strokeStyle = '#1C1B18';
+        genEditorCtx.lineWidth = 2;
+        genEditorCtx.beginPath();
+        pts.forEach((pt, i) => {
+          const p = toPx(pt);
+          if (i === 0) genEditorCtx.moveTo(p.x, p.y);
+          else genEditorCtx.lineTo(p.x, p.y);
+        });
+        genEditorCtx.stroke();
+
+        // 節點圓點
+        pts.forEach((pt, i) => {
+          const p = toPx(pt);
+          const isEndpoint = i === 0 || i === pts.length - 1;
+          genEditorCtx.beginPath();
+          genEditorCtx.arc(p.x, p.y, isEndpoint ? 5 : 6, 0, Math.PI * 2);
+          genEditorCtx.fillStyle = isEndpoint ? '#1C1B18' : '#F37021';
+          genEditorCtx.fill();
+          genEditorCtx.strokeStyle = '#FFFFFF';
+          genEditorCtx.lineWidth = 1.5;
+          genEditorCtx.stroke();
+        });
+      }
+
+      function getGenEditorCoords(evt) {
+        const rect = genEditorCanvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const padX = 28;
+        const baseY = rect.height * 0.55;
+        const span = rect.width - padX * 2;
+        return {
+          px, py,
+          x: (px - padX) / span,
+          y: (baseY - py) / span,
+          toPx: (pt) => ({ x: padX + pt.x * span, y: baseY - pt.y * span }),
+        };
+      }
+
+      genEditorCanvas.addEventListener('mousedown', (e) => {
+        const { px, py, x, y, toPx } = getGenEditorCoords(e);
+        const pts = state.generator.points;
+        // 檢查是否點擊既有內部節點
+        for (let i = 1; i < pts.length - 1; i++) {
+          const p = toPx(pts[i]);
+          if (Math.hypot(p.x - px, p.y - py) < 10) {
+            draggingGenIdx = i;
+            return;
+          }
+        }
+        // 否則在最接近的線段插入新節點
+        let bestIdx = 1;
+        let bestDist = Infinity;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = toPx(pts[i]);
+          const b = toPx(pts[i + 1]);
+          const mx = (a.x + b.x) / 2;
+          const my = (a.y + b.y) / 2;
+          const d = Math.hypot(mx - px, my - py);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i + 1;
+          }
+        }
+        pts.splice(bestIdx, 0, { x: Math.max(-0.1, Math.min(1.1, x)), y: Math.max(-0.6, Math.min(0.6, y)) });
+        draggingGenIdx = bestIdx;
+        drawGenEditor();
+        renderGenerator();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (draggingGenIdx < 0) return;
+        const { x, y } = getGenEditorCoords(e);
+        state.generator.points[draggingGenIdx] = {
+          x: Math.max(-0.1, Math.min(1.1, x)),
+          y: Math.max(-0.6, Math.min(0.6, y)),
+        };
+        drawGenEditor();
+        renderGenerator();
+      });
+
+      window.addEventListener('mouseup', () => {
+        draggingGenIdx = -1;
+      });
+
+      genEditorCanvas.addEventListener('dblclick', (e) => {
+        const { px, py, toPx } = getGenEditorCoords(e);
+        const pts = state.generator.points;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const p = toPx(pts[i]);
+          if (Math.hypot(p.x - px, p.y - py) < 12) {
+            pts.splice(i, 1);
+            drawGenEditor();
+            renderGenerator();
+            return;
+          }
+        }
+      });
+
+      // =========================================================================
+      // 7. 主畫布互動 (平移、縮放、即時游標座標)
+      // =========================================================================
+      let isDragging = false;
+      let dragStartX = 0, dragStartY = 0;
+      let dragMoved = false;
+      let startPanX = 0, startPanY = 0;
+      let startCx = 0, startCy = 0;
+
+      canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        startPanX = state.view.panX;
+        startPanY = state.view.panY;
+        startCx = state.view.cx;
+        startCy = state.view.cy;
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        // 更新即時游標座標
+        if (state.engine === 'complex') {
+          const minDim = Math.min(rect.width, rect.height);
+          const unitPerPx = state.view.scale / minDim;
+          const re = state.view.cx + (mx - rect.width / 2) * unitPerPx;
+          const im = state.view.cy - (my - rect.height / 2) * unitPerPx;
+          statCoords.textContent = `${re.toFixed(5)} ${im >= 0 ? '+' : '-'} ${Math.abs(im).toFixed(5)}i`;
+        } else {
+          const nx = (mx - rect.width / 2 - state.view.panX) / state.view.zoom;
+          const ny = (rect.height / 2 - my + state.view.panY) / state.view.zoom;
+          statCoords.textContent = `${nx.toFixed(1)}, ${ny.toFixed(1)}`;
+        }
+
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.hypot(dx, dy) > 3) dragMoved = true;
+
+        if (state.engine === 'complex') {
+          const minDim = Math.min(rect.width, rect.height);
+          const unitPerPx = state.view.scale / minDim;
+          state.view.cx = startCx - dx * unitPerPx;
+          state.view.cy = startCy + dy * unitPerPx;
+          renderComplex(true);
+        } else {
+          state.view.panX = startPanX + dx;
+          state.view.panY = startPanY + dy;
+          renderCurrent();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isDragging && state.engine === 'complex' && dragMoved) {
+          renderComplex(false);
+        }
+        isDragging = false;
+      });
+
+      // 複數平面點擊放大 / Shift+點擊縮小
+      canvas.addEventListener('click', (e) => {
+        if (dragMoved || state.engine !== 'complex') return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const minDim = Math.min(rect.width, rect.height);
+        const unitPerPx = state.view.scale / minDim;
+        state.view.cx = state.view.cx + (mx - rect.width / 2) * unitPerPx;
+        state.view.cy = state.view.cy - (my - rect.height / 2) * unitPerPx;
+        state.view.scale *= e.shiftKey ? 2.0 : 0.5;
+        renderComplex(false);
+      });
+
+      // 滾輪縮放
+      let wheelTimer = null;
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+        if (state.engine === 'complex') {
+          state.view.scale /= factor;
+          renderComplex(true);
+          clearTimeout(wheelTimer);
+          wheelTimer = setTimeout(() => renderComplex(false), 120);
+        } else {
+          state.view.zoom = Math.max(0.1, Math.min(50, state.view.zoom * factor));
+          renderCurrent();
+        }
+      }, { passive: false });
+
+      // 視角控制按鈕
+      document.getElementById('btnZoomIn').addEventListener('click', () => {
+        if (state.engine === 'complex') state.view.scale *= 0.6;
+        else state.view.zoom *= 1.35;
+        renderCurrent();
+      });
+      document.getElementById('btnZoomOut').addEventListener('click', () => {
+        if (state.engine === 'complex') state.view.scale /= 0.6;
+        else state.view.zoom = Math.max(0.1, state.view.zoom / 1.35);
+        renderCurrent();
+      });
+      document.getElementById('btnResetView').addEventListener('click', () => {
+        state.view.panX = 0;
+        state.view.panY = 0;
+        state.view.zoom = 1;
+        state.view.cx = state.complex.mode === 'julia' ? 0 : -0.5;
+        state.view.cy = 0;
+        state.view.scale = 3.0;
+        renderCurrent();
+      });
+
+      // =========================================================================
+      // 8. UI 同步、預設按鈕、IFS 表格與頁籤切換
+      // =========================================================================
+      function renderIfsTable() {
+        const tbody = document.getElementById('ifsTableBody');
+        tbody.innerHTML = '';
+        state.ifs.transforms.forEach((tr, idx) => {
+          const row = document.createElement('tr');
+          const keys = ['a', 'b', 'c', 'd', 'e', 'f', 'p'];
+          keys.forEach((k) => {
+            const td = document.createElement('td');
+            td.className = 'p-0.5';
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.step = '0.01';
+            input.value = tr[k];
+            input.className = 'w-full px-1 py-1 text-[11px] font-mono bg-transparent text-center focus:bg-paperAlt focus:outline-none';
+            input.addEventListener('change', () => {
+              tr[k] = parseFloat(input.value) || 0;
+              renderIFS();
+            });
+            td.appendChild(input);
+            row.appendChild(td);
+          });
+          const tdDel = document.createElement('td');
+          tdDel.className = 'p-0.5 text-center';
+          const btn = document.createElement('button');
+          btn.textContent = '×';
+          btn.className = 'text-inkMuted hover:text-red-600 px-1';
+          btn.addEventListener('click', () => {
+            if (state.ifs.transforms.length <= 1) return;
+            state.ifs.transforms.splice(idx, 1);
+            renderIfsTable();
+            renderIFS();
+          });
+          tdDel.appendChild(btn);
+          row.appendChild(tdDel);
+          tbody.appendChild(row);
+        });
+      }
+
+      function syncUIFromState() {
+        // L-System
+        document.getElementById('lsysAxiom').value = state.lsystem.axiom;
+        document.getElementById('lsysRules').value = state.lsystem.rules;
+        document.getElementById('lsysAngle').value = state.lsystem.angle;
+        document.getElementById('lsysHeading').value = state.lsystem.heading;
+        document.getElementById('lsysIter').value = state.lsystem.iterations;
+        document.getElementById('lsysIterVal').textContent = state.lsystem.iterations;
+        document.getElementById('lsysColorMode').value = state.lsystem.colorMode;
+        document.getElementById('lsysLineWidth').value = state.lsystem.lineWidth;
+
+        // Complex
+        document.getElementById('complexFormula').value = state.complex.formula;
+        document.getElementById('complexParamRe').value = state.complex.paramRe;
+        document.getElementById('complexParamIm').value = state.complex.paramIm;
+        document.getElementById('complexIter').value = state.complex.maxIter;
+        document.getElementById('complexIterVal').textContent = state.complex.maxIter;
+        document.getElementById('complexBailout').value = state.complex.bailout;
+        document.getElementById('complexSmooth').checked = state.complex.smooth;
+        document.getElementById('complexPalette').value = state.complex.palette;
+        updateComplexModeButtons();
+
+        // IFS
+        document.getElementById('ifsPoints').value = state.ifs.points;
+        document.getElementById('ifsPointsVal').textContent = state.ifs.points.toLocaleString();
+        document.getElementById('ifsColorMode').value = state.ifs.colorMode;
+        document.getElementById('ifsPointSize').value = state.ifs.pointSize;
+        renderIfsTable();
+
+        // Generator
+        document.getElementById('genInitiator').value = state.generator.initiator;
+        document.getElementById('genIter').value = state.generator.iterations;
+        document.getElementById('genIterVal').textContent = state.generator.iterations;
+        document.getElementById('genColorMode').value = state.generator.colorMode;
+        drawGenEditor();
+      }
+
+      function updateComplexModeButtons() {
+        const btnM = document.getElementById('modeMandelbrot');
+        const btnJ = document.getElementById('modeJulia');
+        const lbl = document.getElementById('complexParamLabel');
+        if (state.complex.mode === 'mandelbrot') {
+          btnM.className = 'py-1.5 text-xs font-medium rounded bg-ink text-paper transition-colors';
+          btnJ.className = 'py-1.5 text-xs font-medium rounded text-inkMuted hover:text-ink transition-colors';
+          lbl.textContent = '初始值 z₀ = x₀ + y₀i';
+        } else {
+          btnJ.className = 'py-1.5 text-xs font-medium rounded bg-ink text-paper transition-colors';
+          btnM.className = 'py-1.5 text-xs font-medium rounded text-inkMuted hover:text-ink transition-colors';
+          lbl.textContent = '常數參數 c = a + bi';
+        }
+      }
+
+      function switchEngine(engineName) {
+        state.engine = engineName;
+        state.view.panX = 0;
+        state.view.panY = 0;
+        state.view.zoom = 1;
+
+        document.querySelectorAll('.engine-tab').forEach((btn) => {
+          const active = btn.dataset.engine === engineName;
+          btn.className = active
+            ? 'engine-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-ink text-paper shadow-sm'
+            : 'engine-tab px-3 py-1.5 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-inkMuted hover:text-ink';
+        });
+
+        document.querySelectorAll('.engine-panel').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `panel-${engineName}`);
+        });
+
+        const meta = {
+          lsystem: ['L-System 林登邁爾系統', 'REWRITING'],
+          complex: ['複數平面逃逸系統', 'ESCAPE-TIME'],
+          ifs: ['IFS 迭代函數系統', 'CHAOS GAME'],
+          generator: ['自訂幾何生成元', 'INITIATOR-GEN'],
+        };
+        document.getElementById('panelTitle').textContent = meta[engineName][0];
+        document.getElementById('panelBadge').textContent = meta[engineName][1];
+
+        if (engineName === 'generator') {
+          setTimeout(drawGenEditor, 20);
+        }
+        renderCurrent();
+      }
+
+      // 建立預設按鈕群組
+      function initPresets() {
+        const mkBtn = (label, onClick) => {
+          const b = document.createElement('button');
+          b.textContent = label;
+          b.className = 'px-2.5 py-1.5 text-xs rounded border border-hairline bg-white hover:border-hermes hover:text-hermes text-left truncate transition-colors';
+          b.addEventListener('click', onClick);
+          return b;
+        };
+
+        const lBox = document.getElementById('lsysPresets');
+        LSYSTEM_PRESETS.forEach((p) => {
+          lBox.appendChild(mkBtn(p.name, () => {
+            Object.assign(state.lsystem, p);
+            state.view.panX = 0; state.view.panY = 0; state.view.zoom = 1;
+            syncUIFromState();
+            renderLSystem();
+          }));
+        });
+
+        const cBox = document.getElementById('complexPresets');
+        COMPLEX_PRESETS.forEach((p) => {
+          cBox.appendChild(mkBtn(p.name, () => {
+            state.complex.formula = p.formula;
+            state.complex.mode = p.mode;
+            state.complex.paramRe = p.paramRe;
+            state.complex.paramIm = p.paramIm;
+            state.complex.palette = p.palette;
+            state.view.cx = p.cx;
+            state.view.cy = p.cy;
+            state.view.scale = p.scale;
+            syncUIFromState();
+            renderComplex();
+          }));
+        });
+
+        const iBox = document.getElementById('ifsPresets');
+        IFS_PRESETS.forEach((p) => {
+          iBox.appendChild(mkBtn(p.name, () => {
+            state.ifs.colorMode = p.colorMode;
+            state.ifs.transforms = p.transforms.map((t) => ({ ...t }));
+            state.view.panX = 0; state.view.panY = 0; state.view.zoom = 1;
+            syncUIFromState();
+            renderIFS();
+          }));
+        });
+
+        const gBox = document.getElementById('genPresets');
+        GEN_PRESETS.forEach((p) => {
+          gBox.appendChild(mkBtn(p.name, () => {
+            state.generator.initiator = p.initiator;
+            state.generator.iterations = p.iterations;
+            state.generator.points = p.points.map((pt) => ({ ...pt }));
+            state.view.panX = 0; state.view.panY = 0; state.view.zoom = 1;
+            syncUIFromState();
+            renderGenerator();
+          }));
+        });
+      }
+
+      // =========================================================================
+      // 9. 事件綁定 (表單輸入、隨機探索、JSON 分享、PNG 匯出)
+      // =========================================================================
+      function bindEvents() {
+        document.querySelectorAll('.engine-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchEngine(btn.dataset.engine));
+        });
+
+        // L-System 輸入
+        document.getElementById('lsysAxiom').addEventListener('input', (e) => { state.lsystem.axiom = e.target.value; renderLSystem(); });
+        document.getElementById('lsysRules').addEventListener('input', (e) => { state.lsystem.rules = e.target.value; renderLSystem(); });
+        document.getElementById('lsysAngle').addEventListener('input', (e) => { state.lsystem.angle = parseFloat(e.target.value) || 0; renderLSystem(); });
+        document.getElementById('lsysHeading').addEventListener('input', (e) => { state.lsystem.heading = parseFloat(e.target.value) || 0; renderLSystem(); });
+        document.getElementById('lsysIter').addEventListener('input', (e) => {
+          state.lsystem.iterations = parseInt(e.target.value, 10);
+          document.getElementById('lsysIterVal').textContent = state.lsystem.iterations;
+          renderLSystem();
+        });
+        document.getElementById('lsysColorMode').addEventListener('change', (e) => { state.lsystem.colorMode = e.target.value; renderLSystem(); });
+        document.getElementById('lsysLineWidth').addEventListener('input', (e) => { state.lsystem.lineWidth = parseFloat(e.target.value) || 1; renderLSystem(); });
+
+        // Complex 輸入
+        document.getElementById('complexFormula').addEventListener('change', (e) => { state.complex.formula = e.target.value; renderComplex(); });
+        document.getElementById('modeMandelbrot').addEventListener('click', () => {
+          state.complex.mode = 'mandelbrot';
+          state.complex.paramRe = 0; state.complex.paramIm = 0;
+          state.view.cx = -0.5; state.view.cy = 0; state.view.scale = 3.0;
+          syncUIFromState(); renderComplex();
+        });
+        document.getElementById('modeJulia').addEventListener('click', () => {
+          state.complex.mode = 'julia';
+          if (state.complex.paramRe === 0 && state.complex.paramIm === 0) {
+            state.complex.paramRe = -0.745; state.complex.paramIm = 0.186;
+          }
+          state.view.cx = 0; state.view.cy = 0; state.view.scale = 3.2;
+          syncUIFromState(); renderComplex();
+        });
+        document.getElementById('complexParamRe').addEventListener('input', (e) => { state.complex.paramRe = parseFloat(e.target.value) || 0; renderComplex(); });
+        document.getElementById('complexParamIm').addEventListener('input', (e) => { state.complex.paramIm = parseFloat(e.target.value) || 0; renderComplex(); });
+        document.getElementById('complexIter').addEventListener('input', (e) => {
+          state.complex.maxIter = parseInt(e.target.value, 10);
+          document.getElementById('complexIterVal').textContent = state.complex.maxIter;
+          renderComplex();
+        });
+        document.getElementById('complexBailout').addEventListener('input', (e) => { state.complex.bailout = parseFloat(e.target.value) || 4; renderComplex(); });
+        document.getElementById('complexSmooth').addEventListener('change', (e) => { state.complex.smooth = e.target.checked; renderComplex(); });
+        document.getElementById('complexPalette').addEventListener('change', (e) => { state.complex.palette = e.target.value; renderComplex(); });
+
+        // IFS 輸入
+        document.getElementById('ifsPoints').addEventListener('input', (e) => {
+          state.ifs.points = parseInt(e.target.value, 10);
+          document.getElementById('ifsPointsVal').textContent = state.ifs.points.toLocaleString();
+          renderIFS();
+        });
+        document.getElementById('ifsColorMode').addEventListener('change', (e) => { state.ifs.colorMode = e.target.value; renderIFS(); });
+        document.getElementById('ifsPointSize').addEventListener('input', (e) => { state.ifs.pointSize = parseFloat(e.target.value) || 1; renderIFS(); });
+        document.getElementById('btnAddIfsRow').addEventListener('click', () => {
+          state.ifs.transforms.push({ a: 0.5, b: 0, c: 0, d: 0.5, e: 0, f: 0, p: 0.2 });
+          renderIfsTable();
+          renderIFS();
+        });
+
+        // Generator 輸入
+        document.getElementById('genInitiator').addEventListener('change', (e) => { state.generator.initiator = e.target.value; renderGenerator(); });
+        document.getElementById('genColorMode').addEventListener('change', (e) => { state.generator.colorMode = e.target.value; renderGenerator(); });
+        document.getElementById('genIter').addEventListener('input', (e) => {
+          state.generator.iterations = parseInt(e.target.value, 10);
+          document.getElementById('genIterVal').textContent = state.generator.iterations;
+          renderGenerator();
+        });
+        document.getElementById('btnClearGen').addEventListener('click', () => {
+          state.generator.points = [{ x: 0, y: 0 }, { x: 1, y: 0 }];
+          drawGenEditor();
+          renderGenerator();
+        });
+
+        document.getElementById('btnRender').addEventListener('click', () => renderCurrent());
+
+        // 隨機探索
+        document.getElementById('btnRandom').addEventListener('click', () => {
+          if (state.engine === 'lsystem') {
+            const angles = [30, 45, 60, 72, 90, 120];
+            const templates = [
+              { axiom: 'F+F+F+F', rules: 'F=F+F-F-FF+F+F-F', iter: 3 },
+              { axiom: 'F', rules: 'F=F[+F]F[-F]F', iter: 4 },
+              { axiom: 'F-F-F-F', rules: 'F=FF-F-F-F-F-F+F', iter: 3 },
+              { axiom: 'X', rules: 'X=F[+X][-X]FX\nF=FF', iter: 5 },
+            ];
+            const pick = templates[Math.floor(Math.random() * templates.length)];
+            state.lsystem.axiom = pick.axiom;
+            state.lsystem.rules = pick.rules;
+            state.lsystem.angle = angles[Math.floor(Math.random() * angles.length)];
+            state.lsystem.iterations = pick.iter;
+            state.lsystem.colorMode = ['ink', 'hermes', 'depth', 'porcelain'][Math.floor(Math.random() * 4)];
+          } else if (state.engine === 'complex') {
+            // 在曼德布羅特邊界附近生成優美的 Julia 參數
+            const theta = Math.random() * Math.PI * 2;
+            const r = 0.7885;
+            state.complex.mode = 'julia';
+            state.complex.formula = Math.random() > 0.35 ? 'z^2 + c' : 'z^3 + c';
+            state.complex.paramRe = +(r * Math.cos(theta)).toFixed(4);
+            state.complex.paramIm = +(r * Math.sin(theta)).toFixed(4);
+            state.view.cx = 0; state.view.cy = 0; state.view.scale = 3.2;
+            state.complex.palette = ['ink', 'hermes', 'porcelain', 'bronze', 'ivory'][Math.floor(Math.random() * 5)];
+          } else if (state.engine === 'ifs') {
+            // 生成 3 組具收縮性的隨機仿射變換
+            const trs = [];
+            for (let i = 0; i < 3; i++) {
+              const ang = Math.random() * Math.PI * 2;
+              const s = 0.42 + Math.random() * 0.25;
+              trs.push({
+                a: +(s * Math.cos(ang)).toFixed(3),
+                b: +(-s * Math.sin(ang)).toFixed(3),
+                c: +(s * Math.sin(ang)).toFixed(3),
+                d: +(s * Math.cos(ang)).toFixed(3),
+                e: +((Math.random() - 0.5) * 2).toFixed(3),
+                f: +((Math.random() - 0.5) * 2).toFixed(3),
+                p: 0.333,
+              });
+            }
+            state.ifs.transforms = trs;
+          } else if (state.engine === 'generator') {
+            const count = 2 + Math.floor(Math.random() * 3);
+            const pts = [{ x: 0, y: 0 }];
+            for (let i = 1; i <= count; i++) {
+              pts.push({
+                x: +(i / (count + 1) + (Math.random() - 0.5) * 0.08).toFixed(3),
+                y: +((Math.random() - 0.5) * 0.55).toFixed(3),
+              });
+            }
+            pts.push({ x: 1, y: 0 });
+            state.generator.points = pts;
+            state.generator.initiator = ['line', 'triangle', 'square', 'pentagon', 'hexagon'][Math.floor(Math.random() * 5)];
+            state.generator.iterations = 3;
+          }
+          state.view.panX = 0; state.view.panY = 0; state.view.zoom = 1;
+          syncUIFromState();
+          renderCurrent();
+          showToast('已生成一組隨機初始條件');
+        });
+
+        // JSON 分享彈窗
+        const jsonModal = document.getElementById('jsonModal');
+        const jsonTextarea = document.getElementById('jsonTextarea');
+        const jsonError = document.getElementById('jsonError');
+
+        document.getElementById('btnJson').addEventListener('click', () => {
+          const payload = {
+            engine: state.engine,
+            params: state[state.engine],
+          };
+          jsonTextarea.value = JSON.stringify(payload, null, 2);
+          jsonError.classList.add('hidden');
+          jsonModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.add('hidden'));
+
+        document.getElementById('btnCopyJson').addEventListener('click', () => {
+          jsonTextarea.select();
+          document.execCommand('copy');
+          showToast('已複製 JSON 參數至剪貼簿');
+        });
+
+        document.getElementById('btnApplyJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(jsonTextarea.value);
+            if (!parsed.engine || !state[parsed.engine] || !parsed.params) {
+              throw new Error('JSON 格式不符，缺少 engine 或 params 欄位');
+            }
+            state[parsed.engine] = { ...state[parsed.engine], ...parsed.params };
+            jsonModal.classList.add('hidden');
+            switchEngine(parsed.engine);
+            syncUIFromState();
+            renderCurrent();
+            showToast('已成功還原碎形參數');
+          } catch (err) {
+            jsonError.textContent = `解析失敗：${err.message}`;
+            jsonError.classList.remove('hidden');
+          }
+        });
+
+        // 匯出 PNG 彈窗
+        const exportModal = document.getElementById('exportModal');
+        document.getElementById('btnExport').addEventListener('click', () => exportModal.classList.remove('hidden'));
+        document.getElementById('btnCloseExport').addEventListener('click', () => exportModal.classList.add('hidden'));
+        document.getElementById('btnCancelExport').addEventListener('click', () => exportModal.classList.add('hidden'));
+        document.getElementById('btnConfirmExport').addEventListener('click', () => {
+          const bgVal = document.querySelector('input[name="exportBg"]:checked').value;
+          if (bgVal === 'transparent' && state.engine !== 'complex') {
+            renderCurrent({ bgColor: 'transparent' });
+          }
+          const url = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `fractal-atelier-${state.engine}-${Date.now()}.png`;
+          a.click();
+          if (bgVal === 'transparent' && state.engine !== 'complex') {
+            renderCurrent({ bgColor: '#F6F4EF' });
+          }
+          exportModal.classList.add('hidden');
+          showToast('已下載高解析 PNG 圖片');
+        });
+
+        // 視窗縮放重繪
+        window.addEventListener('resize', () => {
+          resizeMainCanvas();
+          if (state.engine === 'generator') drawGenEditor();
+          renderCurrent();
+        });
+      }
+
+      // =========================================================================
+      // 10. 啟動初始化
+      // =========================================================================
+      window.addEventListener('load', () => {
+        initPresets();
+        bindEvents();
+        resizeMainCanvas();
+        syncUIFromState();
+        renderCurrent();
+      });
+    })();
+  </script>
+</body>
+</html>
