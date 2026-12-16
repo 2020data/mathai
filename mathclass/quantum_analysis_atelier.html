@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>量子分析實驗室 · Quantum Analysis Atelier</title>
+  <style>
+    /* =========================================================================
+       典藏學術出版風格設計系統 (Museum-Archive Academic Editorial Theme)
+       零外部依賴：純內嵌 CSS 與經典襯線 / 無襯線 / 等寬字體堆疊
+       ========================================================================= */
+    :root {
+      --paper: #FAF8F5;
+      --panel: #F4F0E8;
+      --card: #FFFFFF;
+      --ink: #1A1918;
+      --muted: #5E5A52;
+      --hairline: #D8D3C8;
+      --hermes: #D95D24;
+      --hermes-dark: #B64917;
+      --prussian: #1E4D6B;
+      --emerald: #2C6E49;
+      --gold: #B08928;
+      --crimson: #B22222;
+      --font-serif: "Noto Serif TC", Georgia, "PMingLiU", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--panel); }
+    ::-webkit-scrollbar-thumb { background: #C8C1B4; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9F9789; }
+
+    /* ==================== 頂部出版刊頭與導覽 ==================== */
+    header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--hairline);
+      padding: 10px 20px 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-seal {
+      width: 36px; height: 36px; border-radius: 4px;
+      background: var(--ink); color: var(--paper);
+      font-family: var(--font-serif); font-weight: 700; font-size: 18px;
+      display: flex; align-items: center; justify-content: center; user-select: none;
+    }
+    .brand-title {
+      font-family: var(--font-serif); font-size: 18px; font-weight: 700;
+      letter-spacing: 0.03em; color: var(--ink); line-height: 1.2;
+    }
+    .brand-title .dot { color: var(--hermes); margin: 0 5px; }
+    .brand-title .en { font-weight: 400; font-size: 14px; color: var(--muted); }
+    .brand-sub {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.07em;
+      color: var(--muted); margin-top: 2px;
+    }
+
+    .utility-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .nav-tabs {
+      display: flex; align-items: flex-end; gap: 4px; overflow-x: auto;
+      border-top: 1px solid rgba(216, 211, 200, 0.7); padding-top: 2px;
+    }
+    .nav-tab {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      padding: 8px 13px; font-family: var(--font-serif); font-size: 13px; font-weight: 600;
+      color: var(--muted); cursor: pointer; white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active { color: var(--ink); border-bottom-color: var(--hermes); }
+
+    .btn {
+      font-family: var(--font-sans); font-size: 12px; font-weight: 500;
+      padding: 6px 10px; border-radius: 4px; border: 1px solid var(--hairline);
+      background: var(--card); color: var(--ink); cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-accent { background: var(--hermes); border-color: var(--hermes); color: #FFFFFF; }
+    .btn-accent:hover { background: var(--hermes-dark); border-color: var(--hermes-dark); }
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* ==================== 主雙欄工作區 ==================== */
+    main {
+      flex: 1; display: flex; flex-direction: row;
+      width: 100%; max-width: 1920px; margin: 0 auto; overflow: hidden;
+    }
+
+    aside {
+      width: 365px; min-width: 335px; max-width: 390px;
+      background: var(--panel); border-right: 1px solid var(--hairline);
+      display: flex; flex-direction: column; height: calc(100vh - 94px);
+    }
+    .aside-scroll {
+      flex: 1; overflow-y: auto; padding: 13px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .stage {
+      flex: 1; display: flex; flex-direction: column;
+      height: calc(100vh - 94px); background: var(--paper); min-width: 0;
+    }
+
+    .telemetry-bar {
+      padding: 7px 16px; border-bottom: 1px solid var(--hairline); background: var(--card);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--muted);
+    }
+
+    .canvas-container {
+      flex: 1; position: relative; overflow: hidden;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(94, 90, 82, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px; touch-action: none;
+    }
+    #mainCanvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    .readout-strip {
+      border-top: 1px solid var(--hairline); background: var(--card);
+      padding: 8px 14px; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;
+    }
+
+    .metric-card {
+      background: var(--paper); border: 1px solid var(--hairline);
+      border-radius: 5px; padding: 6px 9px;
+    }
+    .metric-label { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+    .metric-val {
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 12.5px; font-weight: 700; color: var(--ink); margin-top: 2px; word-break: break-word;
+    }
+    .metric-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+    /* 面板卡片與元件 */
+    .card {
+      background: var(--card); border: 1px solid var(--hairline);
+      border-radius: 6px; padding: 11px 12px;
+    }
+    .card-title {
+      font-family: var(--font-serif); font-size: 12px; font-weight: 700; color: var(--ink);
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+
+    .seg-group {
+      display: flex; background: var(--panel); border: 1px solid var(--hairline);
+      border-radius: 5px; padding: 2px; gap: 2px;
+    }
+    .seg-btn {
+      flex: 1; border: none; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 500; padding: 5px 4px; border-radius: 3px;
+      cursor: pointer; transition: background 0.12s, color 0.12s;
+    }
+    .seg-btn.active { background: var(--ink); color: var(--paper); }
+
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px; }
+    .field-label { color: var(--muted); }
+    .field-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 3px;
+      background: var(--hairline); border-radius: 2px; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: var(--hermes); border: 2px solid var(--paper); cursor: pointer;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; padding: 5px 8px; border: 1px solid var(--hairline); border-radius: 4px;
+      background: #FFFFFF; color: var(--ink); font-family: var(--font-mono); font-size: 12px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--hermes); }
+
+    .formula-box {
+      background: var(--paper); border: 1px solid var(--hairline); border-radius: 4px;
+      padding: 7px 9px; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 11px; color: var(--ink); line-height: 1.6; word-break: break-word;
+    }
+
+    .badge {
+      display: inline-block; padding: 2px 6px; border-radius: 3px;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    }
+    .badge-ok { background: rgba(44, 110, 73, 0.14); color: var(--emerald); }
+    .badge-err { background: rgba(178, 34, 34, 0.14); color: var(--crimson); }
+    .badge-info { background: rgba(30, 77, 107, 0.14); color: var(--prussian); }
+    .badge-warn { background: rgba(217, 93, 36, 0.16); color: var(--hermes); }
+
+    .gate-btn {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 5px 4px; border: 1px solid var(--hairline); border-radius: 4px;
+      background: #FFFFFF; color: var(--ink); cursor: pointer; text-align: center;
+      transition: all 0.12s;
+    }
+    .gate-btn:hover { border-color: var(--hermes); color: var(--hermes); }
+    .gate-btn.active { background: var(--hermes); border-color: var(--hermes); color: #FFFFFF; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .flex-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+
+    /* 彈窗與吐司 */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(26, 25, 24, 0.38);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--paper); border: 1px solid var(--hairline); border-radius: 8px;
+      width: 100%; max-width: 500px; overflow: hidden;
+      box-shadow: 0 12px 30px rgba(26, 25, 24, 0.2);
+    }
+    .modal-head {
+      padding: 12px 18px; background: var(--card); border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-serif); font-weight: 700; font-size: 15px;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 60;
+      background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 4px;
+      font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    #toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      main { flex-direction: column; overflow: visible; }
+      aside { width: 100%; max-width: none; height: auto; border-right: none; border-bottom: 1px solid var(--hairline); }
+      .stage { height: 700px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 頂部出版刊頭與導覽 ==================== -->
+  <header>
+    <div class="masthead">
+      <div class="brand">
+        <div class="brand-seal">ψ</div>
+        <div>
+          <div class="brand-title">
+            量子分析實驗室<span class="dot">·</span><span class="en">Quantum Analysis Atelier</span>
+          </div>
+          <div class="brand-sub">BLOCH SPHERE · 1D SCHRÖDINGER · ENTANGLEMENT · GROVER &amp; QFT · DECOHERENCE</div>
+        </div>
+      </div>
+
+      <div class="utility-bar">
+        <button class="btn" id="btnRandom">✦ 隨機探索</button>
+        <button class="btn" id="btnJson">分享 JSON</button>
+        <button class="btn" id="btnSvg">匯出 SVG</button>
+        <button class="btn btn-accent" id="btnPng">匯出 PNG</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="moduleTabs">
+      <button class="nav-tab active" data-mod="bloch">1. 單量子位元與布洛赫球</button>
+      <button class="nav-tab" data-mod="tdse">2. 1D 薛丁格方程與波包</button>
+      <button class="nav-tab" data-mod="circuit">3. 多量子位元電路與糾纏</button>
+      <button class="nav-tab" data-mod="algo">4. 量子演算法實驗台</button>
+      <button class="nav-tab" data-mod="op">5. 算符譜、不確定性與退相干</button>
+    </nav>
+  </header>
+
+  <!-- ==================== 主雙欄工作區 ==================== -->
+  <main>
+    <!-- 左欄：參數與實驗控制面板 -->
+    <aside>
+      <div class="aside-scroll">
+
+        <!-- ==================== 模組 1：單量子位元與布洛赫球 ==================== -->
+        <section id="panel-bloch" class="mod-panel" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>量子態參數 |ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩</span></div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">極角 θ ∈ [0, π]</span><span class="field-val" id="blThetaVal">1.05 rad (60°)</span></div>
+              <input type="range" id="blTheta" min="0" max="3.1416" step="0.02" value="1.0472" />
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">方位角 φ ∈ [0, 2π]</span><span class="field-val" id="blPhiVal">0.79 rad (45°)</span></div>
+              <input type="range" id="blPhi" min="0" max="6.2832" step="0.02" value="0.7854" />
+            </div>
+            <div class="grid-3" style="margin-top:8px;">
+              <button class="btn btn-sm bl-preset" data-p="0">|0⟩</button>
+              <button class="btn btn-sm bl-preset" data-p="1">|1⟩</button>
+              <button class="btn btn-sm bl-preset" data-p="+">|+⟩</button>
+              <button class="btn btn-sm bl-preset" data-p="-">|−⟩</button>
+              <button class="btn btn-sm bl-preset" data-p="+i">|+i⟩</button>
+              <button class="btn btn-sm bl-preset" data-p="-i">|−i⟩</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>單量子位元閘 (動畫旋轉)</span>
+              <button class="btn btn-sm" id="btnBlClearHist">清除歷程</button>
+            </div>
+            <div class="grid-3">
+              <button class="gate-btn bl-gate" data-g="X">X (NOT)</button>
+              <button class="gate-btn bl-gate" data-g="Y">Y</button>
+              <button class="gate-btn bl-gate" data-g="Z">Z</button>
+              <button class="gate-btn bl-gate" data-g="H">H (Hadamard)</button>
+              <button class="gate-btn bl-gate" data-g="S">S (π/2)</button>
+              <button class="gate-btn bl-gate" data-g="T">T (π/4)</button>
+              <button class="gate-btn bl-gate" data-g="Rx">Rx(π/4)</button>
+              <button class="gate-btn bl-gate" data-g="Ry">Ry(π/4)</button>
+              <button class="gate-btn bl-gate" data-g="Rz">Rz(π/4)</button>
+            </div>
+            <div id="blGateHist" class="formula-box" style="margin-top:8px;font-size:10.5px;">閘歷程：(初始態)</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>投影量測 (Projective Measurement)</span></div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <button class="btn btn-sm btn-accent" id="btnMeas1">單次量測 (塌縮)</button>
+              <button class="btn btn-sm btn-ink" id="btnMeas1000">執行 1000 次量測</button>
+            </div>
+            <div id="blDensityBox" class="formula-box"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 2：1D 薛丁格方程與波包 ==================== -->
+        <section id="panel-tdse" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>位勢場預設 V(x) (Split-Step FFT, N=256)</span></div>
+            <select id="tdsePreset" style="margin-bottom:8px;">
+              <option value="barrier" selected>量子穿隧效應 (Rectangular Barrier)</option>
+              <option value="well">有限深位勢井 (Finite Square Well)</option>
+              <option value="sho">量子諧振子相干態 (Harmonic Oscillator)</option>
+              <option value="double">雙位勢井穿隧 (Double Well)</option>
+              <option value="free">自由高斯波包擴散 (Free Wave Packet)</option>
+            </select>
+            <div class="grid-3">
+              <button class="btn btn-sm btn-accent" id="btnTdsePlay">⏸ 暫停</button>
+              <button class="btn btn-sm" id="btnTdseStep">單步</button>
+              <button class="btn btn-sm" id="btnTdseReset">重設波包</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>波包與位勢參數 (ħ = 1, m = 1)</span></div>
+            <div class="grid-2">
+              <div class="field"><div class="field-head"><span class="field-label">初始動量 k₀</span><span class="field-val" id="tdK0Val">5.5</span></div><input type="range" id="tdK0" min="0" max="10" step="0.2" value="5.5" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">波包寬度 σ</span><span class="field-val" id="tdSigVal">0.90</span></div><input type="range" id="tdSig" min="0.4" max="2.0" step="0.05" value="0.9" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">位勢高度 V₀</span><span class="field-val" id="tdV0Val">16.0</span></div><input type="range" id="tdV0" min="0" max="35" step="0.5" value="16" /></div>
+              <div class="field"><div class="field-head"><span class="field-label">位勢寬度 a</span><span class="field-val" id="tdAVal">0.80</span></div><input type="range" id="tdA" min="0.2" max="2.5" step="0.1" value="0.8" /></div>
+            </div>
+            <div class="field">
+              <div class="field-head"><span class="field-label">時間推進速度</span><span class="field-val" id="tdSpdVal">2×</span></div>
+              <input type="range" id="tdSpd" min="1" max="5" step="1" value="2" />
+            </div>
+            <div class="grid-2" style="font-size:11.5px;margin-top:6px;">
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkTdProb" checked /><span>|ψ(x,t)|² (相位著色)</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkTdV" checked /><span>位勢 V(x)</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkTdRe" /><span>Re(ψ)</span></label>
+              <label class="flex-row" style="cursor:pointer;"><input type="checkbox" id="chkTdIm" /><span>Im(ψ)</span></label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 3：多量子位元電路與糾纏 ==================== -->
+        <section id="panel-circuit" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title">
+              <span>量子位元數與經典糾纏預設</span>
+              <div class="flex-row">
+                <button class="btn btn-sm btn-ink circ-nq" data-n="2">2-Qubit</button>
+                <button class="btn btn-sm circ-nq" data-n="3">3-Qubit</button>
+              </div>
+            </div>
+            <select id="circPreset" style="margin-bottom:6px;">
+              <option value="phi_p" selected>Bell 態 |Φ⁺⟩ = (|00⟩+|11⟩)/√2</option>
+              <option value="psi_m">Bell 態 |Ψ⁻⟩ = (|01⟩−|10⟩)/√2</option>
+              <option value="ghz">GHZ 最大糾纏態 (3-Qubit)</option>
+              <option value="w_approx">W 態近似 (3-Qubit)</option>
+              <option value="kickback">相位反衝 (Phase Kickback)</option>
+              <option value="sep">分離態對比 (Separable Product)</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>選取閘工具 (點擊右側電路網格放置)</span>
+              <button class="btn btn-sm" id="btnCircClear">清空電路</button>
+            </div>
+            <div class="grid-4" id="circTools">
+              <button class="gate-btn active" data-t="H">H</button>
+              <button class="gate-btn" data-t="X">X</button>
+              <button class="gate-btn" data-t="Y">Y</button>
+              <button class="gate-btn" data-t="Z">Z</button>
+              <button class="gate-btn" data-t="S">S</button>
+              <button class="gate-btn" data-t="T">T</button>
+              <button class="gate-btn" data-t="CNOT">CNOT</button>
+              <button class="gate-btn" data-t="CZ">CZ</button>
+              <button class="gate-btn" data-t="SWAP">SWAP</button>
+              <button class="gate-btn" data-t="CLR" style="grid-column:span 3;">清除格 (Eraser)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>約化密度矩陣 ρ_A = Tr_B(ρ)</span>
+              <span id="entBadge" class="badge badge-warn">最大糾纏態</span>
+            </div>
+            <div id="circEntBox" class="formula-box"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 4：量子演算法實驗台 ==================== -->
+        <section id="panel-algo" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>演算法切換</span></div>
+            <div class="seg-group" id="algoSubGroup">
+              <button class="seg-btn active" data-sub="grover">A. Grover 搜尋</button>
+              <button class="seg-btn" data-sub="qft">B. QFT 與相位估計</button>
+            </div>
+          </div>
+
+          <!-- 4A: Grover -->
+          <div id="algoGroverPanel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div class="card-title"><span>Grover 資料庫設定</span></div>
+              <div class="grid-2" style="margin-bottom:8px;">
+                <div>
+                  <label class="field-label">狀態空間大小 N</label>
+                  <select id="grN">
+                    <option value="8">N = 8 (3 Qubits)</option>
+                    <option value="16" selected>N = 16 (4 Qubits)</option>
+                    <option value="32">N = 32 (5 Qubits)</option>
+                    <option value="64">N = 64 (6 Qubits)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">目標態 ω</label>
+                  <input type="number" id="grTarget" min="0" max="15" value="11" />
+                </div>
+              </div>
+              <div class="grid-3">
+                <button class="btn btn-sm btn-accent" id="btnGrPlay">▶ 播放</button>
+                <button class="btn btn-sm" id="btnGrStep">單步 (+1)</button>
+                <button class="btn btn-sm" id="btnGrReset">重設 k=0</button>
+              </div>
+              <div id="grInfoBox" class="formula-box" style="margin-top:8px;"></div>
+            </div>
+          </div>
+
+          <!-- 4B: QFT & QPE -->
+          <div id="algoQftPanel" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div class="card-title"><span>量子傅立葉變換與相位估計 (QPE)</span></div>
+              <div class="field">
+                <div class="field-head"><span class="field-label">特徵相位 φ ∈ [0, 1)</span><span class="field-val" id="qftPhiVal">0.3125</span></div>
+                <input type="range" id="qftPhi" min="0" max="0.99" step="0.0125" value="0.3125" />
+              </div>
+              <div class="field">
+                <label class="field-label">精度位元數 n</label>
+                <select id="qftN">
+                  <option value="3">n = 3 (8 態)</option>
+                  <option value="4" selected>n = 4 (16 態)</option>
+                  <option value="5">n = 5 (32 態)</option>
+                  <option value="6">n = 6 (64 態)</option>
+                </select>
+              </div>
+              <div id="qftInfoBox" class="formula-box" style="margin-top:8px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 模組 5：算符譜、不確定性與退相干 ==================== -->
+        <section id="panel-op" class="mod-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div class="card-title"><span>子實驗切換</span></div>
+            <div class="seg-group" id="opSubGroup">
+              <button class="seg-btn active" data-sub="unc">A. 羅伯遜不確定性</button>
+              <button class="seg-btn" data-sub="dec">B. 開放系統退相干</button>
+            </div>
+          </div>
+
+          <!-- 5A: Robertson Uncertainty -->
+          <div id="opUncPanel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div class="card-title"><span>厄米算符 A = n_A·σ 與 B = n_B·σ</span></div>
+              <div class="grid-2">
+                <div class="field"><div class="field-head"><span class="field-label">A 極角 θ_A</span><span class="field-val" id="opTaVal">90°</span></div><input type="range" id="opTa" min="0" max="180" step="2" value="90" /></div>
+                <div class="field"><div class="field-head"><span class="field-label">A 方位 φ_A</span><span class="field-val" id="opPaVal">0°</span></div><input type="range" id="opPa" min="0" max="360" step="5" value="0" /></div>
+                <div class="field"><div class="field-head"><span class="field-label">B 極角 θ_B</span><span class="field-val" id="opTbVal">90°</span></div><input type="range" id="opTb" min="0" max="180" step="2" value="90" /></div>
+                <div class="field"><div class="field-head"><span class="field-label">B 方位 φ_B</span><span class="field-val" id="opPbVal">90°</span></div><input type="range" id="opPb" min="0" max="360" step="5" value="90" /></div>
+              </div>
+              <div class="grid-2" style="margin-top:4px;padding-top:6px;border-top:1px solid var(--hairline);">
+                <div class="field"><div class="field-head"><span class="field-label">態 |ψ⟩ θ</span><span class="field-val" id="opTsVal">30°</span></div><input type="range" id="opTs" min="0" max="180" step="2" value="30" /></div>
+                <div class="field"><div class="field-head"><span class="field-label">態 |ψ⟩ φ</span><span class="field-val" id="opPsVal">45°</span></div><input type="range" id="opPs" min="0" max="360" step="5" value="45" /></div>
+              </div>
+              <div id="opUncBox" class="formula-box" style="margin-top:8px;"></div>
+            </div>
+          </div>
+
+          <!-- 5B: Quantum Decoherence -->
+          <div id="opDecPanel" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div class="card-title"><span>量子雜訊通道 (Kraus Channels)</span></div>
+              <select id="decChannel" style="margin-bottom:8px;">
+                <option value="depol" selected>去極化通道 (Depolarizing)</option>
+                <option value="amp">振幅阻尼 (Amplitude Damping · T₁)</option>
+                <option value="phase">相位阻尼 (Phase Damping · T₂)</option>
+              </select>
+              <div class="field">
+                <div class="field-head"><span class="field-label">雜訊強度 p ∈ [0, 1]</span><span class="field-val" id="decPVal">0.35</span></div>
+                <input type="range" id="decP" min="0" max="1" step="0.01" value="0.35" />
+              </div>
+              <button class="btn btn-sm btn-accent" id="btnDecPlay" style="width:100%;margin-top:4px;">▶ 播放退相干演化 p: 0 → 1</button>
+              <div id="decInfoBox" class="formula-box" style="margin-top:8px;"></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- 右欄：遙測列、HiDPI 主畫布與底部即時數據列 -->
+    <section class="stage">
+      <div class="telemetry-bar">
+        <div id="telLeft" style="color:var(--ink);font-weight:600;">SINGLE QUBIT · 3D BLOCH SPHERE</div>
+        <div id="telRight">拖曳旋轉布洛赫球 · 滾輪縮放</div>
+      </div>
+
+      <div class="canvas-container" id="canvasWrap">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+
+      <div class="readout-strip" id="readoutStrip"></div>
+    </section>
+  </main>
+
+  <!-- ==================== JSON 分享 / 還原彈窗 ==================== -->
+  <div id="jsonModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>分享或還原量子分析實驗室狀態 (JSON)</span>
+        <button class="btn btn-sm" id="btnCloseJson">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted);">複製下方 JSON 即可分享當前量子態與參數；或貼上 JSON 並點擊「套用狀態」。</p>
+        <textarea id="jsonTextarea" rows="10"></textarea>
+        <div id="jsonErr" class="mono hidden" style="color:var(--crimson);font-size:11px;"></div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCopyJson">複製 JSON</button>
+          <button class="btn btn-accent" id="btnApplyJson">套用狀態</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PNG 匯出彈窗 ==================== -->
+  <div id="pngModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <span>匯出高解析 PNG</span>
+        <button class="btn btn-sm" id="btnClosePng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="pngBg" value="paper" checked /><span>米白棉紙底</span>
+          </label>
+          <label class="card flex-row" style="cursor:pointer;">
+            <input type="radio" name="pngBg" value="transparent" /><span>透明背景</span>
+          </label>
+        </div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button class="btn" id="btnCancelPng">取消</button>
+          <button class="btn btn-accent" id="btnConfirmPng">立即下載</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /**
+     * 量子分析實驗室 · Quantum Analysis Atelier
+     * 零外部依賴 Vanilla JS 單頁應用：五大大學量子力學與量子資訊核心引擎
+     */
+    (function () {
+      'use strict';
+
+      const COLORS = {
+        paper: '#FAF8F5',
+        panel: '#F4F0E8',
+        card: '#FFFFFF',
+        ink: '#1A1918',
+        muted: '#5E5A52',
+        hairline: '#D8D3C8',
+        hermes: '#D95D24',
+        prussian: '#1E4D6B',
+        emerald: '#2C6E49',
+        gold: '#B08928',
+        crimson: '#B22222',
+      };
+
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const readoutStrip = document.getElementById('readoutStrip');
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function setReadouts(items) {
+        readoutStrip.innerHTML = items.map((it) => `
+          <div class="metric-card">
+            <div class="metric-label">${it.label}</div>
+            <div class="metric-val" style="color:${it.color || COLORS.ink};">${it.val}</div>
+            ${it.sub ? `<div class="metric-sub">${it.sub}</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // =========================================================================
+      // 1. 複數與純 JS Radix-2 FFT 引擎
+      // =========================================================================
+      const C = {
+        mk: (r, i = 0) => ({ r, i }),
+        add: (a, b) => ({ r: a.r + b.r, i: a.i + b.i }),
+        sub: (a, b) => ({ r: a.r - b.r, i: a.i - b.i }),
+        mul: (a, b) => ({ r: a.r * b.r - a.i * b.i, i: a.r * b.i + a.i * b.r }),
+        conj: (a) => ({ r: a.r, i: -a.i }),
+        abs2: (a) => a.r * a.r + a.i * a.i,
+        abs: (a) => Math.hypot(a.r, a.i),
+        arg: (a) => Math.atan2(a.i, a.r),
+        fmt: (a, d = 2) => `${a.r.toFixed(d)}${a.i >= 0 ? '+' : '-'}${Math.abs(a.i).toFixed(d)}i`,
+      };
+
+      // In-place Radix-2 Cooley-Tukey FFT (re, im Float64Array of length power of 2)
+      function fft(re, im, inverse = false) {
+        const n = re.length;
+        for (let i = 1, j = 0; i < n; i++) {
+          let bit = n >> 1;
+          for (; j & bit; bit >>= 1) j ^= bit;
+          j ^= bit;
+          if (i < j) {
+            [re[i], re[j]] = [re[j], re[i]];
+            [im[i], im[j]] = [im[j], im[i]];
+          }
+        }
+        for (let len = 2; len <= n; len <<= 1) {
+          const ang = ((inverse ? 2 : -2) * Math.PI) / len;
+          const wlenR = Math.cos(ang), wlenI = Math.sin(ang);
+          for (let i = 0; i < n; i += len) {
+            let wR = 1, wI = 0;
+            for (let j = 0; j < len / 2; j++) {
+              const uR = re[i + j], uI = im[i + j];
+              const vR = re[i + j + len / 2] * wR - im[i + j + len / 2] * wI;
+              const vI = re[i + j + len / 2] * wI + im[i + j + len / 2] * wR;
+              re[i + j] = uR + vR; im[i + j] = uI + vI;
+              re[i + j + len / 2] = uR - vR; im[i + j + len / 2] = uI - vI;
+              const nxtR = wR * wlenR - wI * wlenI;
+              wI = wR * wlenI + wI * wlenR; wR = nxtR;
+            }
+          }
+        }
+        if (inverse) {
+          for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+        }
+      }
+
+      // =========================================================================
+      // 2. 全域狀態定義
+      // =========================================================================
+      const state = {
+        module: 'bloch',
+        bloch: {
+          theta: Math.PI / 3, phi: Math.PI / 4,
+          yaw: 0.65, pitch: 0.38, zoom: 1.0,
+          trail: [], gateHist: [],
+          anim: null, // { from, to, t }
+          measCounts: [0, 0], lastMeas: null,
+        },
+        tdse: {
+          preset: 'barrier',
+          N: 256, L: 20, dt: 0.008,
+          k0: 5.5, sig: 0.9, V0: 16.0, a: 0.8, speed: 2,
+          playing: true, t: 0,
+          showProb: true, showV: true, showRe: false, showIm: false,
+          re: new Float64Array(256), im: new Float64Array(256), V: new Float64Array(256),
+        },
+        circuit: {
+          nQ: 2, steps: 6,
+          tool: 'H',
+          grid: [], // steps × nQ
+        },
+        algo: {
+          sub: 'grover', // 'grover' | 'qft'
+          grN: 16, grTarget: 11, grStep: 0, grPlaying: false, grAmps: [],
+          qftPhi: 0.3125, qftN: 4,
+        },
+        op: {
+          sub: 'unc', // 'unc' | 'dec'
+          ta: 90, pa: 0, tb: 90, pb: 90, ts: 30, ps: 45,
+          decChan: 'depol', decP: 0.35, decPlaying: false,
+          yaw: 0.65, pitch: 0.38,
+        },
+      };
+
+      // =========================================================================
+      // 3. HiDPI 畫布與 3D 投影核心
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function clearCanvas(bg = COLORS.paper) {
+        const w = canvasWrap.clientWidth || 740, h = canvasWrap.clientHeight || 500;
+        if (bg === 'transparent') ctx.clearRect(0, 0, w, h);
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); }
+        return { w, h };
+      }
+
+      function projBloch(x, y, z, cx, cy, R, yaw, pitch) {
+        const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const x1 = x * cyw - y * syw;
+        const y1 = x * syw + y * cyw;
+        const y2 = y1 * cp - z * sp;
+        const z2 = y1 * sp + z * cp;
+        return { px: cx + x1 * R, py: cy - z2 * R, depth: y2 };
+      }
+
+      function drawArrowPx(x1, y1, x2, y2, col, lw = 2.4) {
+        const ang = Math.atan2(y2 - y1, x2 - x1), hl = 9;
+        ctx.save();
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hl * Math.cos(ang - 0.42), y2 - hl * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - hl * Math.cos(ang + 0.42), y2 - hl * Math.sin(ang + 0.42));
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. 模組 1：單量子位元與布洛赫球 (Single Qubit & Bloch Sphere)
+      // =========================================================================
+      const GATES_1Q = {
+        X: [[C.mk(0), C.mk(1)], [C.mk(1), C.mk(0)]],
+        Y: [[C.mk(0), C.mk(0, -1)], [C.mk(0, 1), C.mk(0)]],
+        Z: [[C.mk(1), C.mk(0)], [C.mk(0), C.mk(-1)]],
+        H: [[C.mk(Math.SQRT1_2), C.mk(Math.SQRT1_2)], [C.mk(Math.SQRT1_2), C.mk(-Math.SQRT1_2)]],
+        S: [[C.mk(1), C.mk(0)], [C.mk(0), C.mk(0, 1)]],
+        T: [[C.mk(1), C.mk(0)], [C.mk(0), C.mk(Math.SQRT1_2, Math.SQRT1_2)]],
+        Rx: [[C.mk(Math.cos(Math.PI / 8)), C.mk(0, -Math.sin(Math.PI / 8))], [C.mk(0, -Math.sin(Math.PI / 8)), C.mk(Math.cos(Math.PI / 8))]],
+        Ry: [[C.mk(Math.cos(Math.PI / 8)), C.mk(-Math.sin(Math.PI / 8))], [C.mk(Math.sin(Math.PI / 8)), C.mk(Math.cos(Math.PI / 8))]],
+        Rz: [[C.mk(Math.cos(Math.PI / 8), -Math.sin(Math.PI / 8)), C.mk(0)], [C.mk(0), C.mk(Math.cos(Math.PI / 8), Math.sin(Math.PI / 8))]],
+      };
+
+      function blochVec(th, ph) {
+        return { x: Math.sin(th) * Math.cos(ph), y: Math.sin(th) * Math.sin(ph), z: Math.cos(th) };
+      }
+
+      function applyGate1Q(name) {
+        const bl = state.bloch, G = GATES_1Q[name];
+        const a0 = C.mk(Math.cos(bl.theta / 2), 0);
+        const b0 = C.mk(Math.sin(bl.theta / 2) * Math.cos(bl.phi), Math.sin(bl.theta / 2) * Math.sin(bl.phi));
+        const a1 = C.add(C.mul(G[0][0], a0), C.mul(G[0][1], b0));
+        const b1 = C.add(C.mul(G[1][0], a0), C.mul(G[1][1], b0));
+
+        // 去除全域相位以得標準布洛赫角 (θ, φ)
+        const magA = Math.min(1, C.abs(a1));
+        const newTheta = 2 * Math.acos(magA);
+        let newPhi = bl.phi;
+        if (C.abs(b1) > 1e-6 && magA > 1e-6) {
+          newPhi = ((C.arg(b1) - C.arg(a1)) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+        } else if (magA <= 1e-6) {
+          newPhi = 0;
+        }
+
+        const fromV = blochVec(bl.theta, bl.phi);
+        const toV = blochVec(newTheta, newPhi);
+        bl.anim = { fromV, toV, targetTheta: newTheta, targetPhi: newPhi, t: 0 };
+        bl.gateHist.push(name);
+        if (bl.gateHist.length > 14) bl.gateHist.shift();
+        document.getElementById('blGateHist').textContent = '閘歷程：' + bl.gateHist.join(' → ');
+      }
+
+      function drawBlochWireframe(cx, cy, R, yaw, pitch) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.strokeStyle = COLORS.hairline; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // 赤道與經線
+        ctx.strokeStyle = 'rgba(94, 90, 82, 0.24)'; ctx.lineWidth = 1;
+        const drawRing = (fn) => {
+          ctx.beginPath();
+          for (let i = 0; i <= 60; i++) {
+            const a = (i / 60) * Math.PI * 2;
+            const [x, y, z] = fn(a);
+            const p = projBloch(x, y, z, cx, cy, R, yaw, pitch);
+            if (i === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+          }
+          ctx.stroke();
+        };
+        drawRing((a) => [Math.cos(a), Math.sin(a), 0]);
+        drawRing((a) => [Math.cos(a), 0, Math.sin(a)]);
+        drawRing((a) => [0, Math.cos(a), Math.sin(a)]);
+
+        // X, Y, Z 坐標軸與基態標籤
+        const axes = [
+          [[1.18, 0, 0], 'X |+⟩'], [[-1.18, 0, 0], '|−⟩'],
+          [[0, 1.18, 0], 'Y |+i⟩'], [[0, -1.18, 0], '|−i⟩'],
+          [[0, 0, 1.18], 'Z |0⟩'], [[0, 0, -1.18], '|1⟩'],
+        ];
+        const O = projBloch(0, 0, 0, cx, cy, R, yaw, pitch);
+        ctx.strokeStyle = 'rgba(26, 25, 24, 0.35)'; ctx.lineWidth = 1.1;
+        for (let i = 0; i < 6; i += 2) {
+          const p1 = projBloch(...axes[i][0], cx, cy, R, yaw, pitch);
+          const p2 = projBloch(...axes[i + 1][0], cx, cy, R, yaw, pitch);
+          ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+        }
+        ctx.fillStyle = COLORS.muted; ctx.font = '600 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+        axes.forEach(([pt, lbl]) => {
+          const p = projBloch(...pt, cx, cy, R, yaw, pitch);
+          ctx.fillText(lbl, p.px, p.py + 3);
+        });
+        ctx.restore();
+        return O;
+      }
+
+      function renderBloch(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const bl = state.bloch;
+        const pad = 16;
+        const hasMeas = bl.measCounts[0] + bl.measCounts[1] > 0;
+        const leftW = hasMeas ? Math.floor((w - pad * 3) * 0.66) : (w - pad * 2);
+        const cx = pad + leftW / 2, cy = h / 2;
+        const R = Math.min(leftW, h - 60) * 0.37 * bl.zoom;
+
+        const O = drawBlochWireframe(cx, cy, R, bl.yaw, bl.pitch);
+
+        // 繪製軌跡弧線
+        if (bl.trail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(217, 93, 36, 0.45)'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          bl.trail.forEach((v, i) => {
+            const p = projBloch(v.x, v.y, v.z, cx, cy, R, bl.yaw, bl.pitch);
+            if (i === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+          });
+          ctx.stroke(); ctx.restore();
+        }
+
+        // 當前態向量
+        const v = blochVec(bl.theta, bl.phi);
+        const pv = projBloch(v.x, v.y, v.z, cx, cy, R, bl.yaw, bl.pitch);
+        const pvXY = projBloch(v.x, v.y, 0, cx, cy, R, bl.yaw, bl.pitch);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(30, 77, 107, 0.35)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(O.px, O.py); ctx.lineTo(pvXY.px, pvXY.py); ctx.lineTo(pv.px, pv.py); ctx.stroke();
+        ctx.setLineDash([]); ctx.restore();
+
+        drawArrowPx(O.px, O.py, pv.px, pv.py, COLORS.hermes, 3.0);
+        ctx.fillStyle = COLORS.hermes; ctx.beginPath(); ctx.arc(pv.px, pv.py, 5.5, 0, Math.PI * 2); ctx.fill();
+
+        const alpha = C.mk(Math.cos(bl.theta / 2), 0);
+        const beta = C.mk(Math.sin(bl.theta / 2) * Math.cos(bl.phi), Math.sin(bl.theta / 2) * Math.sin(bl.phi));
+        const p0 = C.abs2(alpha), p1 = C.abs2(beta);
+
+        // 右側量測統計直方圖
+        if (hasMeas) {
+          const rx = pad * 2 + leftW, rw = w - rx - pad, rh = h - pad * 2;
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+          ctx.fillRect(rx, pad, rw, rh); ctx.strokeRect(rx, pad, rw, rh);
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+          const tot = bl.measCounts[0] + bl.measCounts[1];
+          ctx.fillText(`量測統計 (N = ${tot})`, rx + 12, pad + 22);
+
+          const baseY = pad + rh - 44, maxH = rh - 96;
+          const bw = Math.min(54, rw * 0.26);
+          [0, 1].forEach((k) => {
+            const emp = bl.measCounts[k] / tot, theo = k === 0 ? p0 : p1;
+            const bx = rx + (k === 0 ? rw * 0.28 : rw * 0.72) - bw / 2;
+            ctx.fillStyle = k === 0 ? 'rgba(30, 77, 107, 0.7)' : 'rgba(217, 93, 36, 0.7)';
+            ctx.fillRect(bx, baseY - emp * maxH, bw, emp * maxH);
+            // 理論值虛線
+            ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2; ctx.setLineDash([4, 2]);
+            ctx.beginPath(); ctx.moveTo(bx - 6, baseY - theo * maxH); ctx.lineTo(bx + bw + 6, baseY - theo * maxH); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = COLORS.ink; ctx.font = '700 11px monospace'; ctx.textAlign = 'center';
+            ctx.fillText(`|${k}⟩`, bx + bw / 2, baseY + 16);
+            ctx.fillText(`${(emp * 100).toFixed(1)}%`, bx + bw / 2, baseY - emp * maxH - 6);
+          });
+          ctx.restore();
+        }
+
+        // 2×2 密度矩陣 ρ = |ψ⟩⟨ψ|
+        const r01 = C.mul(alpha, C.conj(beta)), r10 = C.conj(r01);
+        document.getElementById('blDensityBox').innerHTML = `
+          <div>ρ = |ψ⟩⟨ψ|：</div>
+          <div>[ ${p0.toFixed(3)}, ${C.fmt(r01, 2)} ]</div>
+          <div>[ ${C.fmt(r10, 2)}, ${p1.toFixed(3)} ]</div>
+        `;
+        document.getElementById('telLeft').textContent = `SINGLE QUBIT · |ψ⟩ = ${alpha.r.toFixed(2)}|0⟩ + (${C.fmt(beta, 2)})|1⟩`;
+        document.getElementById('telRight').textContent = '拖曳旋轉 3D 布洛赫球 · 滾輪縮放';
+        setReadouts([
+          { label: '機率 P(0) / P(1)', val: `${(p0 * 100).toFixed(1)}% / ${(p1 * 100).toFixed(1)}%`, color: COLORS.prussian },
+          { label: '布洛赫座標 (⟨X⟩, ⟨Y⟩, ⟨Z⟩)', val: `(${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)})`, color: COLORS.hermes },
+          { label: '純度 Tr(ρ²)', val: '1.0000 (純態 Pure State)', color: COLORS.emerald },
+        ]);
+      }
+
+      // =========================================================================
+      // 5. 模組 2：1D 薛丁格方程與波包動力學 (Split-Step FFT, N=256)
+      // =========================================================================
+      function initTdse() {
+        const td = state.tdse, N = td.N, L = td.L, dx = L / N;
+        const x0 = td.preset === 'sho' ? -3.0 : (td.preset === 'double' ? -2.2 : -4.5);
+        let norm2 = 0;
+
+        for (let i = 0; i < N; i++) {
+          const x = -L / 2 + i * dx;
+          // 位勢 V(x)
+          let vx = 0;
+          if (td.preset === 'barrier') vx = Math.abs(x - 0.5) <= td.a / 2 ? td.V0 : 0;
+          else if (td.preset === 'well') vx = Math.abs(x) <= td.a * 2.2 ? -td.V0 * 0.6 : 0;
+          else if (td.preset === 'sho') vx = 0.5 * 1.4 * x * x;
+          else if (td.preset === 'double') vx = 0.12 * Math.pow(x * x - 4.8, 2);
+          td.V[i] = vx;
+
+          // 初始高斯波包
+          const env = Math.exp(-Math.pow((x - x0) / td.sig, 2) * 0.5);
+          const kInit = (td.preset === 'sho' || td.preset === 'double') ? 0 : td.k0;
+          td.re[i] = env * Math.cos(kInit * x);
+          td.im[i] = env * Math.sin(kInit * x);
+          norm2 += (td.re[i] * td.re[i] + td.im[i] * td.im[i]) * dx;
+        }
+        const invN = 1 / Math.sqrt(norm2 || 1);
+        for (let i = 0; i < N; i++) { td.re[i] *= invN; td.im[i] *= invN; }
+        td.t = 0;
+      }
+
+      function stepTdse() {
+        const td = state.tdse, N = td.N, L = td.L, dt = td.dt;
+        // 1. Half-step potential: ψ *= exp(-i V dt / 2)
+        for (let i = 0; i < N; i++) {
+          const ang = -0.5 * td.V[i] * dt;
+          const c = Math.cos(ang), s = Math.sin(ang);
+          const r = td.re[i], im = td.im[i];
+          td.re[i] = r * c - im * s; td.im[i] = r * s + im * c;
+        }
+        // 2. FFT -> Kinetic full step: ψ_k *= exp(-i k^2 dt / 2) -> IFFT
+        fft(td.re, td.im, false);
+        const dk = (2 * Math.PI) / L;
+        for (let i = 0; i < N; i++) {
+          const ki = (i < N / 2 ? i : i - N) * dk;
+          const ang = -0.5 * ki * ki * dt;
+          const c = Math.cos(ang), s = Math.sin(ang);
+          const r = td.re[i], im = td.im[i];
+          td.re[i] = r * c - im * s; td.im[i] = r * s + im * c;
+        }
+        fft(td.re, td.im, true);
+        // 3. Half-step potential
+        for (let i = 0; i < N; i++) {
+          const ang = -0.5 * td.V[i] * dt;
+          const c = Math.cos(ang), s = Math.sin(ang);
+          const r = td.re[i], im = td.im[i];
+          td.re[i] = r * c - im * s; td.im[i] = r * s + im * c;
+        }
+        td.t += dt;
+      }
+
+      function renderTdse(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const td = state.tdse, N = td.N, L = td.L, dx = L / N;
+        const padL = 50, padR = 22, padT = 22, padB = 36;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        const mapX = (x) => padL + ((x + L / 2) / L) * pw;
+        const baseY = padT + ph * 0.72;
+        const probScale = ph * 0.62;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(padL, padT, pw, ph); ctx.strokeRect(padL, padT, pw, ph);
+        ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+
+        // 零基準線
+        ctx.strokeStyle = 'rgba(94,90,82,0.35)';
+        ctx.beginPath(); ctx.moveTo(padL, baseY); ctx.lineTo(padL + pw, baseY); ctx.stroke();
+
+        // 位勢場 V(x)
+        if (td.showV) {
+          const vMax = Math.max(10, ...td.V.map(Math.abs));
+          ctx.fillStyle = 'rgba(176, 137, 40, 0.16)'; ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(padL, baseY);
+          for (let i = 0; i < N; i++) {
+            const x = -L / 2 + i * dx;
+            ctx.lineTo(mapX(x), baseY - (td.V[i] / vMax) * (ph * 0.45));
+          }
+          ctx.lineTo(padL + pw, baseY); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+
+        // 計算觀測量與繪製機率密度 |ψ|² (相位著色)
+        let norm = 0, T_prob = 0, R_prob = 0, ex = 0, ex2 = 0;
+        const barW = pw / N + 0.6;
+        for (let i = 0; i < N; i++) {
+          const x = -L / 2 + i * dx;
+          const p = td.re[i] * td.re[i] + td.im[i] * td.im[i];
+          norm += p * dx; ex += x * p * dx; ex2 += x * x * p * dx;
+          if (x > 0.5 + td.a / 2) T_prob += p * dx;
+          else if (x < 0.5 - td.a / 2) R_prob += p * dx;
+
+          if (td.showProb && p > 1e-4) {
+            const phase = Math.atan2(td.im[i], td.re[i]);
+            const hue = ((phase / (2 * Math.PI)) * 360 + 360) % 360;
+            ctx.fillStyle = `hsla(${hue.toFixed(0)}, 62%, 48%, 0.58)`;
+            const py = baseY - p * probScale;
+            ctx.fillRect(mapX(x), py, barW, baseY - py);
+          }
+        }
+
+        // Re(ψ) 與 Im(ψ)
+        const plotWave = (arr, col) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.beginPath();
+          for (let i = 0; i < N; i++) {
+            const py = baseY - arr[i] * (ph * 0.34);
+            if (i === 0) ctx.moveTo(mapX(-L / 2 + i * dx), py); else ctx.lineTo(mapX(-L / 2 + i * dx), py);
+          }
+          ctx.stroke();
+        };
+        if (td.showRe) plotWave(td.re, COLORS.prussian);
+        if (td.showIm) plotWave(td.im, COLORS.hermes);
+
+        // 機率密度外輪廓
+        if (td.showProb) {
+          ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8; ctx.beginPath();
+          for (let i = 0; i < N; i++) {
+            const p = td.re[i] * td.re[i] + td.im[i] * td.im[i];
+            const py = baseY - p * probScale;
+            if (i === 0) ctx.moveTo(mapX(-L / 2 + i * dx), py); else ctx.lineTo(mapX(-L / 2 + i * dx), py);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 以 FFT 計算動量期望值 ⟨p⟩ 與 Δp
+        const kRe = new Float64Array(td.re), kIm = new Float64Array(td.im);
+        fft(kRe, kIm, false);
+        const dk = (2 * Math.PI) / L;
+        let kNorm = 0, ep = 0, ep2 = 0;
+        for (let i = 0; i < N; i++) {
+          const ki = (i < N / 2 ? i : i - N) * dk;
+          const pk = kRe[i] * kRe[i] + kIm[i] * kIm[i];
+          kNorm += pk; ep += ki * pk; ep2 += ki * ki * pk;
+        }
+        ep /= Math.max(1e-12, kNorm); ep2 /= Math.max(1e-12, kNorm);
+        const dxStd = Math.sqrt(Math.max(0, ex2 - ex * ex));
+        const dpStd = Math.sqrt(Math.max(0, ep2 - ep * ep));
+        const uncProd = dxStd * dpStd;
+
+        document.getElementById('telLeft').textContent = `1D SCHRÖDINGER TDSE · t = ${td.t.toFixed(2)} · SPLIT-STEP FFT (N=256)`;
+        document.getElementById('telRight').textContent = '色彩代表複波函數相位 arg(ψ) · 金色區為位勢 V(x)';
+        setReadouts([
+          { label: '歸一化範數 ∫|ψ|²dx', val: norm.toFixed(5), sub: '么正演化嚴格守恆 ✓', color: COLORS.emerald },
+          { label: '穿透率 T / 反射率 R', val: `${(T_prob * 100).toFixed(1)}% / ${(R_prob * 100).toFixed(1)}%`, color: COLORS.hermes },
+          { label: '期望值 ⟨x⟩ / ⟨p⟩', val: `${ex.toFixed(2)} / ${ep.toFixed(2)}`, color: COLORS.prussian },
+          { label: '海森堡不確定性 Δx·Δp', val: uncProd.toFixed(3), sub: `Δx=${dxStd.toFixed(2)}, Δp=${dpStd.toFixed(2)} (≥0.5 ✓)`, color: COLORS.gold },
+        ]);
+      }
+
+      // =========================================================================
+      // 6. 模組 3：多量子位元電路與糾纏分析 (Exact 2^n Statevector Simulator)
+      // =========================================================================
+      function initCircuitGrid(nQ) {
+        state.circuit.nQ = nQ;
+        state.circuit.grid = Array.from({ length: state.circuit.steps }, () => new Array(nQ).fill(null));
+      }
+
+      function loadCircuitPreset(key) {
+        const c = state.circuit;
+        if (key === 'ghz' || key === 'w_approx') initCircuitGrid(3);
+        else initCircuitGrid(2);
+        document.querySelectorAll('.circ-nq').forEach((b) => b.classList.toggle('btn-ink', +b.dataset.n === c.nQ));
+
+        if (key === 'phi_p') { c.grid[0][0] = 'H'; c.grid[1][0] = 'CNOT_C'; c.grid[1][1] = 'CNOT_T'; }
+        else if (key === 'psi_m') { c.grid[0][0] = 'X'; c.grid[0][1] = 'X'; c.grid[1][0] = 'H'; c.grid[2][0] = 'CNOT_C'; c.grid[2][1] = 'CNOT_T'; }
+        else if (key === 'ghz') { c.grid[0][0] = 'H'; c.grid[1][0] = 'CNOT_C'; c.grid[1][1] = 'CNOT_T'; c.grid[2][1] = 'CNOT_C'; c.grid[2][2] = 'CNOT_T'; }
+        else if (key === 'w_approx') { c.grid[0][0] = 'H'; c.grid[1][0] = 'CNOT_C'; c.grid[1][1] = 'CNOT_T'; c.grid[2][0] = 'X'; c.grid[3][1] = 'CNOT_C'; c.grid[3][2] = 'CNOT_T'; }
+        else if (key === 'kickback') { c.grid[0][0] = 'H'; c.grid[0][1] = 'X'; c.grid[1][1] = 'H'; c.grid[2][0] = 'CNOT_C'; c.grid[2][1] = 'CNOT_T'; }
+        else { c.grid[0][0] = 'H'; c.grid[0][1] = 'T'; }
+      }
+
+      function simulateCircuit() {
+        const { nQ, steps, grid } = state.circuit;
+        const dim = 1 << nQ;
+        let sv = Array.from({ length: dim }, (_, i) => (i === 0 ? C.mk(1, 0) : C.mk(0, 0)));
+
+        const apply1Q = (q, mat) => {
+          const bit = 1 << (nQ - 1 - q);
+          const next = sv.slice();
+          for (let i = 0; i < dim; i++) {
+            if ((i & bit) === 0) {
+              const j = i | bit;
+              const a = sv[i], b = sv[j];
+              next[i] = C.add(C.mul(mat[0][0], a), C.mul(mat[0][1], b));
+              next[j] = C.add(C.mul(mat[1][0], a), C.mul(mat[1][1], b));
+            }
+          }
+          sv = next;
+        };
+
+        for (let s = 0; s < steps; s++) {
+          const col = grid[s];
+          // 2-qubit gates first
+          const cnotC = col.indexOf('CNOT_C'), cnotT = col.indexOf('CNOT_T');
+          if (cnotC >= 0 && cnotT >= 0) {
+            const bC = 1 << (nQ - 1 - cnotC), bT = 1 << (nQ - 1 - cnotT);
+            const next = sv.slice();
+            for (let i = 0; i < dim; i++) if ((i & bC) && !(i & bT)) { const j = i | bT; next[i] = sv[j]; next[j] = sv[i]; }
+            sv = next;
+          }
+          const cz1 = col.indexOf('CZ_1'), cz2 = col.indexOf('CZ_2');
+          if (cz1 >= 0 && cz2 >= 0) {
+            const b1 = 1 << (nQ - 1 - cz1), b2 = 1 << (nQ - 1 - cz2);
+            for (let i = 0; i < dim; i++) if ((i & b1) && (i & b2)) sv[i] = C.mk(-sv[i].r, -sv[i].i);
+          }
+          const sw1 = col.indexOf('SW_1'), sw2 = col.indexOf('SW_2');
+          if (sw1 >= 0 && sw2 >= 0) {
+            const b1 = 1 << (nQ - 1 - sw1), b2 = 1 << (nQ - 1 - sw2);
+            const next = sv.slice();
+            for (let i = 0; i < dim; i++) {
+              const v1 = Boolean(i & b1), v2 = Boolean(i & b2);
+              if (v1 !== v2) { const j = i ^ b1 ^ b2; next[i] = sv[j]; }
+            }
+            sv = next;
+          }
+          // 1-qubit gates
+          for (let q = 0; q < nQ; q++) {
+            const g = col[q];
+            if (g && GATES_1Q[g]) apply1Q(q, GATES_1Q[g]);
+          }
+        }
+
+        // 計算 Qubit 0 之約化密度矩陣 ρ_A = Tr_B(|ψ⟩⟨ψ|)
+        const half = dim >> 1;
+        let r00 = 0, r11 = 0, r01 = C.mk(0, 0);
+        for (let b = 0; b < half; b++) {
+          const c0 = sv[b], c1 = sv[b | half];
+          r00 += C.abs2(c0); r11 += C.abs2(c1);
+          r01 = C.add(r01, C.mul(c0, C.conj(c1)));
+        }
+        const purity = r00 * r00 + r11 * r11 + 2 * C.abs2(r01);
+        const disc = Math.sqrt(Math.max(0, (r00 - r11) ** 2 + 4 * C.abs2(r01)));
+        const l1 = Math.max(0, Math.min(1, 0.5 * (1 + disc)));
+        const l2 = Math.max(0, Math.min(1, 0.5 * (1 - disc)));
+        const entropy = (l1 > 1e-9 ? -l1 * Math.log2(l1) : 0) + (l2 > 1e-9 ? -l2 * Math.log2(l2) : 0);
+
+        return { sv, dim, r00, r11, r01, purity, entropy };
+      }
+
+      let circGridGeom = null;
+
+      function renderCircuit(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const c = state.circuit, { sv, dim, r00, r11, r01, purity, entropy } = simulateCircuit();
+        const pad = 16, topH = Math.floor((h - pad * 3) * 0.48);
+
+        // --- 上半部：互動量子電路網格 ---
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(pad, pad, w - pad * 2, topH); ctx.strokeRect(pad, pad, w - pad * 2, topH);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText(`互動量子電路編輯器 (工具：${c.tool} · 點擊網格放置或移除)`, pad + 10, pad + 20);
+
+        const gx = pad + 54, gy = pad + 42, gw = w - pad * 2 - 74, gh = topH - 56;
+        const stepW = gw / c.steps, rowH = gh / c.nQ;
+        circGridGeom = { gx, gy, stepW, rowH, steps: c.steps, nQ: c.nQ };
+
+        for (let q = 0; q < c.nQ; q++) {
+          const wy = gy + (q + 0.5) * rowH;
+          ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(gx, wy); ctx.lineTo(gx + gw, wy); ctx.stroke();
+          ctx.fillStyle = COLORS.prussian; ctx.font = '700 12px monospace'; ctx.textAlign = 'right';
+          ctx.fillText(`q${q} |0⟩`, gx - 8, wy + 4);
+        }
+
+        for (let s = 0; s < c.steps; s++) {
+          const sx = gx + (s + 0.5) * stepW;
+          const col = c.grid[s];
+          // 雙位元連線
+          const pair = (a, b, colLine) => {
+            const i1 = col.indexOf(a), i2 = col.indexOf(b);
+            if (i1 >= 0 && i2 >= 0) {
+              ctx.strokeStyle = colLine; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.moveTo(sx, gy + (i1 + 0.5) * rowH); ctx.lineTo(sx, gy + (i2 + 0.5) * rowH); ctx.stroke();
+            }
+          };
+          pair('CNOT_C', 'CNOT_T', COLORS.prussian);
+          pair('CZ_1', 'CZ_2', COLORS.emerald);
+          pair('SW_1', 'SW_2', COLORS.gold);
+
+          for (let q = 0; q < c.nQ; q++) {
+            const wy = gy + (q + 0.5) * rowH, g = col[q];
+            if (!g) {
+              ctx.fillStyle = 'rgba(216,211,200,0.35)';
+              ctx.beginPath(); ctx.arc(sx, wy, 4, 0, Math.PI * 2); ctx.fill();
+            } else if (g === 'CNOT_C' || g === 'CZ_1' || g === 'CZ_2') {
+              ctx.fillStyle = g.startsWith('CZ') ? COLORS.emerald : COLORS.prussian;
+              ctx.beginPath(); ctx.arc(sx, wy, 6.5, 0, Math.PI * 2); ctx.fill();
+            } else if (g === 'CNOT_T') {
+              ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = COLORS.prussian; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.arc(sx, wy, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(sx - 8, wy); ctx.lineTo(sx + 8, wy); ctx.moveTo(sx, wy - 8); ctx.lineTo(sx, wy + 8); ctx.stroke();
+            } else if (g === 'SW_1' || g === 'SW_2') {
+              ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 2.4;
+              ctx.beginPath(); ctx.moveTo(sx - 7, wy - 7); ctx.lineTo(sx + 7, wy + 7); ctx.moveTo(sx + 7, wy - 7); ctx.lineTo(sx - 7, wy + 7); ctx.stroke();
+            } else {
+              ctx.fillStyle = g === 'H' ? COLORS.hermes : COLORS.prussian;
+              ctx.beginPath(); ctx.roundRect(sx - 15, wy - 14, 30, 28, 4); ctx.fill();
+              ctx.fillStyle = '#FFFFFF'; ctx.font = '700 12px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(g, sx, wy);
+            }
+          }
+        }
+        ctx.restore();
+
+        // --- 下半部：基態機率 |c_k|² 與相位輪條圖 ---
+        const by = pad * 2 + topH, bh = h - by - pad;
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = COLORS.hairline;
+        ctx.fillRect(pad, by, w - pad * 2, bh); ctx.strokeRect(pad, by, w - pad * 2, bh);
+        ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+        ctx.fillText(`狀態向量機率分佈 |cₖ|² 與相位色彩 (2^${c.nQ} = ${dim} 計算基態)`, pad + 10, by + 20);
+
+        const baseY = by + bh - 34, maxH = bh - 72;
+        const slotW = (w - pad * 2 - 40) / dim, bw = Math.min(46, slotW * 0.62);
+        for (let k = 0; k < dim; k++) {
+          const prob = C.abs2(sv[k]), ph = C.arg(sv[k]);
+          const hue = ((ph / (2 * Math.PI)) * 360 + 360) % 360;
+          const bx = pad + 20 + (k + 0.5) * slotW;
+          ctx.fillStyle = prob > 1e-4 ? `hsl(${hue.toFixed(0)}, 60%, 48%)` : COLORS.hairline;
+          ctx.fillRect(bx - bw / 2, baseY - prob * maxH, bw, prob * maxH);
+          ctx.fillStyle = COLORS.ink; ctx.font = '600 10.5px monospace'; ctx.textAlign = 'center';
+          ctx.fillText(`|${k.toString(2).padStart(c.nQ, '0')}⟩`, bx, baseY + 14);
+          if (prob > 0.005) ctx.fillText(`${(prob * 100).toFixed(1)}%`, bx, baseY - prob * maxH - 6);
+        }
+        ctx.restore();
+
+        const entBadge = document.getElementById('entBadge');
+        if (entropy < 0.02) { entBadge.textContent = '分離態 (Separable)'; entBadge.className = 'badge badge-ok'; }
+        else if (entropy > 0.98) { entBadge.textContent = '最大糾纏態 (Maximally Entangled)'; entBadge.className = 'badge badge-warn'; }
+        else { entBadge.textContent = '部分糾纏 (Partially Entangled)'; entBadge.className = 'badge badge-info'; }
+
+        document.getElementById('circEntBox').innerHTML = `
+          <div>ρ_A = [ ${r00.toFixed(3)}, ${C.fmt(r01, 2)} ; ${C.fmt(C.conj(r01), 2)}, ${r11.toFixed(3)} ]</div>
+          <div>純度 Tr(ρ_A²) = <strong>${purity.toFixed(4)}</strong></div>
+          <div>糾纏熵 S(ρ_A) = <strong style="color:var(--hermes);">${entropy.toFixed(4)} bits</strong></div>
+        `;
+        document.getElementById('telLeft').textContent = `MULTI-QUBIT CIRCUIT · ${c.nQ} QUBITS · S(ρ_A) = ${entropy.toFixed(3)} bits`;
+        setReadouts([
+          { label: '糾纏熵 S(ρ_A)', val: `${entropy.toFixed(4)} bits`, color: entropy > 0.9 ? COLORS.hermes : COLORS.emerald },
+          { label: '約化純度 Tr(ρ_A²)', val: purity.toFixed(4), sub: purity > 0.99 ? '純態 (無糾纏)' : '混合態 (存在糾纏)', color: COLORS.prussian },
+        ]);
+      }
+
+      // =========================================================================
+      // 7. 模組 4：量子演算法實驗台 (Grover's Search & QFT / QPE)
+      // =========================================================================
+      function resetGrover() {
+        const a = state.algo, N = a.grN;
+        a.grTarget = Math.max(0, Math.min(N - 1, a.grTarget));
+        a.grAmps = new Array(N).fill(1 / Math.sqrt(N));
+        a.grStep = 0; a.grPlaying = false;
+      }
+
+      function stepGrover() {
+        const a = state.algo, N = a.grN, amps = a.grAmps;
+        // 1. Oracle: flip phase of target ω
+        amps[a.grTarget] = -amps[a.grTarget];
+        // 2. Diffusion: inversion about the mean
+        const mean = amps.reduce((s, v) => s + v, 0) / N;
+        for (let i = 0; i < N; i++) amps[i] = 2 * mean - amps[i];
+        a.grStep++;
+      }
+
+      function renderAlgo(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const a = state.algo, pad = 16;
+
+        if (a.sub === 'grover') {
+          const N = a.grN, kOpt = Math.floor((Math.PI / 4) * Math.sqrt(N));
+          const leftW = Math.floor((w - pad * 3) * 0.42), rightX = pad * 2 + leftW, rightW = w - rightX - pad;
+          const ph = h - pad * 2;
+
+          // 左圖：span(|s'⟩, |ω⟩) 2D 幾何旋轉平面
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = COLORS.hairline;
+          ctx.fillRect(pad, pad, leftW, ph); ctx.strokeRect(pad, pad, leftW, ph);
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+          ctx.fillText(`Grover 幾何旋轉 (k=${a.grStep}, 最佳 k*=${kOpt})`, pad + 10, pad + 20);
+
+          const cx = pad + leftW * 0.25, cy = pad + ph * 0.78, R = Math.min(leftW * 0.65, ph * 0.65);
+          ctx.strokeStyle = COLORS.hairline; ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, 0.2); ctx.stroke();
+          drawArrowPx(cx, cy, cx + R * 1.06, cy, COLORS.muted, 1.4);
+          drawArrowPx(cx, cy, cx, cy - R * 1.06, COLORS.muted, 1.4);
+          ctx.fillStyle = COLORS.muted; ctx.font = '600 11px monospace';
+          ctx.fillText("|s'⟩", cx + R * 0.98, cy + 16);
+          ctx.fillText('|ω⟩', cx - 22, cy - R * 0.96);
+
+          const theta = Math.asin(1 / Math.sqrt(N));
+          const curAng = (2 * a.grStep + 1) * theta;
+          drawArrowPx(cx, cy, cx + R * Math.cos(theta), cy - R * Math.sin(theta), 'rgba(30,77,107,0.35)', 1.6);
+          drawArrowPx(cx, cy, cx + R * Math.cos(curAng), cy - R * Math.sin(curAng), COLORS.hermes, 2.8);
+          ctx.restore();
+
+          // 右圖：振幅長條圖與平均線
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = COLORS.hairline;
+          ctx.fillRect(rightX, pad, rightW, ph); ctx.strokeRect(rightX, pad, rightW, ph);
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+          ctx.fillText(`振幅放大分佈 (N=${N}, 目標 |${a.grTarget}⟩)`, rightX + 10, pad + 20);
+
+          const baseY = pad + ph * 0.78, maxH = ph * 0.62;
+          const bw = (rightW - 32) / N;
+          const meanVal = a.grAmps.reduce((s, v) => s + v, 0) / N;
+
+          ctx.strokeStyle = COLORS.hairline; ctx.beginPath(); ctx.moveTo(rightX + 14, baseY); ctx.lineTo(rightX + rightW - 14, baseY); ctx.stroke();
+          ctx.strokeStyle = COLORS.emerald; ctx.setLineDash([5, 3]); ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(rightX + 14, baseY - meanVal * maxH); ctx.lineTo(rightX + rightW - 14, baseY - meanVal * maxH); ctx.stroke();
+          ctx.setLineDash([]);
+
+          a.grAmps.forEach((v, i) => {
+            const bx = rightX + 16 + i * bw;
+            ctx.fillStyle = i === a.grTarget ? COLORS.hermes : COLORS.prussian;
+            const py = baseY - v * maxH;
+            ctx.fillRect(bx + 0.5, Math.min(baseY, py), Math.max(1.5, bw - 1), Math.abs(baseY - py));
+          });
+          ctx.restore();
+
+          const pTgt = a.grAmps[a.grTarget] ** 2;
+          document.getElementById('grInfoBox').innerHTML = `
+            <div>當前步數 k = <strong>${a.grStep}</strong> · 最佳步數 k* = <strong>${kOpt}</strong></div>
+            <div>目標成功機率 P(ω) = <strong style="color:var(--hermes);">${(pTgt * 100).toFixed(2)}%</strong></div>
+          `;
+          document.getElementById('telLeft').textContent = `GROVER SEARCH · N=${N}, k=${a.grStep}, P(ω)=${(pTgt * 100).toFixed(1)}%`;
+          setReadouts([
+            { label: '目標態成功機率 P(ω)', val: `${(pTgt * 100).toFixed(2)}%`, color: COLORS.hermes },
+            { label: '最佳疊代步數 k* = ⌊(π/4)√N⌋', val: `${kOpt} 步`, sub: `旋轉角 2θ = ${(2 * theta * 180 / Math.PI).toFixed(1)}°`, color: COLORS.prussian },
+          ]);
+        } else {
+          // 4B: QFT & Phase Estimation
+          const n = a.qftN, N = 1 << n, phi = a.qftPhi;
+          const probs = [];
+          let bestK = 0, bestP = 0;
+          for (let k = 0; k < N; k++) {
+            let sr = 0, si = 0;
+            for (let j = 0; j < N; j++) {
+              const ang = 2 * Math.PI * (phi - k / N) * j;
+              sr += Math.cos(ang); si += Math.sin(ang);
+            }
+            const p = (sr * sr + si * si) / (N * N);
+            probs.push(p);
+            if (p > bestP) { bestP = p; bestK = k; }
+          }
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = COLORS.hairline;
+          ctx.fillRect(pad, pad, w - pad * 2, h - pad * 2); ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+          ctx.fillText(`QFT 相位估計干涉機率分佈 (n=${n} Qubits, N=${N} 態)`, pad + 12, pad + 22);
+
+          const baseY = h - pad - 42, maxH = h - pad * 2 - 90;
+          const bw = (w - pad * 2 - 48) / N;
+          probs.forEach((p, k) => {
+            const bx = pad + 24 + k * bw;
+            ctx.fillStyle = k === bestK ? COLORS.hermes : COLORS.prussian;
+            ctx.fillRect(bx + 1, baseY - p * maxH, Math.max(2, bw - 2), p * maxH);
+            if (N <= 16 || k % 4 === 0) {
+              ctx.fillStyle = COLORS.muted; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+              ctx.fillText(String(k), bx + bw / 2, baseY + 15);
+            }
+          });
+          ctx.restore();
+
+          const estPhi = bestK / N;
+          document.getElementById('qftInfoBox').innerHTML = `
+            <div>真實相位 φ = <strong>${phi.toFixed(4)}</strong></div>
+            <div>峰值狀態 |${bestK}⟩ → 估計 φ̂ = ${bestK}/${N} = <strong style="color:var(--hermes);">${estPhi.toFixed(4)}</strong></div>
+            <div>峰值機率 = <strong style="color:var(--emerald);">${(bestP * 100).toFixed(2)}%</strong></div>
+          `;
+          document.getElementById('telLeft').textContent = `QFT PHASE ESTIMATION · φ=${phi.toFixed(4)} → φ̂=${estPhi.toFixed(4)}`;
+          setReadouts([
+            { label: '真實相位 φ / 估計 φ̂', val: `${phi.toFixed(4)} / ${estPhi.toFixed(4)}`, color: COLORS.hermes },
+            { label: '峰值量測機率', val: `${(bestP * 100).toFixed(2)}%`, color: COLORS.emerald },
+          ]);
+        }
+      }
+
+      // =========================================================================
+      // 8. 模組 5：算符譜、羅伯遜不確定性與退相干 (Operators & Decoherence)
+      // =========================================================================
+      function renderOp(bg = COLORS.paper) {
+        const { w, h } = clearCanvas(bg);
+        const o = state.op, pad = 16;
+
+        if (o.sub === 'unc') {
+          const toVec = (td, pd) => {
+            const t = (td * Math.PI) / 180, p = (pd * Math.PI) / 180;
+            return { x: Math.sin(t) * Math.cos(p), y: Math.sin(t) * Math.sin(p), z: Math.cos(t) };
+          };
+          const nA = toVec(o.ta, o.pa), nB = toVec(o.tb, o.pb), r = toVec(o.ts, o.ps);
+          const dot = (u, v) => u.x * v.x + u.y * v.y + u.z * v.z;
+          const cross = (u, v) => ({ x: u.y * v.z - u.z * v.y, y: u.z * v.x - u.x * v.z, z: u.x * v.y - u.y * v.x });
+
+          const expA = dot(nA, r), expB = dot(nB, r);
+          const dA = Math.sqrt(Math.max(0, 1 - expA * expA));
+          const dB = Math.sqrt(Math.max(0, 1 - expB * expB));
+          const prod = dA * dB;
+          // [A, B] = 2i (nA × nB)·σ => ½|⟨[A,B]⟩| = |(nA × nB)·r|
+          const bound = Math.abs(dot(cross(nA, nB), r));
+
+          const leftW = Math.floor((w - pad * 3) * 0.56);
+          const cx = pad + leftW / 2, cy = h / 2, R = Math.min(leftW, h - 60) * 0.37;
+          const O = drawBlochWireframe(cx, cy, R, o.yaw, o.pitch);
+
+          const pA = projBloch(nA.x, nA.y, nA.z, cx, cy, R, o.yaw, o.pitch);
+          const pB = projBloch(nB.x, nB.y, nB.z, cx, cy, R, o.yaw, o.pitch);
+          const pS = projBloch(r.x, r.y, r.z, cx, cy, R, o.yaw, o.pitch);
+          drawArrowPx(O.px, O.py, pA.px, pA.py, COLORS.prussian, 2.4);
+          drawArrowPx(O.px, O.py, pB.px, pB.py, COLORS.emerald, 2.4);
+          drawArrowPx(O.px, O.py, pS.px, pS.py, COLORS.hermes, 3.0);
+
+          // 右側羅伯遜不確定性儀表條
+          const rx = pad * 2 + leftW, rw = w - rx - pad, rh = h - pad * 2;
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = COLORS.hairline;
+          ctx.fillRect(rx, pad, rw, rh); ctx.strokeRect(rx, pad, rw, rh);
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+          ctx.fillText('羅伯遜不確定性驗證 ΔA·ΔB ≥ ½|⟨[A,B]⟩|', rx + 12, pad + 24);
+
+          const gx = rx + 24, gw = rw - 48, by = pad + rh * 0.55;
+          ctx.fillStyle = COLORS.panel; ctx.fillRect(gx, by - 16, gw, 32);
+          ctx.fillStyle = 'rgba(44, 110, 73, 0.35)'; ctx.fillRect(gx, by - 16, gw * prod, 32);
+          ctx.fillStyle = 'rgba(217, 93, 36, 0.65)'; ctx.fillRect(gx, by - 16, gw * bound, 32);
+          ctx.strokeStyle = COLORS.ink; ctx.strokeRect(gx, by - 16, gw, 32);
+
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 11px monospace';
+          ctx.fillText(`½|⟨[A,B]⟩| = ${bound.toFixed(4)} (下界)`, gx, by - 26);
+          ctx.fillText(`ΔA · ΔB = ${prod.toFixed(4)} (實際乘積 ✓)`, gx, by + 34);
+          ctx.restore();
+
+          document.getElementById('opUncBox').innerHTML = `
+            <div>特徵值：λ(A) = ±1 · λ(B) = ±1</div>
+            <div>ΔA = ${dA.toFixed(3)} · ΔB = ${dB.toFixed(3)}</div>
+            <div style="color:var(--emerald);font-weight:700;">ΔA·ΔB (${prod.toFixed(4)}) ≥ ½|⟨[A,B]⟩| (${bound.toFixed(4)}) ✓</div>
+          `;
+          document.getElementById('telLeft').textContent = 'ROBERTSON UNCERTAINTY · ΔA·ΔB ≥ ½|⟨[A,B]⟩|';
+          setReadouts([
+            { label: 'ΔA / ΔB', val: `${dA.toFixed(3)} / ${dB.toFixed(3)}`, color: COLORS.prussian },
+            { label: '乘積 ΔA·ΔB', val: prod.toFixed(4), color: COLORS.emerald },
+            { label: '對易下界 ½|⟨[A,B]⟩|', val: bound.toFixed(4), color: COLORS.hermes },
+          ]);
+        } else {
+          // 5B: Quantum Decoherence Channels
+          const p = o.decP, ch = o.decChan;
+          const mapVec = (v, pv) => {
+            if (ch === 'depol') return { x: (1 - pv) * v.x, y: (1 - pv) * v.y, z: (1 - pv) * v.z };
+            if (ch === 'amp') return { x: Math.sqrt(1 - pv) * v.x, y: Math.sqrt(1 - pv) * v.y, z: (1 - pv) * v.z + pv };
+            return { x: Math.sqrt(1 - pv) * v.x, y: Math.sqrt(1 - pv) * v.y, z: v.z };
+          };
+          const initV = { x: Math.sin(1.1) * Math.cos(0.7), y: Math.sin(1.1) * Math.sin(0.7), z: Math.cos(1.1) };
+          const curV = mapVec(initV, p);
+
+          const leftW = Math.floor((w - pad * 3) * 0.54);
+          const cx = pad + leftW / 2, cy = h / 2, R = Math.min(leftW, h - 60) * 0.37;
+          const O = drawBlochWireframe(cx, cy, R, o.yaw, o.pitch);
+
+          // 繪製收縮後的布洛赫橢球赤道與經線
+          ctx.save();
+          ctx.strokeStyle = 'rgba(217, 93, 36, 0.55)'; ctx.lineWidth = 1.6;
+          const drawShrunk = (fn) => {
+            ctx.beginPath();
+            for (let i = 0; i <= 48; i++) {
+              const a = (i / 48) * Math.PI * 2;
+              const [x, y, z] = fn(a);
+              const mv = mapVec({ x, y, z }, p);
+              const pr = projBloch(mv.x, mv.y, mv.z, cx, cy, R, o.yaw, o.pitch);
+              if (i === 0) ctx.moveTo(pr.px, pr.py); else ctx.lineTo(pr.px, pr.py);
+            }
+            ctx.stroke();
+          };
+          drawShrunk((a) => [Math.cos(a), Math.sin(a), 0]);
+          drawShrunk((a) => [Math.cos(a), 0, Math.sin(a)]);
+          ctx.restore();
+
+          const pv = projBloch(curV.x, curV.y, curV.z, cx, cy, R, o.yaw, o.pitch);
+          drawArrowPx(O.px, O.py, pv.px, pv.py, COLORS.hermes, 2.8);
+
+          // 右側：Purity Tr(ρ²) 與 Von Neumann Entropy S(ρ) vs p
+          const rx = pad * 2 + leftW, rw = w - rx - pad, rh = h - pad * 2;
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = COLORS.hairline;
+          ctx.fillRect(rx, pad, rw, rh); ctx.strokeRect(rx, pad, rw, rh);
+          ctx.fillStyle = COLORS.ink; ctx.font = '700 12px Georgia, "Noto Serif TC", serif';
+          ctx.fillText('純度 Tr(ρ²) (藍) 與 馮諾伊曼熵 S(ρ) (橘)', rx + 12, pad + 22);
+
+          const gx = rx + 24, gw = rw - 40, baseY = pad + rh - 30, gh = rh - 76;
+          const metricsAt = (pv) => {
+            const mv = mapVec(initV, pv);
+            const rLen = Math.min(1, Math.hypot(mv.x, mv.y, mv.z));
+            const pur = 0.5 * (1 + rLen * rLen);
+            const l1 = 0.5 * (1 + rLen), l2 = 0.5 * (1 - rLen);
+            const ent = (l1 > 1e-9 ? -l1 * Math.log2(l1) : 0) + (l2 > 1e-9 ? -l2 * Math.log2(l2) : 0);
+            return { pur, ent, rLen };
+          };
+          const drawM = (key, col) => {
+            ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+            for (let i = 0; i <= 60; i++) {
+              const pv = i / 60, val = metricsAt(pv)[key];
+              const px = gx + pv * gw, py = baseY - val * gh;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          };
+          drawM('pur', COLORS.prussian);
+          drawM('ent', COLORS.hermes);
+          ctx.strokeStyle = COLORS.crimson; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(gx + p * gw, pad + 32); ctx.lineTo(gx + p * gw, baseY); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          const curM = metricsAt(p);
+          document.getElementById('decInfoBox').innerHTML = `
+            <div>布洛赫長度 |r| = <strong>${curM.rLen.toFixed(4)}</strong></div>
+            <div>純度 Tr(ρ²) = <strong style="color:var(--prussian);">${curM.pur.toFixed(4)}</strong></div>
+            <div>熵 S(ρ) = <strong style="color:var(--hermes);">${curM.ent.toFixed(4)} bits</strong></div>
+          `;
+          document.getElementById('telLeft').textContent = `QUANTUM DECOHERENCE · ${ch.toUpperCase()} (p=${p.toFixed(2)})`;
+          setReadouts([
+            { label: '純度 Tr(ρ²)', val: curM.pur.toFixed(4), color: COLORS.prussian },
+            { label: '馮諾伊曼熵 S(ρ)', val: `${curM.ent.toFixed(4)} bits`, color: COLORS.hermes },
+          ]);
+        }
+      }
+
+      // =========================================================================
+      // 9. 統一渲染、動畫迴圈與 Pointer Events 互動
+      // =========================================================================
+      function render(bg = COLORS.paper) {
+        if (state.module === 'bloch') renderBloch(bg);
+        else if (state.module === 'tdse') renderTdse(bg);
+        else if (state.module === 'circuit') renderCircuit(bg);
+        else if (state.module === 'algo') renderAlgo(bg);
+        else if (state.module === 'op') renderOp(bg);
+      }
+
+      let tick = 0;
+      function animLoop() {
+        tick++;
+        if (state.module === 'bloch' && state.bloch.anim) {
+          const an = state.bloch.anim;
+          an.t += 0.06;
+          if (an.t >= 1) {
+            state.bloch.theta = an.targetTheta; state.bloch.phi = an.targetPhi;
+            state.bloch.trail.push(blochVec(state.bloch.theta, state.bloch.phi));
+            state.bloch.anim = null; syncBlochSliders();
+          } else {
+            const x = an.fromV.x * (1 - an.t) + an.toV.x * an.t;
+            const y = an.fromV.y * (1 - an.t) + an.toV.y * an.t;
+            const z = an.fromV.z * (1 - an.t) + an.toV.z * an.t;
+            const len = Math.hypot(x, y, z) || 1;
+            const vn = { x: x / len, y: y / len, z: z / len };
+            state.bloch.theta = Math.acos(Math.max(-1, Math.min(1, vn.z)));
+            state.bloch.phi = (Math.atan2(vn.y, vn.x) + 2 * Math.PI) % (2 * Math.PI);
+            state.bloch.trail.push(vn);
+            if (state.bloch.trail.length > 160) state.bloch.trail.shift();
+          }
+          renderBloch();
+        } else if (state.module === 'tdse' && state.tdse.playing) {
+          for (let s = 0; s < state.tdse.speed; s++) stepTdse();
+          renderTdse();
+        } else if (state.module === 'algo' && state.algo.sub === 'grover' && state.algo.grPlaying && tick % 24 === 0) {
+          stepGrover();
+          if (state.algo.grStep >= Math.floor((Math.PI / 4) * Math.sqrt(state.algo.grN)) + 2) {
+            state.algo.grPlaying = false; document.getElementById('btnGrPlay').textContent = '▶ 播放';
+          }
+          renderAlgo();
+        } else if (state.module === 'op' && state.op.sub === 'dec' && state.op.decPlaying) {
+          state.op.decP += 0.008;
+          if (state.op.decP >= 1) { state.op.decP = 1; state.op.decPlaying = false; document.getElementById('btnDecPlay').textContent = '▶ 播放退相干演化 p: 0 → 1'; }
+          document.getElementById('decP').value = state.op.decP;
+          document.getElementById('decPVal').textContent = state.op.decP.toFixed(2);
+          renderOp();
+        }
+        requestAnimationFrame(animLoop);
+      }
+
+      let dragMode = null, lastPt = { x: 0, y: 0 };
+      function getPtr(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        const pt = getPtr(e); lastPt = pt;
+        if (state.module === 'bloch') dragMode = 'blochRot';
+        else if (state.module === 'op') dragMode = 'opRot';
+        else if (state.module === 'circuit' && circGridGeom) {
+          const g = circGridGeom;
+          if (pt.x >= g.gx && pt.x <= g.gx + g.steps * g.stepW && pt.y >= g.gy && pt.y <= g.gy + g.nQ * g.rowH) {
+            const s = Math.floor((pt.x - g.gx) / g.stepW), q = Math.floor((pt.y - g.gy) / g.rowH);
+            const tool = state.circuit.tool, col = state.circuit.grid[s];
+            if (tool === 'CLR') {
+              col[q] = null;
+            } else if (tool === 'CNOT' || tool === 'CZ' || tool === 'SWAP') {
+              const q2 = (q + 1) % g.nQ;
+              for (let r = 0; r < g.nQ; r++) if (col[r] && (col[r].startsWith('CNOT') || col[r].startsWith('CZ') || col[r].startsWith('SW'))) col[r] = null;
+              if (tool === 'CNOT') { col[q] = 'CNOT_C'; col[q2] = 'CNOT_T'; }
+              else if (tool === 'CZ') { col[q] = 'CZ_1'; col[q2] = 'CZ_2'; }
+              else { col[q] = 'SW_1'; col[q2] = 'SW_2'; }
+            } else {
+              col[q] = col[q] === tool ? null : tool;
+            }
+            renderCircuit();
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragMode) return;
+        const pt = getPtr(e);
+        const dx = pt.x - lastPt.x, dy = pt.y - lastPt.y;
+        lastPt = pt;
+        if (dragMode === 'blochRot') {
+          state.bloch.yaw += dx * 0.01;
+          state.bloch.pitch = Math.max(-1.35, Math.min(1.35, state.bloch.pitch + dy * 0.01));
+          renderBloch();
+        } else if (dragMode === 'opRot') {
+          state.op.yaw += dx * 0.01;
+          state.op.pitch = Math.max(-1.35, Math.min(1.35, state.op.pitch + dy * 0.01));
+          renderOp();
+        }
+      });
+      canvas.addEventListener('pointerup', () => { dragMode = null; });
+      canvas.addEventListener('wheel', (e) => {
+        if (state.module === 'bloch') {
+          e.preventDefault();
+          state.bloch.zoom = Math.max(0.55, Math.min(2.0, state.bloch.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+          renderBloch();
+        }
+      }, { passive: false });
+
+      // =========================================================================
+      // 10. UI 同步、模組切換與匯出
+      // =========================================================================
+      function syncBlochSliders() {
+        const bl = state.bloch;
+        document.getElementById('blTheta').value = bl.theta;
+        document.getElementById('blThetaVal').textContent = `${bl.theta.toFixed(2)} rad (${Math.round(bl.theta * 180 / Math.PI)}°)`;
+        document.getElementById('blPhi').value = bl.phi;
+        document.getElementById('blPhiVal').textContent = `${bl.phi.toFixed(2)} rad (${Math.round(bl.phi * 180 / Math.PI)}°)`;
+      }
+
+      function switchModule(mod) {
+        state.module = mod;
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.mod === mod));
+        document.querySelectorAll('.mod-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `panel-${mod}`));
+        render();
+      }
+
+      function bindUI() {
+        document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchModule(b.dataset.mod)));
+
+        // 模組 1
+        document.getElementById('blTheta').addEventListener('input', (e) => { state.bloch.theta = +e.target.value; syncBlochSliders(); renderBloch(); });
+        document.getElementById('blPhi').addEventListener('input', (e) => { state.bloch.phi = +e.target.value; syncBlochSliders(); renderBloch(); });
+        const blPresets = { '0': [0, 0], '1': [Math.PI, 0], '+': [Math.PI / 2, 0], '-': [Math.PI / 2, Math.PI], '+i': [Math.PI / 2, Math.PI / 2], '-i': [Math.PI / 2, 1.5 * Math.PI] };
+        document.querySelectorAll('.bl-preset').forEach((b) => b.addEventListener('click', () => {
+          const [t, p] = blPresets[b.dataset.p];
+          state.bloch.theta = t; state.bloch.phi = p; state.bloch.trail = [blochVec(t, p)];
+          syncBlochSliders(); renderBloch();
+        }));
+        document.querySelectorAll('.bl-gate').forEach((b) => b.addEventListener('click', () => applyGate1Q(b.dataset.g)));
+        document.getElementById('btnBlClearHist').addEventListener('click', () => {
+          state.bloch.gateHist = []; state.bloch.trail = []; state.bloch.measCounts = [0, 0];
+          document.getElementById('blGateHist').textContent = '閘歷程：(初始態)'; renderBloch();
+        });
+        document.getElementById('btnMeas1').addEventListener('click', () => {
+          const p0 = Math.cos(state.bloch.theta / 2) ** 2;
+          const out = Math.random() < p0 ? 0 : 1;
+          state.bloch.measCounts[out]++;
+          state.bloch.theta = out === 0 ? 0 : Math.PI; state.bloch.phi = 0;
+          syncBlochSliders(); renderBloch();
+          showToast(`波函數塌縮至基態 |${out}⟩`);
+        });
+        document.getElementById('btnMeas1000').addEventListener('click', () => {
+          const p0 = Math.cos(state.bloch.theta / 2) ** 2;
+          let c0 = 0; for (let i = 0; i < 1000; i++) if (Math.random() < p0) c0++;
+          state.bloch.measCounts = [c0, 1000 - c0]; renderBloch();
+        });
+
+        // 模組 2
+        document.getElementById('tdsePreset').addEventListener('change', (e) => { state.tdse.preset = e.target.value; initTdse(); renderTdse(); });
+        document.getElementById('btnTdsePlay').addEventListener('click', () => {
+          state.tdse.playing = !state.tdse.playing;
+          document.getElementById('btnTdsePlay').textContent = state.tdse.playing ? '⏸ 暫停' : '▶ 播放';
+        });
+        document.getElementById('btnTdseStep').addEventListener('click', () => { stepTdse(); renderTdse(); });
+        document.getElementById('btnTdseReset').addEventListener('click', () => { initTdse(); renderTdse(); });
+        [['tdK0', 'k0', 1], ['tdSig', 'sig', 2], ['tdV0', 'V0', 1], ['tdA', 'a', 2]].forEach(([id, k, d]) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.tdse[k] = +e.target.value; document.getElementById(id + 'Val').textContent = state.tdse[k].toFixed(d);
+            initTdse(); renderTdse();
+          });
+        });
+        document.getElementById('tdSpd').addEventListener('input', (e) => { state.tdse.speed = +e.target.value; document.getElementById('tdSpdVal').textContent = state.tdse.speed + '×'; });
+        [['chkTdProb', 'showProb'], ['chkTdV', 'showV'], ['chkTdRe', 'showRe'], ['chkTdIm', 'showIm']].forEach(([id, k]) => {
+          document.getElementById(id).addEventListener('change', (e) => { state.tdse[k] = e.target.checked; renderTdse(); });
+        });
+
+        // 模組 3
+        document.querySelectorAll('.circ-nq').forEach((b) => b.addEventListener('click', () => {
+          initCircuitGrid(+b.dataset.n);
+          document.querySelectorAll('.circ-nq').forEach((x) => x.classList.toggle('btn-ink', x === b));
+          renderCircuit();
+        }));
+        document.getElementById('circPreset').addEventListener('change', (e) => { loadCircuitPreset(e.target.value); renderCircuit(); });
+        document.querySelectorAll('#circTools .gate-btn').forEach((b) => b.addEventListener('click', () => {
+          state.circuit.tool = b.dataset.t;
+          document.querySelectorAll('#circTools .gate-btn').forEach((x) => x.classList.toggle('active', x === b));
+          renderCircuit();
+        }));
+        document.getElementById('btnCircClear').addEventListener('click', () => { initCircuitGrid(state.circuit.nQ); renderCircuit(); });
+
+        // 模組 4
+        document.querySelectorAll('#algoSubGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.algo.sub = b.dataset.sub;
+          document.querySelectorAll('#algoSubGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          document.getElementById('algoGroverPanel').classList.toggle('hidden', b.dataset.sub !== 'grover');
+          document.getElementById('algoQftPanel').classList.toggle('hidden', b.dataset.sub !== 'qft');
+          renderAlgo();
+        }));
+        document.getElementById('grN').addEventListener('change', (e) => {
+          state.algo.grN = +e.target.value; document.getElementById('grTarget').max = state.algo.grN - 1;
+          resetGrover(); renderAlgo();
+        });
+        document.getElementById('grTarget').addEventListener('input', (e) => { state.algo.grTarget = parseInt(e.target.value, 10) || 0; resetGrover(); renderAlgo(); });
+        document.getElementById('btnGrStep').addEventListener('click', () => { stepGrover(); renderAlgo(); });
+        document.getElementById('btnGrReset').addEventListener('click', () => { resetGrover(); renderAlgo(); });
+        document.getElementById('btnGrPlay').addEventListener('click', () => {
+          state.algo.grPlaying = !state.algo.grPlaying;
+          document.getElementById('btnGrPlay').textContent = state.algo.grPlaying ? '⏸ 暫停' : '▶ 播放';
+        });
+        document.getElementById('qftPhi').addEventListener('input', (e) => { state.algo.qftPhi = +e.target.value; document.getElementById('qftPhiVal').textContent = state.algo.qftPhi.toFixed(4); renderAlgo(); });
+        document.getElementById('qftN').addEventListener('change', (e) => { state.algo.qftN = +e.target.value; renderAlgo(); });
+
+        // 模組 5
+        document.querySelectorAll('#opSubGroup .seg-btn').forEach((b) => b.addEventListener('click', () => {
+          state.op.sub = b.dataset.sub;
+          document.querySelectorAll('#opSubGroup .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+          document.getElementById('opUncPanel').classList.toggle('hidden', b.dataset.sub !== 'unc');
+          document.getElementById('opDecPanel').classList.toggle('hidden', b.dataset.sub !== 'dec');
+          renderOp();
+        }));
+        [['opTa', 'ta'], ['opPa', 'pa'], ['opTb', 'tb'], ['opPb', 'pb'], ['opTs', 'ts'], ['opPs', 'ps']].forEach(([id, k]) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.op[k] = +e.target.value; document.getElementById(id + 'Val').textContent = state.op[k] + '°'; renderOp();
+          });
+        });
+        document.getElementById('decChannel').addEventListener('change', (e) => { state.op.decChan = e.target.value; renderOp(); });
+        document.getElementById('decP').addEventListener('input', (e) => { state.op.decP = +e.target.value; document.getElementById('decPVal').textContent = state.op.decP.toFixed(2); renderOp(); });
+        document.getElementById('btnDecPlay').addEventListener('click', () => {
+          if (state.op.decPlaying) { state.op.decPlaying = false; document.getElementById('btnDecPlay').textContent = '▶ 播放退相干演化 p: 0 → 1'; }
+          else { if (state.op.decP >= 0.99) state.op.decP = 0; state.op.decPlaying = true; document.getElementById('btnDecPlay').textContent = '⏸ 暫停演化'; }
+        });
+
+        // 全域隨機、JSON、SVG、PNG
+        document.getElementById('btnRandom').addEventListener('click', () => {
+          if (state.module === 'bloch') {
+            state.bloch.theta = Math.random() * Math.PI; state.bloch.phi = Math.random() * 2 * Math.PI;
+            syncBlochSliders();
+          } else if (state.module === 'algo') {
+            state.algo.grTarget = Math.floor(Math.random() * state.algo.grN);
+            document.getElementById('grTarget').value = state.algo.grTarget; resetGrover();
+          } else if (state.module === 'tdse') {
+            const ks = ['barrier', 'well', 'sho', 'double', 'free'];
+            const pk = ks[Math.floor(Math.random() * ks.length)];
+            document.getElementById('tdsePreset').value = pk; state.tdse.preset = pk; initTdse();
+          }
+          render(); showToast('已隨機切換量子實驗參數');
+        });
+
+        const jsonModal = document.getElementById('jsonModal');
+        const jsonTa = document.getElementById('jsonTextarea');
+        const jsonErr = document.getElementById('jsonErr');
+        document.getElementById('btnJson').addEventListener('click', () => {
+          const skip = new Set(['re', 'im', 'V', 'anim', 'trail']);
+          jsonTa.value = JSON.stringify({ module: state.module, data: state[state.module] }, (k, v) => (skip.has(k) ? undefined : v), 2);
+          jsonErr.classList.add('hidden'); jsonModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseJson').addEventListener('click', () => jsonModal.classList.add('hidden'));
+        document.getElementById('btnCopyJson').addEventListener('click', () => { jsonTa.select(); document.execCommand('copy'); showToast('已複製 JSON 至剪貼簿'); });
+        document.getElementById('btnApplyJson').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(jsonTa.value);
+            if (!parsed.module || !state[parsed.module] || !parsed.data) throw new Error('JSON 結構不符');
+            state[parsed.module] = { ...state[parsed.module], ...parsed.data };
+            jsonModal.classList.add('hidden'); switchModule(parsed.module);
+            showToast('已成功還原量子分析狀態');
+          } catch (ex) { jsonErr.textContent = `解析失敗：${ex.message}`; jsonErr.classList.remove('hidden'); }
+        });
+
+        const pngModal = document.getElementById('pngModal');
+        document.getElementById('btnPng').addEventListener('click', () => pngModal.classList.remove('hidden'));
+        document.getElementById('btnClosePng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnCancelPng').addEventListener('click', () => pngModal.classList.add('hidden'));
+        document.getElementById('btnConfirmPng').addEventListener('click', () => {
+          const bg = document.querySelector('input[name="pngBg"]:checked').value;
+          render(bg === 'paper' ? COLORS.paper : 'transparent');
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `quantum-analysis-${state.module}-${Date.now()}.png`;
+          a.click();
+          render(); pngModal.classList.add('hidden');
+          showToast('已匯出高解析 PNG');
+        });
+
+        document.getElementById('btnSvg').addEventListener('click', () => {
+          const dataUrl = canvas.toDataURL('image/png');
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><image href="${dataUrl}" width="100%" height="100%"/></svg>`;
+          const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = `quantum-analysis-${state.module}-${Date.now()}.svg`; a.click();
+          URL.revokeObjectURL(url);
+          showToast('已匯出 SVG 檔案');
+        });
+
+        const ro = new ResizeObserver(() => { resizeCanvas(); render(); });
+        ro.observe(canvasWrap);
+      }
+
+      // 啟動初始化
+      window.addEventListener('load', () => {
+        initTdse();
+        loadCircuitPreset('phi_p');
+        resetGrover();
+        syncBlochSliders();
+        bindUI();
+        resizeCanvas();
+        switchModule('bloch');
+        requestAnimationFrame(animLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
