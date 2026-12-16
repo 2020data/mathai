@@ -1,1 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>數理與科學互動實驗室典藏館 · Mathematical &amp; Scientific Ateliers</title>
+  <style>
+    /* =========================================================================
+       典藏學術出版風格設計系統 (Museum-Archive / 19th-Century Copperplate Theme)
+       零外部依賴：純內嵌 CSS 與經典襯線 / 無襯線 / 等寬字體堆疊
+       ========================================================================= */
+    :root {
+      --paper: #F6F2E9;
+      --paper-deep: #EFE9DC;
+      --card: #FCFBF7;
+      --ink: #1E2329;
+      --muted: #5C574F;
+      --hairline: #D9D1C3;
+      --prussian: #23425D;
+      --terracotta: #B84E2B;
+      --terracotta-dark: #963C1E;
+      --brass: #9B7B3C;
+      --emerald: #2C664C;
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, "Times New Roman", serif;
+      --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(30, 35, 41, 0.045) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(239, 233, 220, 0.35) 100%);
+      background-size: 26px 26px, 100% 100%;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--paper-deep); }
+    ::-webkit-scrollbar-thumb { background: #C8BFAF; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9F9584; }
+
+    /* ==================== 頂部出版刊頭 ==================== */
+    header {
+      background: rgba(246, 242, 233, 0.94);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--hairline);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 24px 14px 24px;
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px double var(--hairline);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-seal {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      background: var(--prussian);
+      color: var(--paper);
+      border: 1px solid var(--brass);
+      box-shadow: inset 0 0 0 2px rgba(246, 242, 233, 0.25);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .brand-title .dot { color: var(--terracotta); margin: 0 6px; }
+    .brand-title .en {
+      font-weight: 400;
+      font-size: 0.72em;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--brass);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(35, 66, 93, 0.09);
+      border: 1px solid rgba(35, 66, 93, 0.22);
+      color: var(--prussian);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 控制列：搜尋、分類、檢視切換 */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+    }
+
+    .category-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cat-btn:hover {
+      color: var(--ink);
+      border-color: var(--hairline);
+      background: rgba(252, 251, 247, 0.8);
+    }
+    .cat-btn.active {
+      background: var(--prussian);
+      color: var(--paper);
+      border-color: var(--prussian);
+    }
+
+    .search-and-view {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      width: 240px;
+      max-width: 100%;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 7px 12px 7px 32px;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-wrap input:focus { border-color: var(--terracotta); }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--paper-deep);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(30, 35, 41, 0.08);
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-accent {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+    .btn-accent:hover {
+      background: var(--terracotta-dark);
+      border-color: var(--terracotta-dark);
+    }
+    .btn-prussian {
+      background: var(--prussian);
+      border-color: var(--prussian);
+      color: #FFFFFF;
+    }
+    .btn-prussian:hover { opacity: 0.92; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* ==================== 主展館區 ==================== */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 24px 48px 24px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 20px;
+      background: var(--card);
+      border: 1px dashed var(--hairline);
+      border-radius: 8px;
+      color: var(--muted);
+    }
+
+    /* 1. 畫廊網格視圖 (Gallery Grid) */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 24px;
+    }
+
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+    .lab-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--brass);
+      box-shadow: 0 12px 26px rgba(30, 35, 41, 0.09);
+    }
+
+    .poster-frame {
+      display: block;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: var(--paper-deep);
+      border-bottom: 1px solid var(--hairline);
+      overflow: hidden;
+      text-decoration: none;
+    }
+
+    .poster-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .lab-card:hover .poster-frame img {
+      transform: scale(1.03);
+    }
+
+    .poster-fallback {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .custom-ribbon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--terracotta);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      z-index: 2;
+    }
+
+    .card-body {
+      padding: 14px 16px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .plate-tag {
+      color: var(--brass);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .cat-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(35, 66, 93, 0.08);
+      color: var(--prussian);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .card-title-link {
+      text-decoration: none;
+      color: var(--ink);
+      display: block;
+    }
+    .card-title-link:hover .zh-name { color: var(--terracotta); }
+    .zh-name {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+      transition: color 0.15s;
+    }
+    .en-name {
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 1px;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex-grow: 1;
+    }
+
+    .module-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .mod-chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(217, 209, 195, 0.65);
+    }
+
+    /* 2. 精簡目錄視圖 (Compact Catalogue) */
+    .catalogue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cat-row {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 62px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .cat-row:hover {
+      border-color: var(--brass);
+      box-shadow: 0 4px 14px rgba(30, 35, 41, 0.06);
+    }
+    .cat-thumb {
+      width: 62px;
+      aspect-ratio: 3 / 4;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--paper-deep);
+      display: block;
+    }
+    .cat-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cat-row-info { min-width: 0; }
+    .cat-row-head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .cat-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== 彈窗 (詳情 & 新增實驗室) ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(30, 35, 41, 0.48);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-box {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(30, 35, 41, 0.25);
+    }
+    .modal-head {
+      padding: 14px 20px;
+      background: var(--card);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-head h2 {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    /* 詳情彈窗兩欄 */
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .detail-poster {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--paper-deep);
+    }
+    .detail-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .url-box {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--prussian);
+      word-break: break-all;
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+
+    /* 新增表單 */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: span 2; }
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+    }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      border-color: var(--terracotta);
+    }
+    .code-preview {
+      background: #1E2329;
+      color: #F6F2E9;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 10px;
+    }
+
+    footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--card);
+      padding: 18px 24px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+    #toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 760px) {
+      .detail-layout { grid-template-columns: 1fr; }
+      .detail-poster { max-width: 240px; margin: 0 auto; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-field.full { grid-column: span 1; }
+      .cat-row { grid-template-columns: 52px 1fr; }
+      .cat-row-actions { grid-column: span 2; justify-content: flex-end; }
+      .search-wrap { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 頂部出版刊頭與導覽 ==================== -->
+  <header>
+    <div class="header-inner">
+      <div class="masthead">
+        <div class="brand">
+          <div class="brand-seal">典</div>
+          <div>
+            <div class="brand-title">
+              數理與科學互動實驗室典藏館<span class="dot">·</span><span class="en">Mathematical &amp; Scientific Ateliers</span>
+            </div>
+            <div class="brand-sub">
+              <span>COLLECTION OF INTERACTIVE ATELIERS • EST. 2026</span>
+              <span class="count-badge" id="labCountBadge">共 19 座實驗室</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn btn-accent" id="btnOpenAdd">＋ 新增實驗室</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <nav class="category-tabs" id="categoryTabs" aria-label="學科分類篩選">
+          <button class="cat-btn active" data-cat="全部">全部典藏</button>
+          <button class="cat-btn" data-cat="基礎與幾何">基礎與幾何</button>
+          <button class="cat-btn" data-cat="離散與代數">離散與代數</button>
+          <button class="cat-btn" data-cat="分析與方程">分析與方程</button>
+          <button class="cat-btn" data-cat="機率與財務">機率與財務</button>
+          <button class="cat-btn" data-cat="數據與AI量子">數據與AI量子</button>
+        </nav>
+
+        <div class="search-and-view">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="searchInput" placeholder="搜尋實驗室、模組或關鍵字…" />
+          </div>
+          <div class="seg-group" id="viewSwitcher">
+            <button class="seg-btn active" data-view="grid">畫廊網格</button>
+            <button class="seg-btn" data-view="list">精簡目錄</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主展館內容 ==================== -->
+  <main>
+    <div id="labContainer" class="gallery-grid"></div>
+    <div id="emptyState" class="empty-state hidden">
+      <p style="font-family: var(--font-serif); font-size: 16px; color: var(--ink); margin-bottom: 6px;">找不到符合條件的實驗室</p>
+      <p style="font-size: 13px;">請嘗試清除搜尋關鍵字或切換至「全部典藏」分類。</p>
+    </div>
+  </main>
+
+  <footer>
+    MATHEMATICAL &amp; SCIENTIFIC ATELIERS • ARCHIVAL EDITION • 支援持續擴充新實驗室
+  </footer>
+
+  <!-- ==================== 實驗室詳情彈窗 ==================== -->
+  <div id="detailModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="detailModalTitle">實驗室詳情</h2>
+        <button class="btn btn-sm" id="btnCloseDetail">✕</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 新增實驗室擴充工具彈窗 ==================== -->
+  <div id="addModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>＋ 新增實驗室（未來擴充助手）</h2>
+        <button class="btn btn-sm" id="btnCloseAdd">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 12px;">
+          填寫新實驗室資訊後，可先<strong>立即加入本頁預覽</strong>（儲存在瀏覽器本機），或點擊<strong>複製程式碼片段</strong>直接貼回原始碼的 <code>DEFAULT_LABS</code> 陣列以永久部署至 GitHub Pages。
+        </p>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="fSlug">檔名識別字 (slug) *</label>
+            <input type="text" id="fSlug" placeholder="例如：game_theory_atelier" />
+          </div>
+          <div class="form-field">
+            <label for="fCategory">所屬分類 *</label>
+            <select id="fCategory">
+              <option value="基礎與幾何">基礎與幾何</option>
+              <option value="離散與代數">離散與代數</option>
+              <option value="分析與方程">分析與方程</option>
+              <option value="機率與財務">機率與財務</option>
+              <option value="數據與AI量子" selected>數據與AI量子</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="fZh">中文名稱 *</label>
+            <input type="text" id="fZh" placeholder="例如：賽局理論實驗室" />
+          </div>
+          <div class="form-field">
+            <label for="fEn">英文名稱 *</label>
+            <input type="text" id="fEn" placeholder="例如：Game Theory Atelier" />
+          </div>
+          <div class="form-field">
+            <label for="fSymbol">代表數學符號</label>
+            <input type="text" id="fSymbol" placeholder="例如：Nash / Σ" value="∑" />
+          </div>
+          <div class="form-field">
+            <label for="fModules">核心模組標籤（以逗號分隔）</label>
+            <input type="text" id="fModules" placeholder="納許均衡, 囚徒困境, 演化賽局" />
+          </div>
+          <div class="form-field full">
+            <label for="fDesc">實驗室簡介 *</label>
+            <textarea id="fDesc" rows="3" placeholder="簡要描述此實驗室的互動功能與核心數學理論…"></textarea>
+          </div>
+        </div>
+
+        <div class="url-box" id="addUrlPreview">
+          網頁網址：https://2020data.github.io/mathai/mathclass/<strong>{slug}</strong>.html<br />
+          圖片網址：https://2020data.github.io/mathai/image/<strong>{slug}</strong>.jpeg
+        </div>
+
+        <div class="code-preview" id="addCodePreview"></div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px; flex-wrap:wrap;">
+          <button class="btn" id="btnCopySnippet">複製程式碼片段</button>
+          <button class="btn btn-accent" id="btnSaveDraft">加入本頁預覽</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /**
+     * 數理與科學互動實驗室典藏館 · Mathematical & Scientific Ateliers
+     * 資料驅動架構：未來只需於 DEFAULT_LABS 陣列新增物件即可自動生成卡片與網址。
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 嚴格網址常數設定 (未來若更換網域僅需修改此處)
+      // =========================================================================
+      const BASE_LAB_URL = "https://2020data.github.io/mathai/mathclass/";
+      const BASE_IMG_URL = "https://2020data.github.io/mathai/image/";
+      const STORAGE_KEY = "mathai_custom_ateliers_v1";
+
+      // =========================================================================
+      // 2. 典藏實驗室資料陣列 (19 座核心實驗室 — 未來可直接於尾端新增物件)
+      // =========================================================================
+      const DEFAULT_LABS = [
+        {
+          id: 1,
+          plate: "PLATE I",
+          slug: "fractal_atelier",
+          zhTitle: "碎形實驗室",
+          enTitle: "Fractal Atelier",
+          category: "基礎與幾何",
+          symbol: "∞",
+          desc: "探索曼德布羅特與茱莉亞集合、L-System 植物生長、IFS 仿射變換混沌遊戲與相似碎形維度，體驗自相似幾何的無限細節。",
+          modules: ["L-System", "Mandelbrot / Julia", "IFS 混沌遊戲", "Moran 碎形維度"]
+        },
+        {
+          id: 2,
+          plate: "PLATE II",
+          slug: "graph_theory_atelier",
+          zhTitle: "圖論實驗室",
+          enTitle: "Graph Atelier",
+          category: "離散與代數",
+          symbol: "G",
+          desc: "互動演練 BFS/DFS、Dijkstra 最短路徑、Kruskal/Prim 最小生成樹、圖著色、歐拉迴路、拓撲排序與拉普拉斯譜圖論。",
+          modules: ["Dijkstra 最短路徑", "最小生成樹", "圖著色", "譜圖論 Fiedler"]
+        },
+        {
+          id: 3,
+          plate: "PLATE III",
+          slug: "geometry_atelier",
+          zhTitle: "幾何實驗室",
+          enTitle: "Geometry Atelier",
+          category: "基礎與幾何",
+          symbol: "△",
+          desc: "涵蓋歐拉線、九點圓、莫雷角三等分與托勒密定理、圓錐曲線光學反射、圓反演變換，以及曲率為負的龐加萊雙曲圓盤。",
+          modules: ["歐拉線與九點圓", "圓錐曲線光學", "圓反演", "龐加萊雙曲圓盤"]
+        },
+        {
+          id: 4,
+          plate: "PLATE IV",
+          slug: "discrete_math_atelier",
+          zhTitle: "離散數學實驗室",
+          enTitle: "Discrete Math Atelier",
+          category: "離散與代數",
+          symbol: "ℕ",
+          desc: "整合命題邏輯與卡諾圖化簡、偏序哈斯圖與遞移閉包、數論同餘與 RSA 公開金鑰密碼學、組合計數與確定性有限自動機。",
+          modules: ["卡諾圖化簡", "偏序與閉包", "RSA 數論密碼", "有限自動機 DFA"]
+        },
+        {
+          id: 5,
+          plate: "PLATE V",
+          slug: "basic_math_atelier",
+          zhTitle: "基礎數學實驗室",
+          enTitle: "Basic Math Atelier",
+          category: "基礎與幾何",
+          symbol: "f(x)",
+          desc: "串聯 ε-δ 實分析極限、SVD 幾何分解、有限群拉格朗日定理、康托爾對角論證無窮基數，以及微分方程相平面基礎。",
+          modules: ["ε-δ 極限", "SVD 幾何", "集合與無窮基數", "相平面入門"]
+        },
+        {
+          id: 6,
+          plate: "PLATE VI",
+          slug: "financial_math_atelier",
+          zhTitle: "財務數學實驗室",
+          enTitle: "Financial Math Atelier",
+          category: "機率與財務",
+          symbol: "Sₜ",
+          desc: "模擬幾何布朗運動與伊藤引理、Black-Scholes 選擇權定價與希臘字母、馬可維茲效率前緣、殖利率曲線與 VaR/CVaR 尾端風險。",
+          modules: ["隨機過程 GBM", "Black-Scholes", "效率前緣 CAPM", "VaR / CVaR"]
+        },
+        {
+          id: 7,
+          plate: "PLATE VII",
+          slug: "calculus_atelier",
+          zhTitle: "微積分實驗室",
+          enTitle: "Calculus Atelier",
+          category: "分析與方程",
+          symbol: "∫",
+          desc: "整合割線逼近切線與均值定理、黎曼和與微積分基本定理、泰勒與傅立葉級數、2D/3D 多變數梯度曲面及向量場格林定理。",
+          modules: ["切線與均值定理", "黎曼和與 FTC", "泰勒／傅立葉", "格林定理"]
+        },
+        {
+          id: 8,
+          plate: "PLATE VIII",
+          slug: "linear_algebra_atelier",
+          zhTitle: "線性代數實驗室",
+          enTitle: "Linear Algebra Atelier",
+          category: "離散與代數",
+          symbol: "λ",
+          desc: "支援 2×2 矩陣幾何變換、分數高斯消去與 Strang 四大基本子空間、特徵值動力系統、Gram-Schmidt 最小平方法與 SVD/PCA。",
+          modules: ["線性變換幾何", "四大基本子空間", "特徵值動力系統", "SVD 與 PCA"]
+        },
+        {
+          id: 9,
+          plate: "PLATE IX",
+          slug: "differential_equations_atelier",
+          zhTitle: "微分方程實驗室",
+          enTitle: "Differential Equations Atelier",
+          category: "分析與方程",
+          symbol: "dy/dt",
+          desc: "包含一階斜率場與數值誤差比對、二階機械彈簧共振動畫、2D 自治相平面與極限環、3D 混沌奇異吸引子及 1D 熱／波動 PDE。",
+          modules: ["斜率場 RK4", "機械共振", "相平面分岔", "3D 混沌 / 1D PDE"]
+        },
+        {
+          id: 10,
+          plate: "PLATE X",
+          slug: "algebra_atelier",
+          zhTitle: "代數實驗室",
+          enTitle: "Algebra Atelier",
+          category: "離散與代數",
+          symbol: "Gal",
+          desc: "深入有限群凱萊圖與商群、對稱群編織圖與輪換分解、模整數環與高斯整數晶格、有限體 GF(pᵏ) 構造與伽羅瓦對應雙格圖。",
+          modules: ["凱萊圖與商群", "置換群編織圖", "高斯整數 ℤ[i]", "伽羅瓦對應"]
+        },
+        {
+          id: 11,
+          plate: "PLATE XI",
+          slug: "numerical_analysis_atelier",
+          zhTitle: "數值分析實驗室",
+          enTitle: "Numerical Analysis Atelier",
+          category: "分析與方程",
+          symbol: "O(hᵖ)",
+          desc: "比對非線性求根經驗收斂階、多項式插值龍格現象與樣條、龍貝格／高斯求積與浮點捨入誤差、線性疊代譜半徑與 ODE 穩定域。",
+          modules: ["求根收斂階", "龍格現象與樣條", "捨入誤差 V 曲線", "ODE 複數穩定域"]
+        },
+        {
+          id: 12,
+          plate: "PLATE XII",
+          slug: "complex_analysis_atelier",
+          zhTitle: "複變分析實驗室",
+          enTitle: "Complex Analysis Atelier",
+          category: "分析與方程",
+          symbol: "∮",
+          desc: "提供定義域著色與柯西-黎曼方程檢驗、莫比烏斯與茹科夫斯基保角映射、柯西留數定理驗證、羅朗級數圓環與 3D 多值黎曼面。",
+          modules: ["定義域著色 CR", "莫比烏斯保角", "柯西留數定理", "3D 黎曼面"]
+        },
+        {
+          id: 13,
+          plate: "PLATE XIII",
+          slug: "intro_to_analysis_atelier",
+          zhTitle: "分析導論實驗室",
+          enTitle: "Intro to Analysis Atelier",
+          category: "分析與方程",
+          symbol: "ε-δ",
+          desc: "嚴謹呈現數列上下極限與柯西準則、一般度量開球與康托爾三分集、均勻連續與李普希茲雙錐、函數列收斂與達布上下和積分。",
+          modules: ["柯西準則", "度量與康托爾集", "均勻連續與雙錐", "達布積分"]
+        },
+        {
+          id: 14,
+          plate: "PLATE XIV",
+          slug: "probability_atelier",
+          zhTitle: "機率實驗室",
+          enTitle: "Probability Atelier",
+          category: "機率與財務",
+          symbol: "Ω",
+          desc: "涵蓋 11 種連續／離散分佈族與分位數、大數法則與中央極限定理（含柯西反例）、Beta 共軛貝氏更新、伯特蘭悖論與馬可夫鏈。",
+          modules: ["機率分佈族", "LLN 與 CLT", "貝氏與伯特蘭", "馬可夫鏈"]
+        },
+        {
+          id: 15,
+          plate: "PLATE XV",
+          slug: "statistics_atelier",
+          zhTitle: "統計實驗室",
+          enTitle: "Statistics Atelier",
+          category: "機率與財務",
+          symbol: "σ²",
+          desc: "包含信賴區間重複抽樣覆蓋率、MLE 與費雪資訊、假設檢定與檢定力曲線、OLS 槓桿與 Cook's D 診斷、ANOVA 與拔靴置換檢定。",
+          modules: ["CI 與 MLE", "假設檢定與檢定力", "OLS 槓桿診斷", "ANOVA / Bootstrap"]
+        },
+        {
+          id: 16,
+          plate: "PLATE XVI",
+          slug: "topology_atelier",
+          zhTitle: "拓撲學實驗室",
+          enTitle: "Topology Atelier",
+          category: "基礎與幾何",
+          symbol: "π₁",
+          desc: "視覺化 3D 商空間曲面黏合與不可定向翻轉、有限點集開集格、穿孔平面同倫與基本群、Vietoris–Rips 持續同調與 3D 紐結理論。",
+          modules: ["商空間與曲面", "點集開集格", "同倫與基本群", "持續同調與紐結"]
+        },
+        {
+          id: 17,
+          plate: "PLATE XVII",
+          slug: "data_analysis_atelier",
+          zhTitle: "數據分析實驗室",
+          enTitle: "Data Analysis Atelier",
+          category: "數據與AI量子",
+          symbol: "PC₁",
+          desc: "實作 EDA 資料清洗與自訂 CSV 分析、K-Means/DBSCAN/階層樹狀圖分群、PCA 雙標圖與陡坡圖、分類 ROC/PR 評估與時間序列預測。",
+          modules: ["EDA 與清洗", "分群與樹狀圖", "PCA 降維", "ROC/PR 與時間序列"]
+        },
+        {
+          id: 18,
+          plate: "PLATE XVIII",
+          slug: "deep_learning_atelier",
+          zhTitle: "深度學習實驗室",
+          enTitle: "Deep Learning Atelier",
+          category: "數據與AI量子",
+          symbol: "∇L",
+          desc: "純 JS 動態拆解神經網路反向傳播、SGD/Adam 損失地形競速、CNN 16×16 卷積感受野、Transformer 多頭自注意力與深度梯度流動。",
+          modules: ["MLP 反向傳播", "最佳化器競速", "CNN 卷積特徵", "Transformer 注意力"]
+        },
+        {
+          id: 19,
+          plate: "PLATE XIX",
+          slug: "quantum_analysis_atelier",
+          zhTitle: "量子分析實驗室",
+          enTitle: "Quantum Analysis Atelier",
+          category: "數據與AI量子",
+          symbol: "|ψ⟩",
+          desc: "互動操作 3D 布洛赫球與量子閘、1D 薛丁格方程 Split-Step FFT 波包穿隧、多量子位元糾纏電路、Grover/QFT 與退相干通道。",
+          modules: ["3D 布洛赫球", "1D 薛丁格波包", "多量子位元糾纏", "Grover / QFT"]
+        }
+      ];
+
+      // =========================================================================
+      // 3. 工具函式：羅馬數字、網址組合、銅版畫 SVG 備援佔位圖
+      // =========================================================================
+      function toRoman(num) {
+        const pairs = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+        let n = num, out = '';
+        for (const [v, s] of pairs) { while (n >= v) { out += s; n -= v; } }
+        return out || String(num);
+      }
+
+      function getLabUrl(lab) { return `${BASE_LAB_URL}${lab.slug}.html`; }
+      function getImgUrl(lab) { return `${BASE_IMG_URL}${lab.slug}.jpeg`; }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+      }
+
+      /**
+       * 當圖片尚未上傳或載入失敗時，產生典藏銅版畫風格之內嵌 SVG 佔位海報
+       */
+      function buildArchivalSvgPlaceholder(lab) {
+        const plate = escapeHtml(lab.plate);
+        const sym = escapeHtml(lab.symbol || '∑');
+        const zh = escapeHtml(lab.zhTitle);
+        const en = escapeHtml(lab.enTitle.toUpperCase());
+        const hint = escapeHtml(`image/${lab.slug}.jpeg`);
+        return `
+          <svg class="poster-fallback" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${zh}">
+            <rect width="300" height="400" fill="#F6F2E9"/>
+            <rect x="12" y="12" width="276" height="376" fill="none" stroke="#23425D" stroke-width="1.5"/>
+            <rect x="17" y="17" width="266" height="366" fill="none" stroke="#9B7B3C" stroke-width="0.8"/>
+            <line x1="34" y1="54" x2="266" y2="54" stroke="#D9D1C3" stroke-width="1"/>
+            <line x1="34" y1="346" x2="266" y2="346" stroke="#D9D1C3" stroke-width="1"/>
+            <text x="150" y="42" text-anchor="middle" font-family="Georgia, serif" font-size="11" letter-spacing="2.5" fill="#9B7B3C" font-weight="700">${plate}</text>
+            <circle cx="150" cy="176" r="66" fill="#FCFBF7" stroke="#23425D" stroke-width="1.2"/>
+            <circle cx="150" cy="176" r="59" fill="none" stroke="#D9D1C3" stroke-width="0.9" stroke-dasharray="3 3"/>
+            <text x="150" y="191" text-anchor="middle" font-family="Georgia, serif" font-size="44" fill="#B84E2B" font-weight="700">${sym}</text>
+            <text x="150" y="282" text-anchor="middle" font-family="Georgia, 'Noto Serif TC', serif" font-size="19" fill="#1E2329" font-weight="700">${zh}</text>
+            <text x="150" y="305" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" letter-spacing="1.2" fill="#5C574F">${en}</text>
+            <text x="150" y="368" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#8C8477">${hint}</text>
+          </svg>
+        `;
+      }
+
+      // =========================================================================
+      // 4. 狀態管理 (含 localStorage 自訂擴充草稿)
+      // =========================================================================
+      function loadCustomLabs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveCustomLabs(arr) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (_) {}
+      }
+
+      const appState = {
+        customLabs: loadCustomLabs(),
+        category: '全部',
+        query: '',
+        view: 'grid', // 'grid' | 'list'
+      };
+
+      function getAllLabs() {
+        return [...DEFAULT_LABS, ...appState.customLabs.map((c) => ({ ...c, isCustom: true }))];
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      // =========================================================================
+      // 5. 渲染主展館 (Gallery Grid / Compact Catalogue)
+      // =========================================================================
+      function renderPosterMarkup(lab) {
+        const imgUrl = getImgUrl(lab);
+        return `
+          <img
+            src="${escapeHtml(imgUrl)}"
+            alt="${escapeHtml(lab.zhTitle)} 海報"
+            loading="lazy"
+            data-fallback-id="${escapeHtml(lab.slug)}"
+          />
+        `;
+      }
+
+      function attachImageFallbacks(rootEl, labsMap) {
+        rootEl.querySelectorAll('img[data-fallback-id]').forEach((img) => {
+          img.addEventListener('error', () => {
+            const lab = labsMap.get(img.dataset.fallbackId);
+            if (!lab || !img.parentElement) return;
+            img.parentElement.innerHTML = buildArchivalSvgPlaceholder(lab);
+          }, { once: true });
+        });
+      }
+
+      function renderLabs() {
+        const all = getAllLabs();
+        const q = appState.query.trim().toLowerCase();
+        const filtered = all.filter((lab) => {
+          if (appState.category !== '全部' && lab.category !== appState.category) return false;
+          if (!q) return true;
+          const hay = [lab.zhTitle, lab.enTitle, lab.slug, lab.category, lab.desc, ...(lab.modules || [])].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        const badge = document.getElementById('labCountBadge');
+        badge.textContent = filtered.length === all.length
+          ? `共 ${all.length} 座實驗室`
+          : `顯示 ${filtered.length} / ${all.length} 座`;
+
+        const container = document.getElementById('labContainer');
+        const empty = document.getElementById('emptyState');
+
+        if (!filtered.length) {
+          container.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        const labsMap = new Map(filtered.map((l) => [l.slug, l]));
+
+        if (appState.view === 'grid') {
+          container.className = 'gallery-grid';
+          container.innerHTML = filtered.map((lab) => {
+            const url = getLabUrl(lab);
+            return `
+              <article class="lab-card">
+                ${lab.isCustom ? '<span class="custom-ribbon">本機草稿</span>' : ''}
+                <a class="poster-frame" href="${escapeHtml(url)}" target="_blank" rel="noopener">
+                  ${renderPosterMarkup(lab)}
+                </a>
+                <div class="card-body">
+                  <div class="card-meta">
+                    <span class="plate-tag">${escapeHtml(lab.plate)}</span>
+                    <span class="cat-pill">${escapeHtml(lab.category)}</span>
+                  </div>
+                  <a class="card-title-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">
+                    <div class="zh-name">${escapeHtml(lab.zhTitle)}</div>
+                    <div class="en-name">${escapeHtml(lab.enTitle)}</div>
+                  </a>
+                  <p class="card-desc">${escapeHtml(lab.desc)}</p>
+                  <div class="module-tags">
+                    ${(lab.modules || []).map((m) => `<span class="mod-chip">${escapeHtml(m)}</span>`).join('')}
+                  </div>
+                  <div class="card-actions">
+                    <a class="btn btn-prussian btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener">進入實驗室 ↗</a>
+                    <div style="display:flex;gap:5px;">
+                      ${lab.isCustom ? `<button class="btn btn-sm" data-del="${escapeHtml(lab.slug)}" title="移除本機草稿">移除</button>` : ''}
+                      <button class="btn btn-sm" data-detail="${escapeHtml(lab.slug)}">詳情</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+        } else {
+          container.className = 'catalogue-list';
+          container.innerHTML = filtered.map((lab) => {
+            const url = getLabUrl(lab);
+            return `
+              <article class="cat-row">
+                <a class="cat-thumb" href="${escapeHtml(url)}" target="_blank" rel="noopener">
+                  ${renderPosterMarkup(lab)}
+                </a>
+                <div class="cat-row-info">
+                  <div class="cat-row-head">
+                    <span class="plate-tag">${escapeHtml(lab.plate)}</span>
+                    <a class="card-title-link" href="${escapeHtml(url)}" target="_blank" rel="noopener" style="display:inline;">
+                      <strong style="font-family:var(--font-serif);font-size:15.5px;">${escapeHtml(lab.zhTitle)}</strong>
+                    </a>
+                    <span class="en-name" style="margin:0;">${escapeHtml(lab.enTitle)}</span>
+                    <span class="cat-pill">${escapeHtml(lab.category)}</span>
+                    ${lab.isCustom ? '<span class="mod-chip" style="border-color:var(--terracotta);color:var(--terracotta);">本機草稿</span>' : ''}
+                  </div>
+                  <p style="font-size:12.5px;color:var(--muted);margin-bottom:5px;">${escapeHtml(lab.desc)}</p>
+                  <div class="module-tags">
+                    ${(lab.modules || []).map((m) => `<span class="mod-chip">${escapeHtml(m)}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="cat-row-actions">
+                  ${lab.isCustom ? `<button class="btn btn-sm" data-del="${escapeHtml(lab.slug)}">移除</button>` : ''}
+                  <button class="btn btn-sm" data-detail="${escapeHtml(lab.slug)}">詳情</button>
+                  <a class="btn btn-prussian btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener">進入 ↗</a>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+
+        attachImageFallbacks(container, labsMap);
+
+        container.querySelectorAll('[data-detail]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const lab = labsMap.get(btn.dataset.detail);
+            if (lab) openDetailModal(lab);
+          });
+        });
+
+        container.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.customLabs = appState.customLabs.filter((c) => c.slug !== btn.dataset.del);
+            saveCustomLabs(appState.customLabs);
+            renderLabs();
+            showToast('已移除本機實驗室草稿');
+          });
+        });
+      }
+
+      // =========================================================================
+      // 6. 詳情彈窗
+      // =========================================================================
+      function openDetailModal(lab) {
+        const modal = document.getElementById('detailModal');
+        const title = document.getElementById('detailModalTitle');
+        const body = document.getElementById('detailModalBody');
+        const labUrl = getLabUrl(lab);
+        const imgUrl = getImgUrl(lab);
+
+        title.textContent = `${lab.plate} · ${lab.zhTitle} (${lab.enTitle})`;
+        body.innerHTML = `
+          <div class="detail-layout">
+            <div class="detail-poster">
+              ${renderPosterMarkup(lab)}
+            </div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <span class="plate-tag">${escapeHtml(lab.plate)}</span>
+                <span class="cat-pill">${escapeHtml(lab.category)}</span>
+                <span class="mod-chip">符號：${escapeHtml(lab.symbol)}</span>
+              </div>
+              <p style="font-size:14px;color:var(--ink);line-height:1.7;margin-bottom:14px;">${escapeHtml(lab.desc)}</p>
+              <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">核心互動模組</div>
+              <div class="module-tags" style="margin-bottom:14px;">
+                ${(lab.modules || []).map((m) => `<span class="mod-chip">${escapeHtml(m)}</span>`).join('')}
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="btn btn-accent" href="${escapeHtml(labUrl)}" target="_blank" rel="noopener">開啟互動實驗室 ↗</a>
+              </div>
+              <div class="url-box">
+                <div><strong>HTML：</strong>${escapeHtml(labUrl)}</div>
+                <div><strong>JPEG：</strong>${escapeHtml(imgUrl)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+        attachImageFallbacks(body, new Map([[lab.slug, lab]]));
+        modal.classList.remove('hidden');
+      }
+
+      // =========================================================================
+      // 7. 新增實驗室擴充工具 (預覽網址 + 產生 DEFAULT_LABS 程式碼片段)
+      // =========================================================================
+      function buildDraftObject() {
+        const all = getAllLabs();
+        const nextId = all.length + 1;
+        const slug = (document.getElementById('fSlug').value.trim() || 'new_lab_atelier').replace(/\.html$|\.jpeg$/i, '');
+        const zhTitle = document.getElementById('fZh').value.trim() || '新數學實驗室';
+        const enTitle = document.getElementById('fEn').value.trim() || 'New Math Atelier';
+        const category = document.getElementById('fCategory').value;
+        const symbol = document.getElementById('fSymbol').value.trim() || '∑';
+        const desc = document.getElementById('fDesc').value.trim() || '互動式數學與科學視覺化實驗室。';
+        const modules = document.getElementById('fModules').value
+          .split(/[,，]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        return {
+          id: nextId,
+          plate: `PLATE ${toRoman(nextId)}`,
+          slug,
+          zhTitle,
+          enTitle,
+          category,
+          symbol,
+          desc,
+          modules: modules.length ? modules : ['核心模組'],
+        };
+      }
+
+      function updateAddPreview() {
+        const obj = buildDraftObject();
+        document.getElementById('addUrlPreview').innerHTML = `
+          網頁網址：${escapeHtml(getLabUrl(obj))}<br />
+          圖片網址：${escapeHtml(getImgUrl(obj))}
+        `;
+        document.getElementById('addCodePreview').textContent = JSON.stringify(obj, null, 2) + ',';
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      // =========================================================================
+      // 8. 事件綁定與啟動
+      // =========================================================================
+      function bindEvents() {
+        document.querySelectorAll('#categoryTabs .cat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.category = btn.dataset.cat;
+            document.querySelectorAll('#categoryTabs .cat-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            renderLabs();
+          });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+          appState.query = e.target.value;
+          renderLabs();
+        });
+
+        document.querySelectorAll('#viewSwitcher .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.view = btn.dataset.view;
+            document.querySelectorAll('#viewSwitcher .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            renderLabs();
+          });
+        });
+
+        // 詳情彈窗關閉
+        const detailModal = document.getElementById('detailModal');
+        document.getElementById('btnCloseDetail').addEventListener('click', () => detailModal.classList.add('hidden'));
+        detailModal.addEventListener('click', (e) => { if (e.target === detailModal) detailModal.classList.add('hidden'); });
+
+        // 新增實驗室彈窗
+        const addModal = document.getElementById('addModal');
+        document.getElementById('btnOpenAdd').addEventListener('click', () => {
+          updateAddPreview();
+          addModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCloseAdd').addEventListener('click', () => addModal.classList.add('hidden'));
+        addModal.addEventListener('click', (e) => { if (e.target === addModal) addModal.classList.add('hidden'); });
+
+        ['fSlug', 'fCategory', 'fZh', 'fEn', 'fSymbol', 'fModules', 'fDesc'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', updateAddPreview);
+          document.getElementById(id).addEventListener('change', updateAddPreview);
+        });
+
+        document.getElementById('btnCopySnippet').addEventListener('click', () => {
+          copyText(document.getElementById('addCodePreview').textContent);
+          showToast('已複製程式碼片段，可直接貼入 DEFAULT_LABS');
+        });
+
+        document.getElementById('btnSaveDraft').addEventListener('click', () => {
+          const slugVal = document.getElementById('fSlug').value.trim();
+          const zhVal = document.getElementById('fZh').value.trim();
+          if (!slugVal || !zhVal) {
+            showToast('請至少填寫「檔名識別字 (slug)」與「中文名稱」');
+            return;
+          }
+          const obj = buildDraftObject();
+          appState.customLabs.push(obj);
+          saveCustomLabs(appState.customLabs);
+          addModal.classList.add('hidden');
+          renderLabs();
+          showToast(`已新增「${obj.zhTitle}」至本頁預覽`);
+        });
+      }
+
+      window.addEventListener('load', () => {
+        bindEvents();
+        renderLabs();
+      });
+    })();
+  </script>
+</body>
+</html>
