@@ -142,7 +142,7 @@
         數學與計算科學專有名詞總庫 · 九大獨立學科分冊與跨領域對照索引
       </div>
       <div class="flex items-center gap-4">
-        <button type="button" onclick="exportAllJSON()" class="hover:text-ink-prussian underline underline-offset-4 transition">匯出 JSON 資料庫</button>
+        <!--<button type="button" onclick="exportAllJSON()" class="hover:text-ink-prussian underline underline-offset-4 transition">匯出 JSON 資料庫</button> -->
         <button type="button" onclick="navigateTo('HUB')" class="hover:text-ink-prussian underline underline-offset-4 transition">返回總覽目錄</button>
       </div>
     </div>
@@ -1752,18 +1752,18 @@
       URL.revokeObjectURL(url);
       showToast(`已下載獨立分冊：${dom.fileName}`);
     }
-
-    function exportAllJSON() {
-      const blob = new Blob([JSON.stringify(state.terms, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'math-computing-compendium.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('已匯出 JSON 資料庫');
-    }
-
+// ========================================================================
+//    function exportAllJSON() {
+//     const blob = new Blob([JSON.stringify(state.terms, null, 2)], { type: 'application/json' });
+//      const url = URL.createObjectURL(blob);
+//      const a = document.createElement('a');
+//      a.href = url;
+//      a.download = 'math-computing-compendium.json';
+//      a.click();
+//      URL.revokeObjectURL(url);
+//      showToast('已匯出 JSON 資料庫');
+//    }
+ // ========================================================================
     // ========================================================================
     // 8. Markdown 卡片／總覽表格／JSON 批次匯入解析器與檔案上傳
     // ========================================================================
