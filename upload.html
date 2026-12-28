@@ -19,6 +19,88 @@
         </button>
       </div>
 
+      <!-- Gemini 連線生成與 JSON 快捷助手 -->
+      <section class="p-4 rounded bg-[#F6F4EF]/90 border border-[#E4E0D6] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs font-medium uppercase tracking-wider text-stone-700">Gemini 生成介紹 / JSON 快捷匯入</p>
+          <span class="font-mono-meta text-[10px] text-stone-500">免後端設定 · 自動對應本站欄位</span>
+        </div>
+
+        <input id="geminiTopicInput" type="text"
+          class="w-full border border-[#DDD8CC] bg-white rounded px-3 py-2 text-sm focus:outline-none focus:border-stone-900"
+          placeholder="輸入想介紹的主題或參考網頁網址（例如：貝氏定理與機器學習、或 https://...）" />
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="openGeminiBtn"
+            class="inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full bg-stone-900 text-[#F6F4EF] hover:bg-stone-700 transition">
+          </button>
+          <button type="button" id="togglePromptBtn"
+            class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-[#D8D3C6] bg-white text-stone-700 hover:border-stone-900 transition">
+            預覽提示詞
+          </button>
+          <button type="button" id="switchToJsonBtn"
+            class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-[#D8D3C6] bg-white text-stone-700 hover:border-stone-900 transition">
+            直接貼上 JSON
+          </button>
+        </div>
+
+        <p id="geminiHelperStatus" class="text-xs text-stone-600 hidden"></p>
+
+        <div id="promptPreviewWrap" class="hidden space-y-2 pt-1">
+          <textarea id="geminiPromptPreview" rows="6" readonly
+            class="w-full border border-[#DDD8CC] bg-white rounded p-2.5 font-mono-meta text-[11px] text-stone-700"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <button type="button" id="copyPromptOnlyBtn" class="underline underline-offset-4 text-stone-700 hover:text-stone-900">
+              複製提示詞
+            </button>
+            <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer"
+              class="underline underline-offset-4 text-stone-700 hover:text-stone-900">
+              手動前往 Gemini 網頁版
+            </a>
+          </div>
+        </div>
+
+        <!-- 選填進階：不跳離頁面直接呼叫 Gemini API 或雲端代理 -->
+        <details class="pt-2 border-t border-[#E4E0D6]">
+          <summary class="text-xs text-stone-600 cursor-pointer hover:text-stone-900 select-none">
+            進階選填：透過 Gemini API / 雲端代理在本頁直接生成並填入
+          </summary>
+          <div class="mt-3 space-y-2.5 text-xs">
+            <select id="geminiGenMode" class="w-full border border-[#DDD8CC] bg-white rounded px-2.5 py-1.5">
+              <option value="api_key">自填暫存 Gemini API Key（僅存於目前分頁，絕不寫入 GitHub）</option>
+              <option value="proxy">自訂雲端代理 / Supabase Edge Function 網址（推薦團隊使用）</option>
+            </select>
+
+            <div id="geminiKeyWrap" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="geminiApiKey" type="password" autocomplete="off"
+                class="sm:col-span-2 border border-[#DDD8CC] bg-white rounded px-2.5 py-1.5 font-mono-meta"
+                placeholder="貼上您的 Gemini API Key（關閉分頁即清除）" />
+              <input id="geminiModel" type="text" value="gemini-2.5-flash"
+                class="border border-[#DDD8CC] bg-white rounded px-2.5 py-1.5 font-mono-meta"
+                placeholder="模型名稱" />
+            </div>
+
+            <div id="geminiProxyWrap" class="hidden space-y-1">
+              <input id="geminiProxyUrl" type="url"
+                class="w-full border border-[#DDD8CC] bg-white rounded px-2.5 py-1.5 font-mono-meta"
+                placeholder="例如：https://your-project.supabase.co/functions/v1/generate-post" />
+              <p class="text-[11px] text-stone-500">代理端點需接受 POST JSON（含 prompt / topic / category / lang），並回傳文章 JSON 或含 text / result 欄位之回應。</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="runGeminiApiBtn"
+                class="px-3.5 py-1.5 rounded-full bg-stone-800 text-[#F6F4EF] hover:bg-stone-900 transition">
+                立即生成並自動填入表單
+              </button>
+              <button type="button" id="clearApiKeyBtn" class="text-stone-500 hover:text-stone-900 underline underline-offset-4">
+                清除暫存金鑰
+              </button>
+            </div>
+            <p id="geminiGenStatus" class="text-xs text-stone-600"></p>
+          </div>
+        </details>
+      </section>
+
       <div>
         <label id="lblTitle" class="block text-xs font-medium uppercase tracking-wider text-stone-500 mb-1.5"></label>
         <input id="title" type="text" required
@@ -50,6 +132,15 @@
         </div>
       </div>
       <p id="classifyHint" class="text-xs text-stone-500 -mt-3 hidden"></p>
+
+      <div>
+        <label id="lblSourceLink" class="block text-xs font-medium uppercase tracking-wider text-stone-500 mb-1.5">
+          參考網頁 / Gemini 分享連結（選填，發布後附於文末）
+        </label>
+        <input id="sourceLinkInput" type="url"
+          class="w-full border border-[#DDD8CC] rounded px-3.5 py-2 text-sm focus:outline-none focus:border-stone-900"
+          placeholder="例如：https://gemini.google.com/share/... 或外部參考網頁網址" />
+      </div>
 
       <div class="p-4 rounded bg-[#F6F4EF]/80 border border-[#E4E0D6] space-y-3">
         <label id="lblCover" class="block text-xs font-medium uppercase tracking-wider text-stone-600"></label>
@@ -86,6 +177,7 @@
         <select id="mode" class="w-full border border-[#DDD8CC] rounded px-3 py-2 text-sm bg-white"></select>
       </div>
 
+      <!-- 模式 1：Markdown / LaTeX -->
       <div id="textAreaBox" class="space-y-2">
         <div class="flex items-center justify-between">
           <label id="lblBody" class="block text-xs font-medium uppercase tracking-wider text-stone-500"></label>
@@ -98,6 +190,52 @@
           placeholder="# 標題&#10;行內公式：$E = mc^2$&#10;&#10;$$\int_0^\infty e^{-x^2} dx = \frac{\sqrt{\pi}}{2}$$"></textarea>
       </div>
 
+      <!-- 模式 2：直接貼上 JSON（支援 Gemini 生成結果與 ```json 圍欄） -->
+      <div id="jsonBox" class="hidden space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="block text-xs font-medium uppercase tracking-wider text-stone-500">
+            貼上 JSON 內容（支援單篇物件、陣列取首筆、或含 ```json 區塊）
+          </label>
+          <div class="flex items-center gap-3 text-xs">
+            <button type="button" id="loadJsonSampleBtn" class="underline underline-offset-4 text-stone-600 hover:text-stone-900">
+              載入範例 JSON
+            </button>
+            <button type="button" id="clearJsonBtn" class="underline underline-offset-4 text-stone-500 hover:text-stone-900">
+              清空
+            </button>
+          </div>
+        </div>
+        <textarea id="jsonInput" rows="11"
+          class="w-full border border-[#DDD8CC] rounded p-3.5 font-mono-meta text-xs focus:outline-none focus:border-stone-900"
+          placeholder='{"title":"高斯積分推導","creator_name":null,"category":"math","subcategory":"微積分與分析","original_lang":"zh-TW","cover_image_url":null,"source_url":"https://gemini.google.com/share/...","raw_text":"# 高斯積分\n\n$$\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}$$"}'></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" id="parseJsonToFormBtn"
+            class="inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full border border-stone-900 text-stone-900 hover:bg-stone-900 hover:text-[#F6F4EF] transition">
+            解析並填入上方表單（微調後再發布）
+          </button>
+          <span class="text-[11px] text-stone-500">亦可不按解析，直接按下方「發布至典藏庫」</span>
+        </div>
+        <p id="jsonStatus" class="text-xs text-stone-600"></p>
+      </div>
+
+      <!-- 模式 3：純網頁 / Gemini 連結介紹頁 -->
+      <div id="linkBox" class="hidden space-y-3 p-4 rounded border border-[#E4E0D6] bg-[#F6F4EF]/50">
+        <p class="text-xs text-stone-600 leading-relaxed">
+          請在上方「<strong>目標網頁 / Gemini 分享連結</strong>」填入網址（必填），並可於下方補上一段導讀摘要。發布後系統會自動建立含前往按鈕的介紹頁面。（註：受瀏覽器 CORS 限制，靜態網站無法直接擷取外部網頁全文；若希望完整圖文留存於本站，可使用上方「複製提示詞並開啟 Gemini」生成 JSON。）
+        </p>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-stone-500 mb-1.5">導讀摘要（選填）</label>
+          <textarea id="linkSummary" rows="5"
+            class="w-full border border-[#DDD8CC] bg-white rounded p-3 text-sm focus:outline-none focus:border-stone-900"
+            placeholder="簡短說明這份 Gemini 對話或外部網頁涵蓋的主題、重點公式或學習目標..."></textarea>
+        </div>
+        <button type="button" id="copyLinkPromptBtn"
+          class="inline-flex items-center gap-1.5 text-xs underline underline-offset-4 text-stone-700 hover:text-stone-900">
+          改用此連結產生 Gemini 導讀提示詞（複製並開啟 Gemini）
+        </button>
+      </div>
+
+      <!-- 模式 4：上傳檔案 -->
       <div id="fileBox" class="hidden">
         <input id="fileInput" type="file" accept=".pdf,.docx,.pptx,.md,.tex" class="w-full border border-[#DDD8CC] rounded p-2.5 text-sm" />
       </div>
@@ -142,6 +280,7 @@
     document.getElementById('submitBtn').textContent = t('publishBtn');
     document.getElementById('coverUrlInput').placeholder = t('coverUrlPlaceholder');
     document.getElementById('insertInlineImgBtn').innerHTML = `${icon('image', 'w-3.5 h-3.5')} <span>${t('insertImgBtn')}</span>`;
+    document.getElementById('openGeminiBtn').innerHTML = `${icon('globe', 'w-3.5 h-3.5')} <span>複製提示詞並開啟 Gemini</span>`;
 
     document.querySelector('[data-tab="url"]').innerHTML = `${icon('link', 'w-3.5 h-3.5')} ${t('tabUrl')}`;
     document.querySelector('[data-tab="upload"]').innerHTML = `${icon('upload', 'w-3.5 h-3.5')} ${t('tabUpload')}`;
@@ -150,6 +289,8 @@
     const modeEl = document.getElementById('mode');
     modeEl.innerHTML = `
       <option value="text">${t('modeText')}</option>
+      <option value="json">直接貼上 JSON（支援 Gemini 生成結果）</option>
+      <option value="link">Gemini / 外部介紹網頁連線（建立導讀頁）</option>
       <option value="file">${t('modeFile')}</option>
     `;
 
@@ -158,8 +299,17 @@
     const subListEl = document.getElementById('subcategoryList');
     const langEl = document.getElementById('lang');
     const titleEl = document.getElementById('title');
+    const creatorNameEl = document.getElementById('creatorName');
+    const sourceLinkInput = document.getElementById('sourceLinkInput');
     const rawTextEl = document.getElementById('rawText');
     const hintEl = document.getElementById('classifyHint');
+    const jsonInputEl = document.getElementById('jsonInput');
+    const jsonStatusEl = document.getElementById('jsonStatus');
+    const geminiTopicInput = document.getElementById('geminiTopicInput');
+    const geminiHelperStatus = document.getElementById('geminiHelperStatus');
+    const geminiGenStatus = document.getElementById('geminiGenStatus');
+
+    let importedFormat = 'markdown';
 
     categoryEl.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${getCategoryLabel(c, lang)}</option>`).join('');
     langEl.innerHTML = APP_CONFIG.LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
@@ -190,6 +340,398 @@
     rawTextEl.addEventListener('blur', () => runAutoClassify(false));
     document.getElementById('autoDetectBtn').onclick = () => { userManuallyEdited = false; runAutoClassify(true); };
 
+    // === 網址驗證與連結區塊工具 ===
+    function validateHttpUrl(rawUrl, label = '網址') {
+      const trimmed = (rawUrl || '').trim();
+      if (!trimmed) return null;
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          throw new Error(`${label}必須為 https:// 或 http:// 開頭`);
+        }
+        return parsed.href;
+      } catch (err) {
+        if (err.message.includes('必須為')) throw err;
+        throw new Error(`請輸入有效的${label}（例如 https://...）`);
+      }
+    }
+
+    function appendSourceLink(markdownText, url) {
+      if (!url) return markdownText || '';
+      const body = (markdownText || '').trimEnd();
+      if (body.includes(url)) return body;
+      const safeMdUrl = url.replace(/\(/g, '%28').replace(/\)/g, '%29');
+      const host = new URL(url).hostname;
+      const isGemini = /(^|\.)(gemini\.google\.com|g\.co)$/i.test(host);
+      const linkLabel = isGemini ? '前往 Gemini 分享對話 / 生成介紹頁' : '前往原始介紹網頁';
+      const section = `---\n\n**延伸連結 / 來源網頁**：[${linkLabel}](${safeMdUrl})`;
+      return body ? `${body}\n\n${section}\n` : `${section}\n`;
+    }
+
+    // === JSON 解析與欄位對齊工具 ===
+    function extractJsonPayload(raw) {
+      const text = (raw || '').trim();
+      if (!text) throw new Error('請先貼上 JSON 內容');
+
+      const tryParse = (candidate) => {
+        try { return JSON.parse(candidate); } catch { return undefined; }
+      };
+
+      let parsed = tryParse(text);
+      if (parsed === undefined) {
+        const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+        if (fenceMatch) parsed = tryParse(fenceMatch[1]);
+      }
+      if (parsed === undefined) {
+        const objStart = text.indexOf('{');
+        const objEnd = text.lastIndexOf('}');
+        if (objStart !== -1 && objEnd > objStart) {
+          parsed = tryParse(text.slice(objStart, objEnd + 1));
+        }
+      }
+      if (parsed === undefined) {
+        const arrStart = text.indexOf('[');
+        const arrEnd = text.lastIndexOf(']');
+        if (arrStart !== -1 && arrEnd > arrStart) {
+          parsed = tryParse(text.slice(arrStart, arrEnd + 1));
+        }
+      }
+      if (parsed === undefined) {
+        throw new Error('JSON 格式無法解析。請確認引號成對、換行用 \\n、LaTeX 反斜線用雙反斜線 \\\\');
+      }
+
+      let isArray = false;
+      let count = 1;
+      if (Array.isArray(parsed)) {
+        if (!parsed.length) throw new Error('JSON 陣列為空，沒有可匯入的資料');
+        isArray = true;
+        count = parsed.length;
+        parsed = parsed[0];
+      }
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error('JSON 最外層必須為物件 { ... } 或物件陣列 [ { ... } ]');
+      }
+      return { data: parsed, isArray, count };
+    }
+
+    function normalizePostObject(obj) {
+      const title = String(obj.title ?? obj.name ?? obj.heading ?? '').trim();
+      const rawCreator = obj.creator_name ?? obj.creator ?? obj.author ?? obj.editor ?? '';
+      const creator_name = rawCreator === null ? null : (String(rawCreator).trim() || null);
+      const rawBody = obj.raw_text ?? obj.content ?? obj.body ?? obj.markdown ?? obj.text ?? obj.article ?? '';
+      const raw_text = typeof rawBody === 'string' ? rawBody : '';
+      const format = String(obj.format || '').toLowerCase() === 'latex' ? 'latex' : 'markdown';
+
+      const validCats = CATEGORIES.map(c => c.id);
+      let category = String(obj.category || '').trim();
+      let subcategory = String(obj.subcategory || '').trim();
+      if (!validCats.includes(category) || !subcategory) {
+        const auto = autoClassifyPost(title, raw_text);
+        if (!validCats.includes(category)) category = auto.category;
+        if (!subcategory) subcategory = auto.subcategory;
+      }
+
+      const validLangs = APP_CONFIG.LANGUAGES.map(l => l.code);
+      const rawLang = String(obj.original_lang ?? obj.lang ?? obj.language ?? '').trim();
+      const original_lang = validLangs.includes(rawLang)
+        ? rawLang
+        : (langEl.value || APP_CONFIG.DEFAULT_POST_LANG || lang);
+
+      const warnings = [];
+      let cover_image_url = null;
+      const rawCover = obj.cover_image_url ?? obj.cover_url ?? obj.cover ?? obj.image_url ?? obj.image ?? '';
+      if (rawCover && String(rawCover).trim()) {
+        try {
+          cover_image_url = validateImageUrl(String(rawCover).trim());
+        } catch (err) {
+          warnings.push(`封面圖片已略過（${err.message}）`);
+        }
+      }
+
+      let source_url = null;
+      const rawSource = obj.source_url ?? obj.gemini_url ?? obj.reference_url ?? obj.link ?? obj.url ?? '';
+      if (rawSource && String(rawSource).trim()) {
+        try {
+          source_url = validateHttpUrl(String(rawSource).trim(), '來源連結');
+        } catch (err) {
+          warnings.push(`來源連結已略過（${err.message}）`);
+        }
+      }
+
+      return { title, creator_name, category, subcategory, original_lang, cover_image_url, source_url, format, raw_text, warnings };
+    }
+
+    function applyJsonToForm(obj, meta = { isArray: false, count: 1 }) {
+      const norm = normalizePostObject(obj);
+      if (norm.title) titleEl.value = norm.title;
+      if (norm.creator_name !== null) creatorNameEl.value = norm.creator_name;
+      categoryEl.value = norm.category;
+      refreshSubOptions();
+      subEl.value = norm.subcategory;
+      langEl.value = norm.original_lang;
+      userManuallyEdited = true;
+      importedFormat = norm.format;
+
+      if (norm.cover_image_url) {
+        coverUrlInput.value = norm.cover_image_url;
+        setCoverPreview(norm.cover_image_url);
+      }
+      if (norm.source_url) {
+        sourceLinkInput.value = norm.source_url;
+      }
+      if (norm.raw_text) {
+        rawTextEl.value = norm.raw_text;
+      }
+
+      hintEl.textContent = `已從 JSON 填入分類：${norm.category.toUpperCase()} / ${norm.subcategory}`;
+      hintEl.classList.remove('hidden');
+
+      modeEl.value = 'text';
+      updateModeUI();
+
+      const extra = [];
+      if (meta.isArray && meta.count > 1) {
+        extra.push(`偵測到 ${meta.count} 筆陣列，已載入第 1 筆（多筆批次匯入請使用 batch-upload.html）`);
+      }
+      if (norm.warnings.length) extra.push(...norm.warnings);
+      return { norm, extra };
+    }
+
+    // === Gemini 提示詞生成與安全複製 ===
+    async function copyTextSafe(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {}
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function buildGeminiPrompt(overrideTopic = '') {
+      const topic = (overrideTopic || geminiTopicInput.value).trim();
+      const sourceUrl = sourceLinkInput.value.trim();
+      const selectedCat = categoryEl.value;
+      const selectedLang = langEl.value;
+      const selectedCreator = creatorNameEl.value.trim();
+      const allowedCats = CATEGORIES.map(c => c.id).join(' | ');
+      const allowedLangs = APP_CONFIG.LANGUAGES.map(l => l.code).join(' | ');
+      const subHints = Object.entries(SUGGESTED_SUBCATEGORIES || {})
+        .map(([k, v]) => `  - ${k}: ${v.join('、')}`)
+        .join('\n');
+
+      const topicLine = topic
+        ? `主題 / 需求：${topic}`
+        : '主題：請依據提供的參考連結或自行整理一篇完整且具深度的介紹文章';
+      const urlLine = sourceUrl ? `\n參考 / 來源網頁連結：${sourceUrl}` : '';
+
+      return `你是一位學術刊物編輯。請針對以下主題撰寫一篇結構清晰、適合網站發布的介紹文章，並「僅輸出合法 JSON 物件」，不要附加額外解釋文字。
+
+${topicLine}${urlLine}
+預設主分類建議：${selectedCat}（允許值：${allowedCats}）
+預設原文語系：${selectedLang}（允許值：${allowedLangs}）
+創作者欄位：${selectedCreator || 'null'}
+
+子分類參考建議：
+${subHints}
+
+請嚴格遵守以下 JSON 結構：
+{
+  "title": "簡潔具刊物質感的標題",
+  "creator_name": ${selectedCreator ? JSON.stringify(selectedCreator) : 'null'},
+  "category": "${selectedCat}",
+  "subcategory": "對應子分類名稱",
+  "original_lang": "${selectedLang}",
+  "cover_image_url": null,
+  "source_url": ${sourceUrl ? JSON.stringify(sourceUrl) : 'null'},
+  "format": "markdown",
+  "raw_text": "# 標題\\n\\n以 Markdown 撰寫完整介紹，段落清楚並含重點整理。\\n若涉及數學或演算法公式，請使用 KaTeX 相容語法：行內 $...$ 與區塊 $$...$$。"
+}
+
+格式規則：
+1. 請正確跳脫 JSON 字串內的特殊字元（換行寫 \\n、LaTeX 反斜線寫雙反斜線 \\\\，例如 \\\\frac、\\\\int、\\\\sqrt）。
+2. 若無確認可用的公開免費圖片網址，cover_image_url 請填 null，切勿編造不存在的圖片網址。
+3. 確保結果可直接由 JavaScript JSON.parse() 成功解析。`;
+    }
+
+    function launchGeminiWithPrompt(overrideTopic = '') {
+      const prompt = buildGeminiPrompt(overrideTopic);
+      document.getElementById('geminiPromptPreview').value = prompt;
+      geminiHelperStatus.classList.remove('hidden');
+
+      copyTextSafe(prompt).then((copied) => {
+        if (copied) {
+          geminiHelperStatus.textContent = '已複製提示詞並開啟 Gemini。待 Gemini 回傳 JSON 後，點「直接貼上 JSON」貼入即可發布。';
+          geminiHelperStatus.className = 'text-xs text-emerald-700';
+        } else {
+          geminiHelperStatus.textContent = '已開啟 Gemini；若未能自動複製，請手動複製下方預覽區的提示詞。';
+          geminiHelperStatus.className = 'text-xs text-amber-700';
+          document.getElementById('promptPreviewWrap').classList.remove('hidden');
+        }
+      });
+
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+    }
+
+    document.getElementById('openGeminiBtn').onclick = () => launchGeminiWithPrompt();
+    document.getElementById('copyLinkPromptBtn').onclick = () => {
+      const url = sourceLinkInput.value.trim();
+      launchGeminiWithPrompt(url ? `請讀取並整理這個網頁或對話的介紹重點：${url}` : '');
+    };
+
+    document.getElementById('togglePromptBtn').onclick = () => {
+      const wrap = document.getElementById('promptPreviewWrap');
+      document.getElementById('geminiPromptPreview').value = buildGeminiPrompt();
+      wrap.classList.toggle('hidden');
+    };
+
+    document.getElementById('copyPromptOnlyBtn').onclick = async () => {
+      const prompt = buildGeminiPrompt();
+      document.getElementById('geminiPromptPreview').value = prompt;
+      const ok = await copyTextSafe(prompt);
+      geminiHelperStatus.classList.remove('hidden');
+      geminiHelperStatus.textContent = ok ? '已複製提示詞至剪貼簿。' : '無法自動複製，請手動全選複製。';
+      geminiHelperStatus.className = ok ? 'text-xs text-emerald-700' : 'text-xs text-amber-700';
+    };
+
+    document.getElementById('switchToJsonBtn').onclick = () => {
+      modeEl.value = 'json';
+      updateModeUI();
+      jsonInputEl.focus();
+      jsonInputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    // === 進階選填：直接透過 API / 代理生成 ===
+    const KEY_STORAGE = 'temp_gemini_api_key';
+    const geminiGenModeEl = document.getElementById('geminiGenMode');
+    const geminiApiKeyEl = document.getElementById('geminiApiKey');
+    const geminiProxyUrlEl = document.getElementById('geminiProxyUrl');
+
+    try {
+      const savedKey = sessionStorage.getItem(KEY_STORAGE);
+      if (savedKey) geminiApiKeyEl.value = savedKey;
+    } catch {}
+
+    if (APP_CONFIG.SUPABASE_URL && !APP_CONFIG.SUPABASE_URL.includes('your-project')) {
+      geminiProxyUrlEl.placeholder = `${APP_CONFIG.SUPABASE_URL.replace(/\/$/, '')}/functions/v1/generate-post`;
+    }
+
+    geminiGenModeEl.onchange = () => {
+      const isProxy = geminiGenModeEl.value === 'proxy';
+      document.getElementById('geminiKeyWrap').classList.toggle('hidden', isProxy);
+      document.getElementById('geminiProxyWrap').classList.toggle('hidden', !isProxy);
+    };
+
+    document.getElementById('clearApiKeyBtn').onclick = () => {
+      geminiApiKeyEl.value = '';
+      try { sessionStorage.removeItem(KEY_STORAGE); } catch {}
+      geminiGenStatus.textContent = '已清除此分頁暫存的 API Key。';
+      geminiGenStatus.className = 'text-xs text-stone-600';
+    };
+
+    document.getElementById('runGeminiApiBtn').onclick = async () => {
+      const topic = geminiTopicInput.value.trim();
+      const sourceUrl = sourceLinkInput.value.trim();
+      if (!topic && !sourceUrl) {
+        geminiGenStatus.textContent = '請先在上方輸入主題或參考網頁網址。';
+        geminiGenStatus.className = 'text-xs text-red-700';
+        return;
+      }
+
+      const btn = document.getElementById('runGeminiApiBtn');
+      const prompt = buildGeminiPrompt();
+      btn.disabled = true;
+      geminiGenStatus.textContent = '正在連線 Gemini 生成介紹內容...';
+      geminiGenStatus.className = 'text-xs text-stone-600';
+
+      try {
+        let rawOutput = null;
+
+        if (geminiGenModeEl.value === 'proxy') {
+          const proxyUrl = validateHttpUrl(geminiProxyUrlEl.value, '代理端點網址');
+          if (!proxyUrl) throw new Error('請填入雲端代理 / Edge Function 網址');
+
+          const headers = { 'Content-Type': 'application/json' };
+          if (APP_CONFIG.SUPABASE_URL && proxyUrl.startsWith(APP_CONFIG.SUPABASE_URL.replace(/\/$/, ''))) {
+            headers['Authorization'] = `Bearer ${APP_CONFIG.SUPABASE_ANON_KEY}`;
+            headers['apikey'] = APP_CONFIG.SUPABASE_ANON_KEY;
+          }
+
+          const res = await fetch(proxyUrl, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              prompt,
+              topic,
+              category: categoryEl.value,
+              lang: langEl.value,
+              source_url: sourceUrl || null
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+
+          if (data && typeof data === 'object' && (data.title || data.raw_text)) {
+            const { extra } = applyJsonToForm(data);
+            geminiGenStatus.textContent = extra.length
+              ? `已生成並填入表單（提醒：${extra.join('；')}）`
+              : '已生成並自動填入表單，請確認內容後發布。';
+            geminiGenStatus.className = 'text-xs text-emerald-700';
+            btn.disabled = false;
+            return;
+          }
+          rawOutput = data?.text || data?.generatedText || data?.result || data?.translatedText
+            || data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        } else {
+          const apiKey = geminiApiKeyEl.value.trim();
+          const model = (document.getElementById('geminiModel').value || 'gemini-2.5-flash').trim();
+          if (!apiKey) throw new Error('請先貼上 Gemini API Key（或改用免金鑰「複製提示詞並開啟 Gemini」）');
+          if (!/^[a-zA-Z0-9._-]+$/.test(model)) throw new Error('模型名稱格式不正確');
+
+          try { sessionStorage.setItem(KEY_STORAGE, apiKey); } catch {}
+
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }]
+              })
+            }
+          );
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+          rawOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        }
+
+        if (!rawOutput) throw new Error('API 未回傳有效內容');
+        jsonInputEl.value = rawOutput;
+        const parsed = extractJsonPayload(rawOutput);
+        const { extra } = applyJsonToForm(parsed.data, parsed);
+        geminiGenStatus.textContent = extra.length
+          ? `已生成並填入表單（提醒：${extra.join('；')}）`
+          : '已生成並自動填入表單，請確認內容後即可發布。';
+        geminiGenStatus.className = 'text-xs text-emerald-700';
+      } catch (err) {
+        geminiGenStatus.textContent = `生成失敗：${err.message}`;
+        geminiGenStatus.className = 'text-xs text-red-700';
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // === 封面視覺 ===
     let selectedCoverUrl = '';
     const coverUrlInput = document.getElementById('coverUrlInput');
     const coverPreviewWrap = document.getElementById('coverPreviewWrap');
@@ -277,52 +819,151 @@
       }
     };
 
-    modeEl.onchange = () => {
-      document.getElementById('textAreaBox').classList.toggle('hidden', modeEl.value !== 'text');
-      document.getElementById('fileBox').classList.toggle('hidden', modeEl.value !== 'file');
+    // === JSON 模式按鈕 ===
+    document.getElementById('loadJsonSampleBtn').onclick = () => {
+      const sample = {
+        title: '高斯積分與常態分佈的連結',
+        creator_name: null,
+        category: 'math',
+        subcategory: '微積分與分析',
+        original_lang: 'zh-TW',
+        cover_image_url: null,
+        source_url: 'https://gemini.google.com/app',
+        format: 'markdown',
+        raw_text: '# 高斯積分\n\n核心積分公式為：\n\n$$\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}$$\n\n將二維面積轉為極座標 $dx\\,dy = r\\,dr\\,d\\theta$ 即可完成推導。'
+      };
+      jsonInputEl.value = JSON.stringify(sample, null, 2);
+      jsonStatusEl.textContent = '已載入範例 JSON，可直接按「解析並填入上方表單」檢視效果。';
+      jsonStatusEl.className = 'text-xs text-stone-600';
     };
 
+    document.getElementById('clearJsonBtn').onclick = () => {
+      jsonInputEl.value = '';
+      importedFormat = 'markdown';
+      jsonStatusEl.textContent = '';
+    };
+
+    document.getElementById('parseJsonToFormBtn').onclick = () => {
+      try {
+        const parsed = extractJsonPayload(jsonInputEl.value);
+        const { extra } = applyJsonToForm(parsed.data, parsed);
+        const tip = extra.length ? `（提醒：${extra.join('；')}）` : '';
+        const statusEl = document.getElementById('statusMsg');
+        statusEl.textContent = `已從 JSON 填入表單，請確認內容後按發布 ${tip}`;
+        statusEl.className = 'text-xs text-center text-emerald-700';
+        jsonStatusEl.textContent = '';
+      } catch (err) {
+        jsonStatusEl.textContent = `解析失敗：${err.message}`;
+        jsonStatusEl.className = 'text-xs text-red-700';
+      }
+    };
+
+    // === 模式切換 ===
+    function updateModeUI() {
+      const m = modeEl.value;
+      document.getElementById('textAreaBox').classList.toggle('hidden', m !== 'text');
+      document.getElementById('jsonBox').classList.toggle('hidden', m !== 'json');
+      document.getElementById('linkBox').classList.toggle('hidden', m !== 'link');
+      document.getElementById('fileBox').classList.toggle('hidden', m !== 'file');
+      titleEl.required = (m !== 'json');
+      sourceLinkInput.required = (m === 'link');
+      document.getElementById('lblSourceLink').textContent = m === 'link'
+        ? '目標網頁 / Gemini 分享連結（必填）'
+        : '參考網頁 / Gemini 分享連結（選填，發布後附於文末）';
+    }
+    modeEl.onchange = () => {
+      if (modeEl.value === 'file') importedFormat = 'markdown';
+      updateModeUI();
+    };
+    updateModeUI();
+
+    // === 送出發布 ===
     document.getElementById('uploadForm').onsubmit = async (e) => {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
       const msg = document.getElementById('statusMsg');
       btn.disabled = true;
       msg.textContent = '發布處理中...';
+      msg.className = 'text-xs text-center text-stone-500';
 
       try {
-        if (!subEl.value.trim()) runAutoClassify(true);
+        const mode = modeEl.value;
+        let postData;
 
-        const finalCover = selectedCoverUrl ? validateImageUrl(selectedCoverUrl) : null;
-        let postData = {
-          title: titleEl.value.trim(),
-          creator_name: document.getElementById('creatorName').value.trim() || null,
-          category: categoryEl.value,
-          subcategory: subEl.value.trim() || '未分類',
-          original_lang: langEl.value,
-          cover_image_url: finalCover,
-          format: 'markdown',
-          raw_text: null,
-          file_url: null
-        };
+        if (mode === 'json') {
+          const parsed = extractJsonPayload(jsonInputEl.value);
+          const norm = normalizePostObject(parsed.data);
+          const finalTitle = norm.title || titleEl.value.trim();
+          if (!finalTitle) throw new Error('JSON 缺少 title，請補上或於上方輸入標題');
 
-        if (modeEl.value === 'text') {
-          postData.raw_text = rawTextEl.value;
+          const fallbackSource = sourceLinkInput.value.trim()
+            ? validateHttpUrl(sourceLinkInput.value, '來源連結')
+            : null;
+          const finalSource = norm.source_url || fallbackSource;
+          const finalCover = norm.cover_image_url || (selectedCoverUrl ? validateImageUrl(selectedCoverUrl) : null);
+
+          if (!norm.raw_text.trim() && !finalSource) {
+            throw new Error('JSON 至少需包含 raw_text（內文）或 source_url（連結）');
+          }
+
+          postData = {
+            title: finalTitle,
+            creator_name: norm.creator_name || creatorNameEl.value.trim() || null,
+            category: norm.category,
+            subcategory: norm.subcategory || '未分類',
+            original_lang: norm.original_lang,
+            cover_image_url: finalCover,
+            format: norm.format,
+            raw_text: appendSourceLink(norm.raw_text, finalSource),
+            file_url: null
+          };
         } else {
-          const file = document.getElementById('fileInput').files[0];
-          if (!file) throw new Error('請選擇檔案');
-          const ext = file.name.split('.').pop().toLowerCase();
-          if (ext === 'md' || ext === 'tex') {
-            postData.format = ext === 'tex' ? 'latex' : 'markdown';
-            postData.raw_text = await file.text();
-            if (!userManuallyEdited) {
-              const auto = autoClassifyPost(postData.title, postData.raw_text);
-              postData.category = auto.category;
-              postData.subcategory = auto.subcategory;
-            }
+          if (!titleEl.value.trim()) throw new Error('請輸入文章標題');
+          if (!subEl.value.trim()) runAutoClassify(true);
+
+          const finalCover = selectedCoverUrl ? validateImageUrl(selectedCoverUrl) : null;
+          const finalSource = sourceLinkInput.value.trim()
+            ? validateHttpUrl(sourceLinkInput.value, '來源連結')
+            : null;
+
+          postData = {
+            title: titleEl.value.trim(),
+            creator_name: creatorNameEl.value.trim() || null,
+            category: categoryEl.value,
+            subcategory: subEl.value.trim() || '未分類',
+            original_lang: langEl.value,
+            cover_image_url: finalCover,
+            format: 'markdown',
+            raw_text: null,
+            file_url: null
+          };
+
+          if (mode === 'text') {
+            postData.format = importedFormat;
+            postData.raw_text = appendSourceLink(rawTextEl.value, finalSource);
+          } else if (mode === 'link') {
+            if (!finalSource) throw new Error('請填入目標網頁或 Gemini 分享連結');
+            const summary = document.getElementById('linkSummary').value.trim();
+            const baseMd = `# ${postData.title}\n\n${summary ? `${summary}\n` : ''}`;
+            postData.raw_text = appendSourceLink(baseMd, finalSource);
           } else {
-            const uploaded = await uploadFile(file);
-            postData.format = uploaded.ext;
-            postData.file_url = uploaded.url;
+            const file = document.getElementById('fileInput').files[0];
+            if (!file) throw new Error('請選擇檔案');
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (ext === 'md' || ext === 'tex') {
+              postData.format = ext === 'tex' ? 'latex' : 'markdown';
+              const textContent = await file.text();
+              if (!userManuallyEdited) {
+                const auto = autoClassifyPost(postData.title, textContent);
+                postData.category = auto.category;
+                postData.subcategory = auto.subcategory;
+              }
+              postData.raw_text = appendSourceLink(textContent, finalSource);
+            } else {
+              const uploaded = await uploadFile(file);
+              postData.format = uploaded.ext;
+              postData.file_url = uploaded.url;
+            }
           }
         }
 
