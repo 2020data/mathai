@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多面體實驗室｜Polyhedron Laboratory</title>
+
+  <!-- 字體載入：Noto Serif TC / Noto Sans TC / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX 數學排版 (支援離線優雅降級) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F4',
+            card: '#FFFFFF',
+            codebg: '#F4F1EA',
+            borderline: '#DDD8CD',
+            prussian: '#1E3A5F',
+            prussianHover: '#162C49',
+            crimson: '#8B2635',
+            ink: '#1C1917',
+            stonegray: '#57534E',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 學術典藏微調樣式 */
+    body {
+      background-color: #FAF8F4;
+      color: #1C1917;
+      font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
+
+    /* 細緻自訂滑桿 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: #DDD8CD;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1E3A5F;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: #162C49;
+      transform: scale(1.12);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1E3A5F;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    /* 細膩捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F1EA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8C1B4;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A69D8D;
+    }
+
+    /* 畫布格線背景 */
+    .canvas-paper-grid {
+      background-color: #FAF8F4;
+      background-image:
+        linear-gradient(to right, rgba(221, 216, 205, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(221, 216, 205, 0.45) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-prussian/15 selection:text-prussian">
+
+  <!-- 頂部學術標頭 -->
+  <header class="bg-card border-b border-borderline sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-prussian text-white flex items-center justify-center shadow-sm font-serif text-lg font-bold">
+          ⬡
+        </div>
+        <div>
+          <h1 class="font-serif text-lg sm:text-xl font-bold text-ink tracking-wide leading-tight">
+            多面體實驗室 <span class="text-stonegray font-normal text-sm sm:text-base ml-1">Polyhedron Laboratory</span>
+          </h1>
+          <p class="text-xs text-stonegray hidden sm:block">
+            三維半空間交集切割・連續截角與對偶變換・歐拉示性數與離散高斯-博內曲率分析
+          </p>
+        </div>
+      </div>
+
+      <!-- 即時拓撲狀態膠囊 -->
+      <div class="flex items-center gap-2 sm:gap-3 font-mono text-xs sm:text-sm bg-codebg border border-borderline rounded-lg px-3 py-1.5">
+        <span class="text-stonegray">V=<strong id="hdr-v" class="text-ink">20</strong></span>
+        <span class="text-borderline">|</span>
+        <span class="text-stonegray">E=<strong id="hdr-e" class="text-ink">30</strong></span>
+        <span class="text-borderline">|</span>
+        <span class="text-stonegray">F=<strong id="hdr-f" class="text-ink">12</strong></span>
+        <span class="text-borderline">|</span>
+        <span id="hdr-euler-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-700/10 text-emerald-800 font-semibold">
+          χ = 2 ✓
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主工作區：左 3D 畫布 + 右三大分頁分析面板 -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+
+    <!-- 左側：3D 互動畫布區 (佔 7 欄) -->
+    <section class="lg:col-span-7 flex flex-col bg-card border border-borderline rounded-xl shadow-sm overflow-hidden min-h-[480px] lg:min-h-[680px]">
+      <!-- 畫布頂部工具列 -->
+      <div class="px-4 py-2.5 border-b border-borderline bg-paper/70 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="canvas-title-zh" class="font-serif font-bold text-base text-prussian">截角二十面體</span>
+          <span id="canvas-title-en" class="text-xs text-stonegray font-mono">Truncated Icosahedron</span>
+          <span id="canvas-schlafli" class="text-xs font-mono px-2 py-0.5 rounded bg-codebg border border-borderline text-ink">(5.6.6)</span>
+        </div>
+
+        <!-- 著色模式切換 -->
+        <div class="flex items-center gap-1 bg-codebg p-1 rounded-lg border border-borderline text-xs">
+          <button data-shade="solid" class="shade-btn px-2.5 py-1 rounded-md font-medium transition bg-prussian text-white">實體</button>
+          <button data-shade="bySides" class="shade-btn px-2.5 py-1 rounded-md font-medium transition text-stonegray hover:text-ink">邊數分色</button>
+          <button data-shade="glass" class="shade-btn px-2.5 py-1 rounded-md font-medium transition text-stonegray hover:text-ink">玻璃</button>
+          <button data-shade="wireframe" class="shade-btn px-2.5 py-1 rounded-md font-medium transition text-stonegray hover:text-ink">線框</button>
+        </div>
+      </div>
+
+      <!-- 3D Canvas 容器 -->
+      <div id="canvas-container" class="relative flex-1 canvas-paper-grid select-none overflow-hidden cursor-grab active:cursor-grabbing">
+        <canvas id="poly-canvas" class="block w-full h-full"></canvas>
+
+        <!-- 右上角視角控制鈕 -->
+        <div class="absolute top-3 right-3 flex flex-col gap-1.5 z-10">
+          <div class="bg-card/90 backdrop-blur-sm border border-borderline rounded-lg p-1 shadow-sm flex flex-col gap-1 text-xs">
+            <button id="btn-autorotate" class="px-2.5 py-1.5 rounded-md font-medium bg-prussian text-white hover:bg-prussianHover transition flex items-center justify-center gap-1" title="切換自動旋轉">
+              <span>⟳</span><span>自轉</span>
+            </button>
+            <button data-view="iso" class="view-btn px-2.5 py-1 rounded-md text-stonegray hover:bg-codebg hover:text-ink transition">等角</button>
+            <button data-view="front" class="view-btn px-2.5 py-1 rounded-md text-stonegray hover:bg-codebg hover:text-ink transition">正視</button>
+            <button data-view="top" class="view-btn px-2.5 py-1 rounded-md text-stonegray hover:bg-codebg hover:text-ink transition">俯視</button>
+            <button data-view="reset" class="view-btn px-2.5 py-1 rounded-md text-crimson hover:bg-crimson/10 transition font-medium">重置</button>
+          </div>
+        </div>
+
+        <!-- 左下角：點擊檢視資訊浮動卡 -->
+        <div id="pick-card" class="absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-sm bg-card/95 backdrop-blur-sm border border-borderline rounded-lg p-3 shadow-md z-10 text-xs transition-all">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="pick-badge" class="font-semibold text-prussian flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-crimson inline-block"></span>
+              互動檢視模式
+            </span>
+            <button id="pick-clear" class="hidden text-stonegray hover:text-crimson text-[11px] underline">清除選取</button>
+          </div>
+          <div id="pick-content" class="text-stonegray leading-relaxed">
+            拖曳畫布自由旋轉、滾輪縮放；<strong class="text-ink">點擊任意多邊形面或頂點</strong>，即可檢視其精確法向量、面積、內角與離散高斯角虧。
+          </div>
+        </div>
+
+        <!-- 右下角操作提示 -->
+        <div class="hidden sm:flex absolute bottom-3 right-3 bg-card/85 backdrop-blur-sm border border-borderline rounded-md px-2.5 py-1 text-[11px] text-stonegray font-mono gap-2">
+          <span>拖曳：旋轉</span>
+          <span>•</span>
+          <span>滾輪：縮放</span>
+          <span>•</span>
+          <span>點擊：檢視面/點</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：三大分頁實驗與分析面板 (佔 5 欄) -->
+    <aside class="lg:col-span-5 flex flex-col bg-card border border-borderline rounded-xl shadow-sm overflow-hidden">
+      <!-- 分頁導覽列 -->
+      <nav class="grid grid-cols-3 border-b border-borderline bg-paper text-xs sm:text-sm font-medium">
+        <button data-tab="library" class="tab-btn py-3 px-2 border-b-2 border-prussian text-prussian bg-card transition">
+          1. 圖庫與變換
+        </button>
+        <button data-tab="analysis" class="tab-btn py-3 px-2 border-b-2 border-transparent text-stonegray hover:text-ink transition">
+          2. 拓撲與曲率
+        </button>
+        <button data-tab="net" class="tab-btn py-3 px-2 border-b-2 border-transparent text-stonegray hover:text-ink transition">
+          3. 展開圖與速查
+        </button>
+      </nav>
+
+      <!-- 分頁內容容器 -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 max-h-[700px]">
+
+        <!-- ==================== 分頁 1：立體圖庫與連續變換 ==================== -->
+        <div id="tab-library" class="tab-panel space-y-5">
+          <!-- 柏拉圖立體 (5 種) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-serif font-bold text-sm text-ink">柏拉圖正多面體（5 種）</h2>
+              <span class="text-[11px] font-mono text-stonegray">GEO-15</span>
+            </div>
+            <div id="platonic-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- 阿基米德立體 (8 種) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-serif font-bold text-sm text-ink">阿基米德半正立體（8 種預設）</h2>
+              <span class="text-[11px] font-mono text-stonegray">GEO-16</span>
+            </div>
+            <div id="archimedean-grid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- 連續截角與對偶變換控制區 -->
+          <div class="bg-paper border border-borderline rounded-xl p-3.5 space-y-3.5">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="slider-t" class="text-xs font-semibold text-ink">連續截角／對偶變換參數 <span class="font-mono text-prussian">t</span></label>
+                <span id="val-t" class="font-mono text-xs font-semibold text-prussian bg-card px-2 py-0.5 rounded border border-borderline">0.333</span>
+              </div>
+              <input id="slider-t" type="range" min="0" max="1" step="0.001" value="0.3333" class="w-full" />
+              <!-- 5 個快速里程碑按鈕 -->
+              <div class="grid grid-cols-5 gap-1 mt-2 text-[11px]">
+                <button data-t="0" class="t-milestone py-1 rounded bg-card border border-borderline hover:border-prussian hover:text-prussian transition">原立體</button>
+                <button data-t="0.3333" class="t-milestone py-1 rounded bg-card border border-borderline hover:border-prussian hover:text-prussian transition">截角</button>
+                <button data-t="0.5" class="t-milestone py-1 rounded bg-card border border-borderline hover:border-prussian hover:text-prussian transition">截半</button>
+                <button data-t="0.6667" class="t-milestone py-1 rounded bg-card border border-borderline hover:border-prussian hover:text-prussian transition">對偶截角</button>
+                <button data-t="1" class="t-milestone py-1 rounded bg-card border border-borderline hover:border-prussian hover:text-prussian transition">對偶立體</button>
+              </div>
+            </div>
+
+            <!-- 邊棱削切 (Cantellation) -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="slider-b" class="text-xs font-semibold text-ink">邊棱削切（Cantellation）<span class="font-mono text-prussian">b</span></label>
+                <span id="val-b" class="font-mono text-xs font-semibold text-prussian bg-card px-2 py-0.5 rounded border border-borderline">0.000</span>
+              </div>
+              <input id="slider-b" type="range" min="0" max="1" step="0.005" value="0" class="w-full" />
+            </div>
+
+            <!-- 面爆炸分離 & 不透明度 -->
+            <div class="grid grid-cols-2 gap-3 pt-1 border-t border-borderline/70">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="slider-explode" class="text-xs text-stonegray">面爆炸分離</label>
+                  <span id="val-explode" class="font-mono text-[11px] text-ink">0%</span>
+                </div>
+                <input id="slider-explode" type="range" min="0" max="0.8" step="0.01" value="0" class="w-full" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="slider-opacity" class="text-xs text-stonegray">面不透明度</label>
+                  <span id="val-opacity" class="font-mono text-[11px] text-ink">92%</span>
+                </div>
+                <input id="slider-opacity" type="range" min="0.15" max="1" step="0.01" value="0.92" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 幾何疊加層開關群組 -->
+          <div>
+            <h3 class="font-serif font-bold text-sm text-ink mb-2">幾何疊加層（Overlays）</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="flex items-center gap-2 p-2.5 rounded-lg border border-borderline bg-paper/60 hover:bg-paper cursor-pointer">
+                <input id="chk-dual" type="checkbox" class="accent-prussian w-4 h-4 rounded" />
+                <span>對偶多面體線框</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg border border-borderline bg-paper/60 hover:bg-paper cursor-pointer">
+                <input id="chk-axes" type="checkbox" class="accent-prussian w-4 h-4 rounded" />
+                <span>旋轉對稱軸</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg border border-borderline bg-paper/60 hover:bg-paper cursor-pointer">
+                <input id="chk-spheres" type="checkbox" class="accent-prussian w-4 h-4 rounded" />
+                <span>外接／內切／中交球</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg border border-borderline bg-paper/60 hover:bg-paper cursor-pointer">
+                <input id="chk-vertices" type="checkbox" checked class="accent-prussian w-4 h-4 rounded" />
+                <span>顯示頂點圓點</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 分頁 2：拓撲、曲率與度量分析 ==================== -->
+        <div id="tab-analysis" class="tab-panel hidden space-y-5">
+          <!-- 歐拉多面體公式即時驗證 -->
+          <div class="bg-paper border border-borderline rounded-xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-serif font-bold text-sm text-ink">歐拉多面體公式即時驗證</h2>
+              <span id="euler-verify-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-700/15 text-emerald-800 font-semibold">
+                驗證通過 χ = 2
+              </span>
+            </div>
+            <div class="bg-card border border-borderline rounded-lg py-3 px-4 text-center font-mono">
+              <div class="text-lg sm:text-xl font-bold text-ink tracking-wide">
+                <span id="an-v" class="text-prussian">60</span>
+                <span class="text-stonegray mx-1">−</span>
+                <span id="an-e" class="text-crimson">90</span>
+                <span class="text-stonegray mx-1">+</span>
+                <span id="an-f" class="text-emerald-700">32</span>
+                <span class="text-stonegray mx-1">=</span>
+                <span id="an-chi" class="text-ink">2</span>
+              </div>
+              <div class="text-[11px] text-stonegray mt-1">
+                V（頂點）− E（邊）+ F（面）= χ（歐拉示性數）
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-3 text-xs">
+              <div class="bg-card border border-borderline rounded-lg p-2">
+                <div class="text-stonegray text-[11px]">頂點構型</div>
+                <div id="an-vconfig" class="font-mono font-semibold text-ink mt-0.5">(5.6.6)</div>
+              </div>
+              <div class="bg-card border border-borderline rounded-lg p-2">
+                <div class="text-stonegray text-[11px]">對稱點群</div>
+                <div id="an-group" class="font-mono font-semibold text-ink mt-0.5">I_h (A₅×C₂)</div>
+              </div>
+              <div class="bg-card border border-borderline rounded-lg p-2">
+                <div class="text-stonegray text-[11px]">對稱群階數</div>
+                <div id="an-order" class="font-mono font-semibold text-ink mt-0.5">120</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 面組成統計條 -->
+          <div>
+            <h3 class="font-serif font-bold text-sm text-ink mb-2">面多邊形組成統計</h3>
+            <div id="face-stats-bar" class="h-3 w-full rounded-full overflow-hidden flex bg-codebg border border-borderline mb-2"></div>
+            <div id="face-stats-legend" class="flex flex-wrap gap-2 text-xs font-mono"></div>
+          </div>
+
+          <!-- 離散高斯-博內定理實驗面板 -->
+          <div class="bg-paper border border-borderline rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif font-bold text-sm text-ink">離散高斯-博內定理（GEO-98）</h3>
+              <span class="text-[11px] font-mono text-crimson font-semibold">∑ Kᵥ = 2πχ = 4π</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-card border border-borderline rounded-lg p-2.5">
+                <div class="text-stonegray text-[11px]">平均頂點角虧 K̄ᵥ</div>
+                <div id="gb-avg-defect" class="font-mono font-bold text-prussian text-sm mt-0.5">12.00°</div>
+                <div id="gb-avg-rad" class="font-mono text-[11px] text-stonegray">0.2094 rad</div>
+              </div>
+              <div class="bg-card border border-borderline rounded-lg p-2.5">
+                <div class="text-stonegray text-[11px]">全體頂點角虧總和 ∑ Kᵥ</div>
+                <div id="gb-sum-defect" class="font-mono font-bold text-emerald-800 text-sm mt-0.5">720.00°</div>
+                <div id="gb-sum-rad" class="font-mono text-[11px] text-stonegray">4.0000 π rad</div>
+              </div>
+            </div>
+            <!-- 單點曲率貢獻視覺化條狀圖 -->
+            <div>
+              <div class="flex justify-between text-[11px] text-stonegray mb-1">
+                <span>單頂點角虧佔總曲率比例（1/V 或各類頂點）</span>
+                <span id="gb-bar-label" class="font-mono">12.00° / 720°</span>
+              </div>
+              <div class="w-full h-2.5 bg-codebg rounded-full overflow-hidden border border-borderline">
+                <div id="gb-bar-fill" class="h-full bg-crimson rounded-full transition-all duration-300" style="width: 10%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 精確幾何度量表 -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-serif font-bold text-sm text-ink">精確幾何度量</h3>
+              <div class="flex items-center gap-1 bg-codebg p-0.5 rounded-md border border-borderline text-[11px]">
+                <button data-norm="midsphere" class="norm-btn px-2 py-0.5 rounded bg-prussian text-white font-medium">單位中交球</button>
+                <button data-norm="unitEdge" class="norm-btn px-2 py-0.5 rounded text-stonegray hover:text-ink font-medium">單位邊長 a=1</button>
+              </div>
+            </div>
+            <div class="border border-borderline rounded-xl overflow-hidden text-xs">
+              <table class="w-full text-left border-collapse">
+                <tbody class="divide-y divide-borderline font-mono">
+                  <tr class="bg-card">
+                    <td class="py-2 px-3 font-sans text-stonegray">表面積 S</td>
+                    <td id="m-area" class="py-2 px-3 text-right font-semibold text-ink">—</td>
+                  </tr>
+                  <tr class="bg-paper/50">
+                    <td class="py-2 px-3 font-sans text-stonegray">體積 V_vol（散度定理）</td>
+                    <td id="m-vol" class="py-2 px-3 text-right font-semibold text-ink">—</td>
+                  </tr>
+                  <tr class="bg-card">
+                    <td class="py-2 px-3 font-sans text-stonegray">外接球半徑 R / 內切球半徑 r</td>
+                    <td id="m-radii" class="py-2 px-3 text-right font-semibold text-ink">—</td>
+                  </tr>
+                  <tr class="bg-paper/50">
+                    <td class="py-2 px-3 font-sans text-stonegray">平均二面角 θ</td>
+                    <td id="m-dihedral" class="py-2 px-3 text-right font-semibold text-ink">—</td>
+                  </tr>
+                  <tr class="bg-card">
+                    <td class="py-2 px-3 font-sans text-stonegray">等周球度 Ψ（GEO-18，球=1）</td>
+                    <td id="m-sphericity" class="py-2 px-3 text-right font-bold text-prussian">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 分頁 3：2D 展開圖與筆記本速查 ==================== -->
+        <div id="tab-net" class="tab-panel hidden space-y-5">
+          <!-- 2D 平面展開圖 (SVG) -->
+          <div class="bg-paper border border-borderline rounded-xl p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-serif font-bold text-sm text-ink">2D 柏拉圖立體展開圖（可列印摺紙）</h2>
+              <button id="btn-download-svg" class="text-xs px-2.5 py-1 rounded-md bg-prussian text-white hover:bg-prussianHover transition font-medium">
+                下載 SVG
+              </button>
+            </div>
+
+            <!-- 展開圖選擇鈕 -->
+            <div class="grid grid-cols-5 gap-1 text-[11px]">
+              <button data-net="tetra" class="net-btn py-1 rounded border border-borderline bg-card hover:border-prussian transition">四面體</button>
+              <button data-net="cube" class="net-btn py-1 rounded border border-borderline bg-card hover:border-prussian transition">六面體</button>
+              <button data-net="octa" class="net-btn py-1 rounded border border-borderline bg-card hover:border-prussian transition">八面體</button>
+              <button data-net="dodeca" class="net-btn py-1 rounded border border-prussian bg-prussian text-white transition">十二面體</button>
+              <button data-net="icosa" class="net-btn py-1 rounded border border-borderline bg-card hover:border-prussian transition">二十面體</button>
+            </div>
+
+            <!-- SVG 容器 -->
+            <div id="net-svg-container" class="bg-card border border-borderline rounded-lg p-2 flex items-center justify-center min-h-[210px]"></div>
+            <div class="flex items-center justify-between text-[11px] text-stonegray">
+              <span>實線：裁切邊（Cut）</span>
+              <span>虛線：摺痕邊（Fold）</span>
+            </div>
+          </div>
+
+          <!-- Python / MATLAB / LaTeX 程式碼速查區 -->
+          <div class="border border-borderline rounded-xl overflow-hidden bg-card">
+            <div class="flex items-center justify-between px-3 py-2 bg-paper border-b border-borderline">
+              <div class="flex items-center gap-1 text-xs font-mono">
+                <button data-code="python" class="code-tab-btn px-2.5 py-1 rounded bg-prussian text-white">Python</button>
+                <button data-code="matlab" class="code-tab-btn px-2.5 py-1 rounded text-stonegray hover:text-ink">MATLAB</button>
+                <button data-code="latex" class="code-tab-btn px-2.5 py-1 rounded text-stonegray hover:text-ink">LaTeX</button>
+              </div>
+              <button id="btn-copy-code" class="text-xs px-2.5 py-1 rounded border border-borderline bg-card hover:border-prussian text-ink transition">
+                複製程式碼
+              </button>
+            </div>
+            <pre id="code-display" class="p-3 bg-codebg text-xs font-mono text-ink overflow-x-auto leading-relaxed max-h-48"></pre>
+          </div>
+
+          <!-- 數學專有名詞關聯卡片 -->
+          <div class="space-y-2.5">
+            <h3 class="font-serif font-bold text-sm text-ink">筆記本專有名詞關聯卡片</h3>
+
+            <article class="p-3 rounded-lg border border-borderline bg-paper/60 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-prussian">GEO-15｜正多面體與歐拉多面體公式</span>
+              </div>
+              <p class="text-stonegray leading-relaxed">
+                結合多面角內角和小於 $2\pi$ 與歐拉公式 $V - E + F = 2$，可嚴格證明三維歐氏空間中僅有 5 種柏拉圖立體：$(p,q)\in\{(3,3),(4,3),(3,4),(5,3),(3,5)\}$。
+              </p>
+            </article>
+
+            <article class="p-3 rounded-lg border border-borderline bg-paper/60 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-prussian">GEO-16｜阿基米德立體與對偶多面體</span>
+              </div>
+              <p class="text-stonegray leading-relaxed">
+                使用兩種以上正多邊形且頂點遞移的凸多面體（共 13 種，如 $C_{60}$ 截角二十面體）；將每個面中心連成新頂點即得對偶多面體。
+              </p>
+            </article>
+
+            <article class="p-3 rounded-lg border border-borderline bg-paper/60 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-prussian">GEO-98｜離散高斯曲率與角虧</span>
+              </div>
+              <p class="text-stonegray leading-relaxed">
+                多面體頂點 $v_i$ 處的離散高斯曲率定義為角虧 $K_i = 2\pi - \sum_{f\ni i}\theta_{if}$，完美滿足離散高斯-博內定理 $\sum_i K_i = 2\pi\chi = 4\pi$。
+              </p>
+            </article>
+
+            <article class="p-3 rounded-lg border border-borderline bg-paper/60 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-prussian">LA-168｜多面體與線性規劃頂點</span>
+              </div>
+              <p class="text-stonegray leading-relaxed">
+                本實驗室以半空間交集 $P = \{\mathbf{x}\in\mathbb{R}^3 \mid A\mathbf{x}\le\mathbf{b}\}$ 精確構造凸多面體，其幾何極端點即對應線性規劃的基本可行解。
+              </p>
+            </article>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- 輕量提示吐司 (取代 alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-prussian text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    已複製至剪貼簿
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 基礎 3D 向量與四元數數學工具
+    // =========================================================================
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    const EPS = 1e-6;
+
+    const V3 = {
+      add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+      sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+      scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+      dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+      cross: (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ],
+      len: (a) => Math.hypot(a[0], a[1], a[2]),
+      norm: (a) => {
+        const l = Math.hypot(a[0], a[1], a[2]);
+        return l > 1e-12 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 0, 1];
+      },
+      dist: (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+    };
+
+    // 四元數運算 [w, x, y, z]（避免萬向節鎖）
+    const Quat = {
+      fromAxisAngle: (axis, rad) => {
+        const half = rad * 0.5;
+        const s = Math.sin(half);
+        const n = V3.norm(axis);
+        return [Math.cos(half), n[0] * s, n[1] * s, n[2] * s];
+      },
+      mul: (a, b) => [
+        a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
+        a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2],
+        a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1],
+        a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0]
+      ],
+      norm: (q) => {
+        const l = Math.hypot(q[0], q[1], q[2], q[3]);
+        return [q[0]/l, q[1]/l, q[2]/l, q[3]/l];
+      },
+      rotateVec: (q, v) => {
+        const [w, x, y, z] = q;
+        const uv = V3.cross([x, y, z], v);
+        const uuv = V3.cross([x, y, z], uv);
+        return [
+          v[0] + 2 * (w * uv[0] + uuv[0]),
+          v[1] + 2 * (w * uv[1] + uuv[1]),
+          v[2] + 2 * (w * uv[2] + uuv[2])
+        ];
+      }
+    };
+
+    // =========================================================================
+    // 2. 五種柏拉圖立體的精確單位中交球定義 (m_0 = 1)
+    // =========================================================================
+    function buildPlatonicBases() {
+      // 輔助：去重單位向量
+      function uniqueDirs(list) {
+        const out = [];
+        for (const v of list) {
+          const n = V3.norm(v);
+          if (!out.some(u => V3.dist(u, n) < 1e-4)) out.push(n);
+        }
+        return out;
+      }
+
+      // 輔助：由相鄰面法向產生邊中點單位方向
+      function edgeDirsFromFaces(normals, targetDot) {
+        const edges = [];
+        for (let i = 0; i < normals.length; i++) {
+          for (let j = i + 1; j < normals.length; j++) {
+            const d = V3.dot(normals[i], normals[j]);
+            if (Math.abs(d - targetDot) < 1e-3) {
+              edges.push(V3.norm(V3.add(normals[i], normals[j])));
+            }
+          }
+        }
+        return uniqueDirs(edges);
+      }
+
+      // 1. 正四面體 {3,3}
+      const tetraVd = uniqueDirs([[1,1,1], [1,-1,-1], [-1,1,-1], [-1,-1,1]]);
+      const tetraNp = tetraVd.map(v => V3.scale(v, -1));
+      const tetraNe = uniqueDirs([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]);
+
+      // 2. 正六面體 {4,3}
+      const cubeNp = uniqueDirs([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]);
+      const cubeNd = uniqueDirs([
+        [1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],
+        [-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]
+      ]);
+      const cubeNe = edgeDirsFromFaces(cubeNp, 0);
+
+      // 3. 正八面體 {3,4} (六面體之對偶)
+      const octaNp = cubeNd;
+      const octaNd = cubeNp;
+      const octaNe = cubeNe;
+
+      // 4. 正十二面體 {5,3}
+      const icoVerts = [];
+      for (const s1 of [-1, 1]) {
+        for (const s2 of [-1, 1]) {
+          icoVerts.push([0, s1, s2 * PHI]);
+          icoVerts.push([s1, s2 * PHI, 0]);
+          icoVerts.push([s2 * PHI, 0, s1]);
+        }
+      }
+      const dodecaNp = uniqueDirs(icoVerts);
+
+      const dodecaVerts = [];
+      for (const s1 of [-1, 1]) {
+        for (const s2 of [-1, 1]) {
+          for (const s3 of [-1, 1]) dodecaVerts.push([s1, s2, s3]);
+          dodecaVerts.push([0, s1 / PHI, s2 * PHI]);
+          dodecaVerts.push([s1 / PHI, s2 * PHI, 0]);
+          dodecaVerts.push([s2 * PHI, 0, s1 / PHI]);
+        }
+      }
+      const dodecaNd = uniqueDirs(dodecaVerts);
+      const dodecaNe = edgeDirsFromFaces(dodecaNp, 1 / Math.sqrt(5));
+
+      // 5. 正二十面體 {3,5} (十二面體之對偶)
+      const icosaNp = dodecaNd;
+      const icosaNd = dodecaNp;
+      const icosaNe = dodecaNe;
+
+      return {
+        tetra: {
+          id: 'tetra', zh: '正四面體', en: 'Tetrahedron', schlafli: '{3, 3}',
+          group: 'T_d (A₄×C₂)', order: 24,
+          r0: 1 / Math.sqrt(3), R0: Math.sqrt(3),
+          Np: tetraNp, Nd: tetraVd, Ne: tetraNe,
+          axes: [
+            { order: 3, color: '#1E3A5F', dirs: tetraVd },
+            { order: 2, color: '#8B2635', dirs: [[1,0,0],[0,1,0],[0,0,1]] }
+          ]
+        },
+        cube: {
+          id: 'cube', zh: '正六面體', en: 'Cube', schlafli: '{4, 3}',
+          group: 'O_h (S₄×C₂)', order: 48,
+          r0: 1 / Math.sqrt(2), R0: Math.sqrt(3 / 2),
+          Np: cubeNp, Nd: cubeNd, Ne: cubeNe,
+          axes: [
+            { order: 4, color: '#1E3A5F', dirs: [[1,0,0],[0,1,0],[0,0,1]] },
+            { order: 3, color: '#8B2635', dirs: [[1,1,1],[1,1,-1],[1,-1,1],[-1,1,1]].map(V3.norm) },
+            { order: 2, color: '#2F6F4E', dirs: [[1,1,0],[1,-1,0],[1,0,1],[1,0,-1],[0,1,1],[0,1,-1]].map(V3.norm) }
+          ]
+        },
+        octa: {
+          id: 'octa', zh: '正八面體', en: 'Octahedron', schlafli: '{3, 4}',
+          group: 'O_h (S₄×C₂)', order: 48,
+          r0: Math.sqrt(2 / 3), R0: Math.sqrt(2),
+          Np: octaNp, Nd: octaNd, Ne: octaNe,
+          axes: [
+            { order: 4, color: '#1E3A5F', dirs: [[1,0,0],[0,1,0],[0,0,1]] },
+            { order: 3, color: '#8B2635', dirs: [[1,1,1],[1,1,-1],[1,-1,1],[-1,1,1]].map(V3.norm) },
+            { order: 2, color: '#2F6F4E', dirs: [[1,1,0],[1,-1,0],[1,0,1],[1,0,-1],[0,1,1],[0,1,-1]].map(V3.norm) }
+          ]
+        },
+        dodeca: {
+          id: 'dodeca', zh: '正十二面體', en: 'Dodecahedron', schlafli: '{5, 3}',
+          group: 'I_h (A₅×C₂)', order: 120,
+          r0: PHI / Math.sqrt(1 + PHI * PHI), R0: Math.sqrt(3) / PHI,
+          Np: dodecaNp, Nd: dodecaNd, Ne: dodecaNe,
+          axes: [
+            { order: 5, color: '#1E3A5F', dirs: dodecaNp.filter(v => v[2] > 0.01 || (Math.abs(v[2]) < 0.01 && v[1] > 0)) },
+            { order: 3, color: '#8B2635', dirs: dodecaNd.filter(v => v[2] > 0.01 || (Math.abs(v[2]) < 0.01 && v[1] > 0)) }
+          ]
+        },
+        icosa: {
+          id: 'icosa', zh: '正二十面體', en: 'Icosahedron', schlafli: '{3, 5}',
+          group: 'I_h (A₅×C₂)', order: 120,
+          r0: PHI / Math.sqrt(3), R0: Math.sqrt(1 + PHI * PHI) / PHI,
+          Np: icosaNp, Nd: icosaNd, Ne: icosaNe,
+          axes: [
+            { order: 5, color: '#1E3A5F', dirs: dodecaNp.filter(v => v[2] > 0.01 || (Math.abs(v[2]) < 0.01 && v[1] > 0)) },
+            { order: 3, color: '#8B2635', dirs: dodecaNd.filter(v => v[2] > 0.01 || (Math.abs(v[2]) < 0.01 && v[1] > 0)) }
+          ]
+        }
+      };
+    }
+
+    const PLATONIC = buildPlatonicBases();
+
+    // 預設圖庫定義 (5 柏拉圖 + 8 阿基米德)
+    const ARCHIMEDEAN_PRESETS = [
+      { id: 'trunc_tetra', zh: '截角四面體', en: 'Truncated Tetrahedron', parent: 'tetra', t: 1/3, b: 0 },
+      { id: 'cubocta', zh: '截半立方體', en: 'Cuboctahedron', parent: 'cube', t: 0.5, b: 0 },
+      { id: 'trunc_cube', zh: '截角立方體', en: 'Truncated Cube', parent: 'cube', t: 1 - Math.SQRT1_2, b: 0 },
+      { id: 'trunc_octa', zh: '截角八面體', en: 'Truncated Octahedron', parent: 'octa', t: 1/3, b: 0 },
+      { id: 'rhombicubocta', zh: '小斜方截半立方體', en: 'Rhombicuboctahedron', parent: 'cube', t: 0.259, b: 0.586 },
+      { id: 'trunc_cubocta', zh: '大斜方截半立方體', en: 'Truncated Cuboctahedron', parent: 'cube', t: 0.345, b: 0.435 },
+      { id: 'icosidodeca', zh: '截半二十面體', en: 'Icosidodecahedron', parent: 'icosa', t: 0.5, b: 0 },
+      { id: 'trunc_icosa', zh: '截角二十面體 (C₆₀)', en: 'Truncated Icosahedron', parent: 'icosa', t: 1/3, b: 0 }
+    ];
+
+    // =========================================================================
+    // 3. 3D 半空間交集切割引擎 (Sutherland-Hodgman 3D)
+    // =========================================================================
+    function createInitialBox(L = 6) {
+      const p = [
+        [-L, -L, -L], [L, -L, -L], [L, L, -L], [-L, L, -L],
+        [-L, -L,  L], [L, -L,  L], [L, L,  L], [-L, L,  L]
+      ];
+      // 每個面皆為逆時針向外法線
+      return [
+        { verts: [p[4], p[5], p[6], p[7]], normal: [0, 0, 1] },
+        { verts: [p[1], p[0], p[3], p[2]], normal: [0, 0, -1] },
+        { verts: [p[5], p[1], p[2], p[6]], normal: [1, 0, 0] },
+        { verts: [p[0], p[4], p[7], p[3]], normal: [-1, 0, 0] },
+        { verts: [p[7], p[6], p[2], p[3]], normal: [0, 1, 0] },
+        { verts: [p[0], p[1], p[5], p[4]], normal: [0, -1, 0] }
+      ];
+    }
+
+    function clipPolyhedronByPlane(faces, normal, d) {
+      const nextFaces = [];
+      const capPoints = [];
+      const CLIP_EPS = 1e-6;
+
+      for (const face of faces) {
+        const verts = face.verts;
+        const n = verts.length;
+        const dists = verts.map(v => V3.dot(normal, v) - d);
+
+        let allIn = true, allOut = true;
+        for (const s of dists) {
+          if (s > CLIP_EPS) allIn = false;
+          if (s < -CLIP_EPS) allOut = false;
+        }
+
+        if (allOut) continue;
+        if (allIn) {
+          nextFaces.push(face);
+          for (let i = 0; i < n; i++) {
+            if (Math.abs(dists[i]) <= CLIP_EPS) capPoints.push(verts[i]);
+          }
+          continue;
+        }
+
+        const newVerts = [];
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          const A = verts[i], B = verts[j];
+          const sA = dists[i], sB = dists[j];
+          const inA = sA <= CLIP_EPS;
+          const inB = sB <= CLIP_EPS;
+
+          if (inA) {
+            newVerts.push(A);
+            if (Math.abs(sA) <= CLIP_EPS) capPoints.push(A);
+          }
+
+          if ((sA < -CLIP_EPS && sB > CLIP_EPS) || (sA > CLIP_EPS && sB < -CLIP_EPS)) {
+            const t = sA / (sA - sB);
+            const P = [
+              A[0] + t * (B[0] - A[0]),
+              A[1] + t * (B[1] - A[1]),
+              A[2] + t * (B[2] - A[2])
+            ];
+            newVerts.push(P);
+            capPoints.push(P);
+          }
+        }
+
+        // 清理相鄰重複點
+        const cleaned = [];
+        for (const pt of newVerts) {
+          if (cleaned.length === 0 || V3.dist(cleaned[cleaned.length - 1], pt) > 1e-5) {
+            cleaned.push(pt);
+          }
+        }
+        if (cleaned.length > 1 && V3.dist(cleaned[0], cleaned[cleaned.length - 1]) < 1e-5) {
+          cleaned.pop();
+        }
+        if (cleaned.length >= 3) {
+          nextFaces.push({ verts: cleaned, normal: face.normal });
+        }
+      }
+
+      // 產生新切面 (Cap Face)
+      if (capPoints.length >= 3) {
+        const uniqueCap = [];
+        for (const pt of capPoints) {
+          if (!uniqueCap.some(u => V3.dist(u, pt) < 1e-4)) uniqueCap.push(pt);
+        }
+        if (uniqueCap.length >= 3) {
+          // 計算質心
+          const c = [0, 0, 0];
+          for (const pt of uniqueCap) { c[0] += pt[0]; c[1] += pt[1]; c[2] += pt[2]; }
+          c[0] /= uniqueCap.length; c[1] /= uniqueCap.length; c[2] /= uniqueCap.length;
+
+          // 建構局部正交基 (u, w) 滿足 u × w = normal
+          const ref = Math.abs(normal[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0];
+          const u = V3.norm(V3.cross(ref, normal));
+          const w = V3.cross(normal, u);
+
+          uniqueCap.sort((a, b) => {
+            const da = V3.sub(a, c), db = V3.sub(b, c);
+            return Math.atan2(V3.dot(da, w), V3.dot(da, u)) - Math.atan2(V3.dot(db, w), V3.dot(db, u));
+          });
+
+          nextFaces.push({ verts: uniqueCap, normal: [...normal] });
+        }
+      }
+
+      return nextFaces;
+    }
+
+    // 依據母柏拉圖立體與 (t, b) 參數生成精確多面體拓撲與幾何度量
+    function buildPolyhedron(parentId, t, b) {
+      const base = PLATONIC[parentId];
+      const { r0, R0, Np, Nd, Ne } = base;
+
+      // 連續截角／對偶變換距離公式
+      let dp, dd;
+      if (t <= 0.5) {
+        const u = t * 2;
+        dp = r0;
+        dd = (1 - u) * R0 + u * (1 / R0);
+      } else {
+        const v = (t - 0.5) * 2;
+        dd = 1 / R0;
+        dp = (1 - v) * r0 + v * (1 / r0);
+      }
+
+      let rawFaces = createInitialBox(6);
+      for (const n of Np) rawFaces = clipPolyhedronByPlane(rawFaces, n, dp);
+      for (const n of Nd) rawFaces = clipPolyhedronByPlane(rawFaces, n, dd);
+
+      // 邊棱削切 (Cantellation)
+      if (b > 0.002) {
+        // 計算當前網格沿第一個邊中點方向的最大支撐距離
+        let maxProj = 0;
+        const refEdge = Ne[0];
+        for (const f of rawFaces) {
+          for (const v of f.verts) {
+            const p = V3.dot(refEdge, v);
+            if (p > maxProj) maxProj = p;
+          }
+        }
+        // 平滑切入
+        const de = maxProj * (1 - 0.30 * b);
+        for (const n of Ne) rawFaces = clipPolyhedronByPlane(rawFaces, n, de);
+      }
+
+      // 拓撲焊接 (Topology Welding) 確保無重複頂點與退化面
+      const vertices = [];
+      const WELD_EPS = 2e-4;
+      function getVertIdx(pt) {
+        for (let i = 0; i < vertices.length; i++) {
+          if (V3.dist(vertices[i], pt) < WELD_EPS) return i;
+        }
+        vertices.push([...pt]);
+        return vertices.length - 1;
+      }
+
+      const faces = [];
+      for (const rf of rawFaces) {
+        const idxList = [];
+        for (const pt of rf.verts) {
+          const idx = getVertIdx(pt);
+          if (idxList.length === 0 || idxList[idxList.length - 1] !== idx) {
+            idxList.push(idx);
+          }
+        }
+        if (idxList.length > 1 && idxList[0] === idxList[idxList.length - 1]) {
+          idxList.pop();
+        }
+        if (idxList.length < 3) continue;
+
+        // 計算面積與質心
+        const v0 = vertices[idxList[0]];
+        let area = 0;
+        const centroid = [0, 0, 0];
+        for (const idx of idxList) {
+          centroid[0] += vertices[idx][0];
+          centroid[1] += vertices[idx][1];
+          centroid[2] += vertices[idx][2];
+        }
+        centroid[0] /= idxList.length;
+        centroid[1] /= idxList.length;
+        centroid[2] /= idxList.length;
+
+        for (let i = 1; i < idxList.length - 1; i++) {
+          const e1 = V3.sub(vertices[idxList[i]], v0);
+          const e2 = V3.sub(vertices[idxList[i + 1]], v0);
+          area += 0.5 * V3.len(V3.cross(e1, e2));
+        }
+        if (area < 1e-5) continue;
+
+        // 確保法線朝外
+        let normal = V3.norm(rf.normal);
+        if (V3.dot(normal, centroid) < 0) {
+          normal = V3.scale(normal, -1);
+          idxList.reverse();
+        }
+
+        faces.push({
+          indices: idxList,
+          sides: idxList.length,
+          normal,
+          centroid,
+          area
+        });
+      }
+
+      // 提取無向邊與相鄰面資訊
+      const edgeMap = new Map();
+      const edges = [];
+      faces.forEach((f, fIdx) => {
+        const m = f.indices.length;
+        for (let i = 0; i < m; i++) {
+          const a = f.indices[i], bIdx = f.indices[(i + 1) % m];
+          const key = a < bIdx ? `${a}_${bIdx}` : `${bIdx}_${a}`;
+          if (!edgeMap.has(key)) {
+            const eObj = { a: Math.min(a, bIdx), b: Math.max(a, bIdx), faces: [fIdx] };
+            edgeMap.set(key, eObj);
+            edges.push(eObj);
+          } else {
+            edgeMap.get(key).faces.push(fIdx);
+          }
+        }
+      });
+
+      // 計算精確幾何度量
+      const V = vertices.length;
+      const E = edges.length;
+      const F = faces.length;
+      const chi = V - E + F;
+
+      let totalArea = 0, totalVol = 0, rIn = Infinity, rOut = 0;
+      const faceCounts = {};
+      for (const f of faces) {
+        totalArea += f.area;
+        const distToOrigin = V3.dot(f.centroid, f.normal);
+        totalVol += (f.area * distToOrigin) / 3;
+        if (distToOrigin < rIn) rIn = distToOrigin;
+        faceCounts[f.sides] = (faceCounts[f.sides] || 0) + 1;
+      }
+      for (const v of vertices) {
+        const r = V3.len(v);
+        if (r > rOut) rOut = r;
+      }
+
+      let edgeLenSum = 0, dihedralSum = 0, dihedralCount = 0;
+      for (const e of edges) {
+        edgeLenSum += V3.dist(vertices[e.a], vertices[e.b]);
+        if (e.faces.length === 2) {
+          const dot = Math.max(-1, Math.min(1, V3.dot(faces[e.faces[0]].normal, faces[e.faces[1]].normal)));
+          dihedralSum += Math.PI - Math.acos(dot);
+          dihedralCount++;
+        }
+      }
+      const avgEdge = E > 0 ? edgeLenSum / E : 1;
+      const avgDihedralDeg = dihedralCount > 0 ? (dihedralSum / dihedralCount) * (180 / Math.PI) : 0;
+      const sphericity = totalArea > 0 ? (Math.pow(Math.PI, 1/3) * Math.pow(6 * totalVol, 2/3)) / totalArea : 0;
+
+      // 離散高斯曲率 (角虧 Angle Defect) 與頂點構型
+      const vertexAngleSum = new Array(V).fill(0);
+      const vertexFaces = Array.from({ length: V }, () => []);
+
+      faces.forEach((f, fIdx) => {
+        const m = f.indices.length;
+        for (let i = 0; i < m; i++) {
+          const curr = f.indices[i];
+          const prev = f.indices[(i - 1 + m) % m];
+          const next = f.indices[(i + 1) % m];
+          const u1 = V3.norm(V3.sub(vertices[prev], vertices[curr]));
+          const u2 = V3.norm(V3.sub(vertices[next], vertices[curr]));
+          const ang = Math.acos(Math.max(-1, Math.min(1, V3.dot(u1, u2))));
+          vertexAngleSum[curr] += ang;
+          vertexFaces[curr].push(f.sides);
+        }
+      });
+
+      const vertexDefects = vertexAngleSum.map(sum => 2 * Math.PI - sum);
+      const totalDefectRad = vertexDefects.reduce((a, c) => a + c, 0);
+      const avgDefectRad = V > 0 ? totalDefectRad / V : 0;
+
+      // 頂點構型字串 (取第一個頂點並排序)
+      const vConfigArr = V > 0 ? [...vertexFaces[0]].sort((a, b) => a - b) : [];
+      const vertexConfig = `(${vConfigArr.join('.')})`;
+
+      // 建構對偶多面體線框資料 (原面質心作為對偶頂點，共邊面連邊)
+      const dualVerts = faces.map(f => {
+        // 極點對偶縮放至相近尺度以便優雅疊加
+        const d = V3.dot(f.centroid, f.normal);
+        const scale = d > 1e-4 ? (rIn * rOut) / d : 1;
+        return V3.scale(f.normal, Math.min(rOut * 1.15, Math.max(rIn * 0.75, scale * 0.92)));
+      });
+      const dualEdges = edges
+        .filter(e => e.faces.length === 2)
+        .map(e => [e.faces[0], e.faces[1]]);
+
+      return {
+        parentId, t, b, base,
+        vertices, faces, edges,
+        dualVerts, dualEdges,
+        metrics: {
+          V, E, F, chi,
+          totalArea, totalVol, rIn, rOut, avgEdge,
+          avgDihedralDeg, sphericity,
+          faceCounts, vertexDefects, vertexAngleSum, vertexFaces,
+          totalDefectRad, avgDefectRad, vertexConfig
+        }
+      };
+    }
+
+    // =========================================================================
+    // 4. 應用程式狀態管理
+    // =========================================================================
+    const SIDE_COLORS = {
+      3: '#C86D51', // 暖陶紅
+      4: '#2B5B84', // 普魯士淺藍
+      5: '#3A7D5C', // 森林綠
+      6: '#D4A359', // 典藏金
+      8: '#6B4E71', // 學者紫
+      10: '#8B2635' // 學術緋紅
+    };
+
+    const state = {
+      parentId: 'icosa',
+      t: 1 / 3,
+      b: 0,
+      presetNameZh: '截角二十面體 (C₆₀)',
+      presetNameEn: 'Truncated Icosahedron',
+      explode: 0,
+      opacity: 0.92,
+      shadeMode: 'bySides', // solid | bySides | glass | wireframe
+      showDual: false,
+      showAxes: false,
+      showSpheres: false,
+      showVertices: true,
+      autoRotate: true,
+      normMode: 'midsphere', // midsphere | unitEdge
+      codeLang: 'python',
+      netType: 'dodeca',
+      // 相機與四元數姿態
+      quat: Quat.norm(Quat.mul(Quat.fromAxisAngle([1, 0, 0], 0.42), Quat.fromAxisAngle([0, 1, 0], -0.55))),
+      zoom: 1.0,
+      // 互動選取狀態
+      selectedFace: -1,
+      selectedVertex: -1,
+      // 當前幾何體
+      mesh: null,
+      // 投影快取 (供點擊拾取)
+      projectedFaces: [],
+      projectedVerts: []
+    };
+
+    // =========================================================================
+    // 5. HiDPI Canvas 2D 3D 繪圖引擎
+    // =========================================================================
+    const canvas = document.getElementById('poly-canvas');
+    const ctx = canvas.getContext('2d');
+    let canvasW = 600, canvasH = 500;
+
+    function resizeCanvas() {
+      const container = document.getElementById('canvas-container');
+      const rect = container.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasW = rect.width;
+      canvasH = rect.height;
+      canvas.width = Math.floor(canvasW * dpr);
+      canvas.height = Math.floor(canvasH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function projectPoint(p3) {
+      const camDist = 5.2;
+      const fov = Math.min(canvasW, canvasH) * 0.34 * state.zoom;
+      const z = p3[2];
+      const perspective = camDist / (camDist - z);
+      return [
+        canvasW * 0.5 + p3[0] * fov * perspective,
+        canvasH * 0.5 - p3[1] * fov * perspective,
+        z
+      ];
+    }
+
+    function drawSphereWireframe(radius, color, dash = []) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.setLineDash(dash);
+
+      const segs = 48;
+      // 3 個主正交圓環 (XY, YZ, ZX)
+      const planes = [
+        (a) => [radius * Math.cos(a), radius * Math.sin(a), 0],
+        (a) => [radius * Math.cos(a), 0, radius * Math.sin(a)],
+        (a) => [0, radius * Math.cos(a), radius * Math.sin(a)]
+      ];
+      for (const fn of planes) {
+        ctx.beginPath();
+        for (let i = 0; i <= segs; i++) {
+          const ang = (i / segs) * Math.PI * 2;
+          const pRot = Quat.rotateVec(state.quat, fn(ang));
+          const [sx, sy] = projectPoint(pRot);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderScene() {
+      ctx.clearRect(0, 0, canvasW, canvasH);
+      const mesh = state.mesh;
+      if (!mesh) return;
+
+      const lightDir = V3.norm([0.45, 0.72, 0.85]);
+      const viewDir = [0, 0, 1];
+
+      // 1. 繪製內切球 / 中交球 / 外接球 (背景層)
+      if (state.showSpheres) {
+        drawSphereWireframe(mesh.metrics.rOut, 'rgba(30, 58, 95, 0.28)', [4, 4]);
+        drawSphereWireframe(1.0, 'rgba(139, 38, 53, 0.22)', [2, 3]);
+        drawSphereWireframe(mesh.metrics.rIn, 'rgba(47, 111, 78, 0.28)', []);
+      }
+
+      // 2. 繪製旋轉對稱軸
+      if (state.showAxes && mesh.base.axes) {
+        const axisLen = mesh.metrics.rOut * 1.38;
+        for (const group of mesh.base.axes) {
+          ctx.save();
+          ctx.strokeStyle = group.color;
+          ctx.lineWidth = 1.4;
+          ctx.globalAlpha = 0.7;
+          for (const dir of group.dirs) {
+            const p1 = projectPoint(Quat.rotateVec(state.quat, V3.scale(dir, axisLen)));
+            const p2 = projectPoint(Quat.rotateVec(state.quat, V3.scale(dir, -axisLen)));
+            ctx.beginPath();
+            ctx.moveTo(p1[0], p1[1]);
+            ctx.lineTo(p2[0], p2[1]);
+            ctx.stroke();
+
+            // 端點小圓點
+            ctx.fillStyle = group.color;
+            ctx.beginPath(); ctx.arc(p1[0], p1[1], 3, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(p2[0], p2[1], 3, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      // 3. 投影所有面並依深度排序 (Painter's Algorithm)
+      const explodeDist = state.explode * 0.65;
+      const drawList = mesh.faces.map((f, idx) => {
+        const offset = V3.scale(f.normal, explodeDist);
+        const rotNormal = Quat.rotateVec(state.quat, f.normal);
+        const pts2d = f.indices.map(vIdx => {
+          const pWorld = V3.add(mesh.vertices[vIdx], offset);
+          const pRot = Quat.rotateVec(state.quat, pWorld);
+          return projectPoint(pRot);
+        });
+        const avgZ = pts2d.reduce((acc, p) => acc + p[2], 0) / pts2d.length;
+        return { idx, face: f, rotNormal, pts2d, avgZ };
+      });
+
+      drawList.sort((a, b) => a.avgZ - b.avgZ);
+      state.projectedFaces = drawList;
+
+      // 繪製多面體面片
+      for (const item of drawList) {
+        const { idx, face, rotNormal, pts2d } = item;
+        const isFront = rotNormal[2] > -0.18;
+        const isSelected = idx === state.selectedFace;
+
+        // 實體模式下背面剔除 (除非有爆炸或透明)
+        if (state.shadeMode === 'solid' && state.opacity >= 0.98 && state.explode === 0 && rotNormal[2] < -0.1) {
+          continue;
+        }
+
+        ctx.beginPath();
+        pts2d.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(p[0], p[1]);
+          else ctx.lineTo(p[0], p[1]);
+        });
+        ctx.closePath();
+
+        if (state.shadeMode !== 'wireframe') {
+          // Lambertian + 鏡面高光著色
+          const ndl = Math.max(0, V3.dot(rotNormal, lightDir));
+          const halfVec = V3.norm(V3.add(lightDir, viewDir));
+          const spec = Math.pow(Math.max(0, V3.dot(rotNormal, halfVec)), 24) * 0.25;
+          const shade = 0.42 + 0.58 * ndl;
+
+          let baseHex = '#2B5B84';
+          if (state.shadeMode === 'bySides') {
+            baseHex = SIDE_COLORS[face.sides] || '#57534E';
+          } else if (state.shadeMode === 'glass') {
+            baseHex = '#1E3A5F';
+          }
+
+          if (isSelected) baseHex = '#8B2635';
+
+          const rgb = hexToRgb(baseHex);
+          const r = Math.min(255, Math.round(rgb[0] * shade + spec * 255));
+          const g = Math.min(255, Math.round(rgb[1] * shade + spec * 255));
+          const b = Math.min(255, Math.round(rgb[2] * shade + spec * 255));
+
+          const alpha = state.shadeMode === 'glass'
+            ? (isFront ? 0.34 : 0.14)
+            : (isSelected ? 0.96 : state.opacity);
+
+          ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+          ctx.fill();
+        }
+
+        // 邊線繪製
+        ctx.lineJoin = 'round';
+        if (isSelected) {
+          ctx.strokeStyle = '#8B2635';
+          ctx.lineWidth = 2.6;
+        } else if (state.shadeMode === 'wireframe') {
+          ctx.strokeStyle = isFront ? 'rgba(30, 58, 95, 0.9)' : 'rgba(30, 58, 95, 0.28)';
+          ctx.lineWidth = isFront ? 1.6 : 1.0;
+        } else {
+          ctx.strokeStyle = isFront ? 'rgba(28, 25, 23, 0.65)' : 'rgba(28, 25, 23, 0.2)';
+          ctx.lineWidth = 1.15;
+        }
+        ctx.stroke();
+      }
+
+      // 4. 繪製對偶多面體疊加
+      if (state.showDual) {
+        ctx.save();
+        ctx.strokeStyle = '#8B2635';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        const projDual = mesh.dualVerts.map(v => projectPoint(Quat.rotateVec(state.quat, v)));
+        for (const [a, b] of mesh.dualEdges) {
+          ctx.beginPath();
+          ctx.moveTo(projDual[a][0], projDual[a][1]);
+          ctx.lineTo(projDual[b][0], projDual[b][1]);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#8B2635';
+        for (const p of projDual) {
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 5. 繪製頂點圓點 (僅在無爆炸時精確對齊頂點)
+      state.projectedVerts = mesh.vertices.map((v, idx) => {
+        const p = projectPoint(Quat.rotateVec(state.quat, v));
+        return { idx, x: p[0], y: p[1], z: p[2] };
+      });
+
+      if (state.showVertices && state.explode < 0.02) {
+        for (const pv of state.projectedVerts) {
+          const isSel = pv.idx === state.selectedVertex;
+          ctx.beginPath();
+          ctx.arc(pv.x, pv.y, isSel ? 5.5 : 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? '#8B2635' : (pv.z > 0 ? '#1C1917' : 'rgba(28,25,23,0.3)');
+          ctx.fill();
+          if (isSel) {
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      return [
+        parseInt(h.substring(0, 2), 16),
+        parseInt(h.substring(2, 4), 16),
+        parseInt(h.substring(4, 6), 16)
+      ];
+    }
+
+    // 點在 2D 多邊形內判定 (Ray Casting)
+    function pointInPoly(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i][0], yi = pts[i][1];
+        const xj = pts[j][0], yj = pts[j][1];
+        const intersect = ((yi > py) !== (yj > py)) &&
+          (px < (xj - xi) * (py - yi) / (yj - yi + 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    // =========================================================================
+    // 6. UI 更新與分析面板同步
+    // =========================================================================
+    function rebuildAndUpdate() {
+      state.mesh = buildPolyhedron(state.parentId, state.t, state.b);
+      state.selectedFace = -1;
+      state.selectedVertex = -1;
+      updatePickCard();
+      updateHeaderAndAnalysis();
+      updateCodeSnippet();
+      renderScene();
+    }
+
+    function updateHeaderAndAnalysis() {
+      const m = state.mesh.metrics;
+      const base = state.mesh.base;
+
+      // 頂部狀態列
+      document.getElementById('hdr-v').textContent = m.V;
+      document.getElementById('hdr-e').textContent = m.E;
+      document.getElementById('hdr-f').textContent = m.F;
+      document.getElementById('hdr-euler-badge').textContent = `χ = ${m.chi} ${m.chi === 2 ? '✓' : '!'}`;
+
+      // 畫布標題
+      document.getElementById('canvas-title-zh').textContent = state.presetNameZh;
+      document.getElementById('canvas-title-en').textContent = state.presetNameEn;
+      document.getElementById('canvas-schlafli').textContent = m.vertexConfig;
+
+      // 分頁 2：歐拉公式與對稱群
+      document.getElementById('an-v').textContent = m.V;
+      document.getElementById('an-e').textContent = m.E;
+      document.getElementById('an-f').textContent = m.F;
+      document.getElementById('an-chi').textContent = m.chi;
+      document.getElementById('an-vconfig').textContent = m.vertexConfig;
+      document.getElementById('an-group').textContent = base.group;
+      document.getElementById('an-order').textContent = base.order;
+
+      // 面組成統計條
+      const bar = document.getElementById('face-stats-bar');
+      const legend = document.getElementById('face-stats-legend');
+      bar.innerHTML = '';
+      legend.innerHTML = '';
+      const sortedSides = Object.keys(m.faceCounts).map(Number).sort((a, b) => a - b);
+      for (const s of sortedSides) {
+        const cnt = m.faceCounts[s];
+        const pct = (cnt / m.F) * 100;
+        const col = SIDE_COLORS[s] || '#57534E';
+        const seg = document.createElement('div');
+        seg.style.width = `${pct}%`;
+        seg.style.backgroundColor = col;
+        bar.appendChild(seg);
+
+        const item = document.createElement('span');
+        item.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-codebg border border-borderline';
+        item.innerHTML = `<span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${col}"></span>${s}邊形 × <strong>${cnt}</strong>`;
+        legend.appendChild(item);
+      }
+
+      // 離散高斯-博內定理
+      const avgDeg = m.avgDefectRad * (180 / Math.PI);
+      const sumDeg = m.totalDefectRad * (180 / Math.PI);
+      document.getElementById('gb-avg-defect').textContent = `${avgDeg.toFixed(2)}°`;
+      document.getElementById('gb-avg-rad').textContent = `${m.avgDefectRad.toFixed(4)} rad`;
+      document.getElementById('gb-sum-defect').textContent = `${sumDeg.toFixed(2)}°`;
+      document.getElementById('gb-sum-rad').textContent = `${(m.totalDefectRad / Math.PI).toFixed(4)} π rad`;
+      document.getElementById('gb-bar-label').textContent = `${avgDeg.toFixed(2)}° / 720° (${(100 / m.V).toFixed(1)}%)`;
+      document.getElementById('gb-bar-fill').style.width = `${Math.min(100, Math.max(4, (avgDeg / 720) * 100 * 3))}%`;
+
+      // 精確幾何度量表
+      const sFactor = state.normMode === 'unitEdge' ? (1 / m.avgEdge) : 1;
+      const area = m.totalArea * sFactor * sFactor;
+      const vol = m.totalVol * sFactor * sFactor * sFactor;
+      const rOut = m.rOut * sFactor;
+      const rIn = m.rIn * sFactor;
+
+      document.getElementById('m-area').textContent = area.toFixed(4);
+      document.getElementById('m-vol').textContent = vol.toFixed(4);
+      document.getElementById('m-radii').textContent = `${rOut.toFixed(4)} / ${rIn.toFixed(4)}`;
+      document.getElementById('m-dihedral').textContent = `${m.avgDihedralDeg.toFixed(2)}°`;
+      document.getElementById('m-sphericity').textContent = m.sphericity.toFixed(5);
+    }
+
+    function updatePickCard() {
+      const badge = document.getElementById('pick-badge');
+      const content = document.getElementById('pick-content');
+      const clearBtn = document.getElementById('pick-clear');
+      const mesh = state.mesh;
+
+      if (state.selectedVertex >= 0 && mesh) {
+        const vi = state.selectedVertex;
+        const v = mesh.vertices[vi];
+        const defectDeg = mesh.metrics.vertexDefects[vi] * (180 / Math.PI);
+        const sumDeg = mesh.metrics.vertexAngleSum[vi] * (180 / Math.PI);
+        const cfg = [...mesh.metrics.vertexFaces[vi]].sort((a, b) => a - b).join('.');
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-crimson inline-block"></span>選取頂點 #${vi + 1}`;
+        content.innerHTML = `
+          <div class="font-mono text-[11px] space-y-1 text-ink">
+            <div>座標：(${v[0].toFixed(3)}, ${v[1].toFixed(3)}, ${v[2].toFixed(3)})</div>
+            <div>頂點構型：<strong>(${cfg})</strong>｜相鄰內角和：${sumDeg.toFixed(2)}°</div>
+            <div class="text-crimson font-semibold">離散高斯角虧 Kᵥ = ${defectDeg.toFixed(2)}° (${mesh.metrics.vertexDefects[vi].toFixed(4)} rad)</div>
+          </div>`;
+        clearBtn.classList.remove('hidden');
+      } else if (state.selectedFace >= 0 && mesh) {
+        const fi = state.selectedFace;
+        const f = mesh.faces[fi];
+        const avgInner = ((f.sides - 2) * 180) / f.sides;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-crimson inline-block"></span>選取面片 #${fi + 1}（${f.sides} 邊形）`;
+        content.innerHTML = `
+          <div class="font-mono text-[11px] space-y-1 text-ink">
+            <div>面面積：<strong>${f.area.toFixed(4)}</strong>｜理想正多邊形內角：${avgInner.toFixed(1)}°</div>
+            <div>外法線向量：(${f.normal[0].toFixed(3)}, ${f.normal[1].toFixed(3)}, ${f.normal[2].toFixed(3)})</div>
+          </div>`;
+        clearBtn.classList.remove('hidden');
+      } else {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-prussian inline-block"></span>互動檢視模式`;
+        content.innerHTML = `拖曳畫布自由旋轉、滾輪縮放；<strong class="text-ink">點擊任意多邊形面或頂點</strong>，即可檢視其精確法向量、面積、內角與離散高斯角虧。`;
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 7. 2D 柏拉圖立體 SVG 展開圖產生器
+    // =========================================================================
+    function generateNetSVG(type) {
+      // 輔助：產生正多邊形頂點
+      const regPoly = (cx, cy, r, sides, rotDeg = 0) => {
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const a = ((rotDeg + (360 / sides) * i) * Math.PI) / 180;
+          pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+        }
+        return pts;
+      };
+
+      // 輔助：將多邊形沿第 edgeIdx 條邊翻轉貼合一個新正多邊形
+      function attachPoly(parentPts, edgeIdx, sides) {
+        const p1 = parentPts[edgeIdx];
+        const p2 = parentPts[(edgeIdx + 1) % parentPts.length];
+        const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+        const edgeLen = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx);
+        const extAngle = (2 * Math.PI) / sides;
+        const pts = [p2, p1];
+        let currAngle = angle + Math.PI;
+        let curr = p1;
+        for (let i = 0; i < sides - 2; i++) {
+          currAngle -= extAngle;
+          curr = [curr[0] + edgeLen * Math.cos(currAngle), curr[1] + edgeLen * Math.sin(currAngle)];
+          pts.push(curr);
+        }
+        return pts;
+      }
+
+      const polys = [];
+      if (type === 'tetra') {
+        const f0 = regPoly(0, 0, 42, 3, -90);
+        polys.push(f0, attachPoly(f0, 0, 3), attachPoly(f0, 1, 3), attachPoly(f0, 2, 3));
+      } else if (type === 'cube') {
+        const f0 = regPoly(0, 0, 34, 4, 45);
+        const f1 = attachPoly(f0, 0, 4);
+        const f2 = attachPoly(f1, 2, 4);
+        const f3 = attachPoly(f2, 2, 4);
+        const f4 = attachPoly(f1, 1, 4);
+        const f5 = attachPoly(f1, 3, 4);
+        polys.push(f0, f1, f2, f3, f4, f5);
+      } else if (type === 'octa') {
+        const f0 = regPoly(0, 0, 36, 3, -90);
+        const f1 = attachPoly(f0, 0, 3);
+        const f2 = attachPoly(f1, 1, 3);
+        const f3 = attachPoly(f2, 2, 3);
+        const f4 = attachPoly(f3, 1, 3);
+        const f5 = attachPoly(f4, 2, 3);
+        const f6 = attachPoly(f1, 2, 3);
+        const f7 = attachPoly(f3, 2, 3);
+        polys.push(f0, f1, f2, f3, f4, f5, f6, f7);
+      } else if (type === 'dodeca') {
+        const c1 = regPoly(0, 0, 26, 5, -90);
+        const ring1 = [0, 1, 2, 3, 4].map(i => attachPoly(c1, i, 5));
+        const bridge = attachPoly(ring1[0], 2, 5);
+        const ring2 = [1, 2, 3, 4].map(i => attachPoly(bridge, i, 5));
+        polys.push(c1, ...ring1, bridge, ...ring2);
+      } else if (type === 'icosa') {
+        // 經典 20 面體帶狀展開
+        let f = regPoly(0, 0, 28, 3, -90);
+        polys.push(f);
+        for (let i = 0; i < 5; i++) {
+          const top = attachPoly(f, 1, 3);
+          const right = attachPoly(f, 0, 3);
+          const bot = attachPoly(right, 2, 3);
+          polys.push(top, right, bot);
+          if (i < 4) {
+            f = attachPoly(right, 1, 3);
+            polys.push(f);
+          }
+        }
+      }
+
+      // 計算包圍盒與共用邊 (虛線摺痕 vs 實線裁切)
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      const edgeCount = new Map();
+      const edgeCoords = new Map();
+
+      polys.forEach(pts => {
+        for (let i = 0; i < pts.length; i++) {
+          const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+          minX = Math.min(minX, p1[0]); maxX = Math.max(maxX, p1[0]);
+          minY = Math.min(minY, p1[1]); maxY = Math.max(maxY, p1[1]);
+          const k1 = `${Math.round(p1[0]*10)},${Math.round(p1[1]*10)}`;
+          const k2 = `${Math.round(p2[0]*10)},${Math.round(p2[1]*10)}`;
+          const key = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+          edgeCount.set(key, (edgeCount.get(key) || 0) + 1);
+          edgeCoords.set(key, [p1, p2]);
+        }
+      });
+
+      const pad = 16;
+      const vb = `${(minX - pad).toFixed(1)} ${(minY - pad).toFixed(1)} ${(maxX - minX + pad * 2).toFixed(1)} ${(maxY - minY + pad * 2).toFixed(1)}`;
+
+      let svgParts = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="w-full h-48">`];
+      // 填充面與編號
+      polys.forEach((pts, idx) => {
+        const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ') + ' Z';
+        const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+        const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+        svgParts.push(`<path d="${d}" fill="#F4F1EA" stroke="none" />`);
+        svgParts.push(`<text x="${cx.toFixed(1)}" y="${(cy + 3).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#57534E">${idx + 1}</text>`);
+      });
+      // 繪製邊線：共用邊為虛線，外邊為實線
+      for (const [key, cnt] of edgeCount.entries()) {
+        const [p1, p2] = edgeCoords.get(key);
+        const isFold = cnt > 1;
+        svgParts.push(
+          `<line x1="${p1[0].toFixed(2)}" y1="${p1[1].toFixed(2)}" x2="${p2[0].toFixed(2)}" y2="${p2[1].toFixed(2)}" ` +
+          `stroke="${isFold ? '#8B2635' : '#1E3A5F'}" stroke-width="${isFold ? '1.1' : '1.6'}" ` +
+          `${isFold ? 'stroke-dasharray="3,2"' : ''} stroke-linecap="round" />`
+        );
+      }
+      svgParts.push('</svg>');
+      return svgParts.join('\n');
+    }
+
+    // =========================================================================
+    // 8. 程式碼速查區同步 (Python / MATLAB / LaTeX)
+    // =========================================================================
+    function updateCodeSnippet() {
+      const m = state.mesh.metrics;
+      const sampleVerts = state.mesh.vertices.slice(0, 6)
+        .map(v => `  [${v[0].toFixed(4)}, ${v[1].toFixed(4)}, ${v[2].toFixed(4)}]`)
+        .join(',\n');
+
+      let code = '';
+      if (state.codeLang === 'python') {
+        code = `# ${state.presetNameZh} (${state.presetNameEn})
+# V=${m.V}, E=${m.E}, F=${m.F}, chi=${m.chi}
+import numpy as np
+from scipy.spatial import ConvexHull
+
+# 部分頂點座標 (共 ${m.V} 個頂點)
+verts = np.array([
+${sampleVerts},
+  # ... 共 ${m.V} 個頂點
+])
+hull = ConvexHull(verts)
+print(f"表面積 = ${m.totalArea.toFixed(4)}, 體積 = ${m.totalVol.toFixed(4)}")
+print(f"等周球度 Psi = ${m.sphericity.toFixed(5)}")`;
+      } else if (state.codeLang === 'matlab') {
+        code = `% ${state.presetNameZh} (${state.presetNameEn})
+% V = ${m.V}, E = ${m.E}, F = ${m.F}, chi = ${m.chi}
+V_pts = [
+${state.mesh.vertices.slice(0, 5).map(v => `  ${v[0].toFixed(4)}, ${v[1].toFixed(4)}, ${v[2].toFixed(4)};`).join('\n')}
+];
+[K, vol] = convhull(V_pts);
+trisurf(K, V_pts(:,1), V_pts(:,2), V_pts(:,3), 'FaceColor', [0.12 0.23 0.37]);
+axis equal; grid on; title('${state.presetNameEn}');`;
+      } else {
+        code = `% ${state.presetNameZh} (${state.presetNameEn})
+% 歐拉多面體公式 (GEO-15)
+V - E + F = ${m.V} - ${m.E} + ${m.F} = ${m.chi}
+
+% 離散高斯-博內定理 (GEO-98)
+\\sum_{v \\in V} K_v = \\sum_{v \\in V} \\left(2\\pi - \\sum_{f \\ni v} \\theta_{vf}\\right) = 4\\pi = 720^\\circ
+
+% 等周球度 (GEO-18)
+\\Psi = \\frac{\\pi^{1/3}(6V_{\\mathrm{vol}})^{2/3}}{S} \\approx ${m.sphericity.toFixed(5)}`;
+      }
+      document.getElementById('code-display').textContent = code;
+    }
+
+    // =========================================================================
+    // 9. 事件綁定與互動控制
+    // =========================================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function initUI() {
+      // 產生柏拉圖按鈕
+      const pGrid = document.getElementById('platonic-grid');
+      Object.values(PLATONIC).forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'preset-btn text-left p-2 rounded-lg border border-borderline bg-paper/60 hover:border-prussian hover:bg-card transition text-xs';
+        btn.innerHTML = `<div class="font-semibold text-ink">${p.zh}</div><div class="font-mono text-[10px] text-stonegray">${p.schlafli}</div>`;
+        btn.onclick = () => {
+          state.parentId = p.id;
+          state.t = 0;
+          state.b = 0;
+          state.presetNameZh = p.zh;
+          state.presetNameEn = p.en;
+          syncSliders();
+          rebuildAndUpdate();
+        };
+        pGrid.appendChild(btn);
+      });
+
+      // 產生阿基米德按鈕
+      const aGrid = document.getElementById('archimedean-grid');
+      ARCHIMEDEAN_PRESETS.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = 'preset-btn text-left p-2 rounded-lg border border-borderline bg-paper/60 hover:border-prussian hover:bg-card transition text-xs';
+        btn.innerHTML = `<div class="font-semibold text-ink">${a.zh}</div><div class="font-mono text-[10px] text-stonegray truncate">${a.en}</div>`;
+        btn.onclick = () => {
+          state.parentId = a.parent;
+          state.t = a.t;
+          state.b = a.b;
+          state.presetNameZh = a.zh;
+          state.presetNameEn = a.en;
+          syncSliders();
+          rebuildAndUpdate();
+        };
+        aGrid.appendChild(btn);
+      });
+
+      // 滑桿同步函式
+      function syncSliders() {
+        document.getElementById('slider-t').value = state.t;
+        document.getElementById('val-t').textContent = state.t.toFixed(3);
+        document.getElementById('slider-b').value = state.b;
+        document.getElementById('val-b').textContent = state.b.toFixed(3);
+      }
+
+      // 連續截角滑桿 t
+      document.getElementById('slider-t').addEventListener('input', (e) => {
+        state.t = parseFloat(e.target.value);
+        document.getElementById('val-t').textContent = state.t.toFixed(3);
+        state.presetNameZh = `${PLATONIC[state.parentId].zh}（連續變換）`;
+        state.presetNameEn = `Morphing t=${state.t.toFixed(2)}, b=${state.b.toFixed(2)}`;
+        rebuildAndUpdate();
+      });
+
+      // 5 個里程碑按鈕
+      document.querySelectorAll('.t-milestone').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.t = parseFloat(btn.dataset.t);
+          syncSliders();
+          state.presetNameZh = `${PLATONIC[state.parentId].zh}（${btn.textContent}）`;
+          state.presetNameEn = `t=${state.t.toFixed(2)}, b=${state.b.toFixed(2)}`;
+          rebuildAndUpdate();
+        });
+      });
+
+      // 邊棱削切滑桿 b
+      document.getElementById('slider-b').addEventListener('input', (e) => {
+        state.b = parseFloat(e.target.value);
+        document.getElementById('val-b').textContent = state.b.toFixed(3);
+        state.presetNameZh = `${PLATONIC[state.parentId].zh}（邊棱削切）`;
+        state.presetNameEn = `Cantellation b=${state.b.toFixed(2)}`;
+        rebuildAndUpdate();
+      });
+
+      // 面爆炸與透明度
+      document.getElementById('slider-explode').addEventListener('input', (e) => {
+        state.explode = parseFloat(e.target.value);
+        document.getElementById('val-explode').textContent = `${Math.round(state.explode * 125)}%`;
+        renderScene();
+      });
+      document.getElementById('slider-opacity').addEventListener('input', (e) => {
+        state.opacity = parseFloat(e.target.value);
+        document.getElementById('val-opacity').textContent = `${Math.round(state.opacity * 100)}%`;
+        renderScene();
+      });
+
+      // 疊加層開關
+      document.getElementById('chk-dual').addEventListener('change', (e) => { state.showDual = e.target.checked; renderScene(); });
+      document.getElementById('chk-axes').addEventListener('change', (e) => { state.showAxes = e.target.checked; renderScene(); });
+      document.getElementById('chk-spheres').addEventListener('change', (e) => { state.showSpheres = e.target.checked; renderScene(); });
+      document.getElementById('chk-vertices').addEventListener('change', (e) => { state.showVertices = e.target.checked; renderScene(); });
+
+      // 著色模式切換
+      document.querySelectorAll('.shade-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.shadeMode = btn.dataset.shade;
+          document.querySelectorAll('.shade-btn').forEach(b => {
+            b.className = 'shade-btn px-2.5 py-1 rounded-md font-medium transition ' +
+              (b === btn ? 'bg-prussian text-white' : 'text-stonegray hover:text-ink');
+          });
+          renderScene();
+        });
+      });
+
+      // 右側三大分頁切換
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('border-prussian', active);
+            b.classList.toggle('text-prussian', active);
+            b.classList.toggle('bg-card', active);
+            b.classList.toggle('border-transparent', !active);
+            b.classList.toggle('text-stonegray', !active);
+          });
+          document.querySelectorAll('.tab-panel').forEach(p => {
+            p.classList.toggle('hidden', p.id !== `tab-${target}`);
+          });
+        });
+      });
+
+      // 度量基準切換
+      document.querySelectorAll('.norm-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.normMode = btn.dataset.norm;
+          document.querySelectorAll('.norm-btn').forEach(b => {
+            b.className = 'norm-btn px-2 py-0.5 rounded font-medium ' +
+              (b === btn ? 'bg-prussian text-white' : 'text-stonegray hover:text-ink');
+          });
+          updateHeaderAndAnalysis();
+        });
+      });
+
+      // 自動旋轉開關
+      const autoBtn = document.getElementById('btn-autorotate');
+      autoBtn.addEventListener('click', () => {
+        state.autoRotate = !state.autoRotate;
+        autoBtn.className = 'px-2.5 py-1.5 rounded-md font-medium transition flex items-center justify-center gap-1 ' +
+          (state.autoRotate ? 'bg-prussian text-white hover:bg-prussianHover' : 'bg-codebg text-stonegray hover:text-ink');
+      });
+
+      // 視角預設鈕
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.view;
+          if (v === 'front') state.quat = [1, 0, 0, 0];
+          else if (v === 'top') state.quat = Quat.fromAxisAngle([1, 0, 0], Math.PI / 2);
+          else if (v === 'iso' || v === 'reset') {
+            state.quat = Quat.norm(Quat.mul(Quat.fromAxisAngle([1, 0, 0], 0.42), Quat.fromAxisAngle([0, 1, 0], -0.55)));
+            if (v === 'reset') state.zoom = 1.0;
+          }
+          renderScene();
+        });
+      });
+
+      // 清除選取鈕
+      document.getElementById('pick-clear').addEventListener('click', () => {
+        state.selectedFace = -1;
+        state.selectedVertex = -1;
+        updatePickCard();
+        renderScene();
+      });
+
+      // 2D 展開圖按鈕與下載
+      function renderNet(type) {
+        state.netType = type;
+        document.getElementById('net-svg-container').innerHTML = generateNetSVG(type);
+        document.querySelectorAll('.net-btn').forEach(b => {
+          const active = b.dataset.net === type;
+          b.className = 'net-btn py-1 rounded border transition ' +
+            (active ? 'border-prussian bg-prussian text-white' : 'border-borderline bg-card hover:border-prussian');
+        });
+      }
+      document.querySelectorAll('.net-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderNet(btn.dataset.net));
+      });
+      document.getElementById('btn-download-svg').addEventListener('click', () => {
+        const svgStr = generateNetSVG(state.netType);
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `polyhedron_net_${state.netType}.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已下載 SVG 展開圖');
+      });
+      renderNet('dodeca');
+
+      // 程式碼分頁與複製
+      document.querySelectorAll('.code-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.codeLang = btn.dataset.code;
+          document.querySelectorAll('.code-tab-btn').forEach(b => {
+            b.className = 'code-tab-btn px-2.5 py-1 rounded ' +
+              (b === btn ? 'bg-prussian text-white' : 'text-stonegray hover:text-ink');
+          });
+          updateCodeSnippet();
+        });
+      });
+
+      document.getElementById('btn-copy-code').addEventListener('click', () => {
+        const text = document.getElementById('code-display').textContent;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已複製程式碼至剪貼簿');
+        } catch (err) {
+          showToast('複製失敗，請手動選取');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // Canvas 滑鼠與觸控互動 (旋轉、縮放、點擊拾取)
+      let dragging = false, moved = false, lastX = 0, lastY = 0;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        moved = false;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        if (Math.hypot(dx, dy) > 2) moved = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        const qY = Quat.fromAxisAngle([0, 1, 0], dx * 0.008);
+        const qX = Quat.fromAxisAngle([1, 0, 0], dy * 0.008);
+        state.quat = Quat.norm(Quat.mul(Quat.mul(qY, qX), state.quat));
+        renderScene();
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        dragging = false;
+        if (!moved) {
+          // 執行 3D 拾取 (先檢查頂點，再檢查最前面片)
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+
+          let hitVertex = -1, bestZ = -Infinity;
+          if (state.showVertices && state.explode < 0.02) {
+            for (const pv of state.projectedVerts) {
+              if (Math.hypot(pv.x - mx, pv.y - my) < 9 && pv.z > bestZ) {
+                bestZ = pv.z;
+                hitVertex = pv.idx;
+              }
+            }
+          }
+
+          if (hitVertex >= 0) {
+            state.selectedVertex = hitVertex;
+            state.selectedFace = -1;
+          } else {
+            state.selectedVertex = -1;
+            let hitFace = -1;
+            for (let i = state.projectedFaces.length - 1; i >= 0; i--) {
+              const item = state.projectedFaces[i];
+              if (pointInPoly(mx, my, item.pts2d)) {
+                hitFace = item.idx;
+                break;
+              }
+            }
+            state.selectedFace = hitFace;
+          }
+          updatePickCard();
+          renderScene();
+        }
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 0.92 : 1.08;
+        state.zoom = Math.max(0.45, Math.min(2.6, state.zoom * factor));
+        renderScene();
+      }, { passive: false });
+    }
+
+    // 動畫主迴圈
+    function animate() {
+      if (state.autoRotate) {
+        const dq = Quat.fromAxisAngle([0.25, 1, 0.1], 0.0045);
+        state.quat = Quat.norm(Quat.mul(dq, state.quat));
+        renderScene();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      renderScene();
+    });
+
+    window.onload = function () {
+      initUI();
+      resizeCanvas();
+      rebuildAndUpdate();
+      animate();
+
+      // 若 KaTeX 已載入，自動渲染筆記本卡片公式
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    };
+  </script>
+</body>
+</html>
